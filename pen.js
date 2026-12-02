@@ -17,8 +17,8 @@
   let W = 640; const H = 360;
   const img = (src) => { const i = new Image(); i.src = src; return i; };
   const GFIRE = img('fx_goalfire.png?v=1');   // the burning-goal GIF, cut: 30 frames of 240x145, posts at 24.5/215, bar 56, ground 142.5
-  const ATL = img('pen.png?v=5'), BG = img('kapki_bg.jpg'); let M = null;
-  fetch('pen.json?v=5').then((r) => r.json()).then((j) => (M = j));
+  const ATL = img('pen.webp?v=6'), BG = img('kapki_bg.jpg'); let M = null;
+  fetch('pen.json?v=6').then((r) => r.json()).then((j) => { for (const k in j) if (j[k].src) j[k].img = img(j[k].src + '?v=1'); M = j; });
 
   // ---- sound ----
   const MUS = window.MV ? MV.reg(new Audio('karne2.mp3?v=2'), 0.45) : new Audio('karne2.mp3?v=2'); MUS.loop = true;   // the penalty tune
@@ -53,8 +53,8 @@
 
   // colour ghosts for the chromatic aberration: the sprite in red and in blue, a few pixels apart, behind the real one
   const TINT = document.createElement('canvas'), tg = TINT.getContext('2d');
-  const tinted = (sx, sy, w, h, col) => { TINT.width = w; TINT.height = h; tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, w, h);
-    tg.drawImage(ATL, sx, sy, w, h, 0, 0, w, h); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = col; tg.fillRect(0, 0, w, h); return TINT; };
+  const tinted = (sx, sy, w, h, col, src = ATL) => { TINT.width = w; TINT.height = h; tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, w, h);
+    tg.drawImage(src, sx, sy, w, h, 0, 0, w, h); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = col; tg.fillRect(0, 0, w, h); return TINT; };
   let CA = 3;   // pixels; grows on a shot
   const frame = (sheet, i, x, y, { flip = false, alpha = 1, scale = 1, add = false, ca = true } = {}) => {   // x, y = the frame's top-left
     if (!M) return; const m = M[sheet], [sx, sy] = m.f[Math.max(0, Math.min(m.f.length - 1, i))];
@@ -62,8 +62,8 @@
       else g.drawImage(img, ix, iy, m.w, m.h, x + dx, y, m.w * scale, m.h * scale); g.restore(); };
     if (ca && !add) { const d = CA * (0.85 + Math.random() * 0.3);
       g.save(); g.globalAlpha = alpha * 0.7; g.globalCompositeOperation = 'lighter';
-      put(tinted(sx, sy, m.w, m.h, '#ff2a2a'), 0, 0, -d); put(tinted(sx, sy, m.w, m.h, '#2a6aff'), 0, 0, d); g.restore(); }
-    g.save(); g.globalAlpha = alpha; if (add) g.globalCompositeOperation = 'lighter'; put(ATL, sx, sy, 0); g.restore(); };
+      put(tinted(sx, sy, m.w, m.h, '#ff2a2a', m.img || ATL), 0, 0, -d); put(tinted(sx, sy, m.w, m.h, '#2a6aff', m.img || ATL), 0, 0, d); g.restore(); }
+    g.save(); g.globalAlpha = alpha; if (add) g.globalCompositeOperation = 'lighter'; put(m.img || ATL, sx, sy, 0); g.restore(); };
   // a sheet placed so its frame-0 ball sits on the penalty spot
   const SC = 0.8;   // the taker's sheets are drawn at this scale
   const atSpot = (sheet) => { const m = M[sheet], b = m.ball || [m.w / 2, m.h]; return [L.spotX - b[0] * SC, L.spotY - b[1] * SC]; };
@@ -198,10 +198,35 @@
     karate: { name: 'MISTRZ KARATE', big: 'karate', col: '#8adc3a', ink: '#1a3a08', sheet: 'p_karate', n: 15, rel: 8, fx: 'chi', snd: 'kiai' },
     viking: { name: 'WIKING', big: 'viking', col: '#ffb02a', ink: '#4a2004', sheet: 'p_viking', n: 15, rel: 9, fx: 'gold', snd: 'roar' },
     goblin: { name: 'PIRAT GOBLIN', big: 'goblin', col: '#a8e03a', ink: '#2a3a08', sheet: 'p_goblin', n: 15, rel: 8, fx: 'goo', snd: 'cackle' },
+    anubis: { name: 'ANUBIS', col: '#ffc83a', fx: 'gold', snd: 'roar', n: 15, rel: 8 },
+    rooster: { name: 'BOJOWY KOGUT', col: '#ff3a2a', fx: 'fire', snd: 'cackle', n: 15, rel: 8 },
+    genie: { name: 'DŻIN', col: '#3a8aff', fx: 'zap', snd: 'hum', n: 15, rel: 12 },
+    knight: { name: 'CZARNY RYCERZ', col: '#ff3a2a', fx: 'fire', snd: 'boom', n: 15, rel: 12 },
+    angel: { name: 'ANIOŁ', col: '#ffe14a', fx: 'star', snd: 'perfect', n: 15, rel: 12 },
+    bear: { name: 'ŻELKOWY MIŚ', col: '#ff4a1a', fx: 'goo', snd: 'cackle', n: 15, rel: 12 },
+    frank: { name: 'ZSZYTY POTWÓR', col: '#9adc3a', fx: 'zap', snd: 'zap', n: 15, rel: 12 },
+    mummy: { name: 'MUMIA', col: '#e0c890', fx: 'gold', snd: 'roar', n: 15, rel: 12 },
+    wolf: { name: 'WILKOŁAK', col: '#c02a2a', fx: 'void', snd: 'roar', n: 15, rel: 12 },
+    devil: { name: 'DIABELSKI KOWBOJ', col: '#ff3a1a', fx: 'fire', snd: 'cackle', n: 15, rel: 12 },
+    banana: { name: 'SUPER BANAN', col: '#ffe14a', fx: 'gold', snd: 'kiai', n: 15, rel: 12 },
+    hamster: { name: 'CHOMIK', col: '#ff9a3a', fx: 'star', snd: 'cackle', n: 15, rel: 12 },
+    hotdog: { name: 'HOT DOG', col: '#ff3a1a', fx: 'fire', snd: 'kiai', n: 15, rel: 12 },
+    volt: { name: 'PIORUNOWY SMOK', col: '#ffe14a', fx: 'zap', snd: 'zap', n: 15, rel: 12 },
+    blaze: { name: 'OGNISTY SMOK', col: '#ff7a1a', fx: 'fire', snd: 'roar', n: 15, rel: 12 },
+    jarl: { name: 'BERSERK', col: '#4aa8ff', fx: 'chi', snd: 'roar', n: 15, rel: 12 },
+    spots: { name: 'CĘTKOWANY STWÓR', col: '#ff8a1a', fx: 'fire', snd: 'roar', n: 15, rel: 12 },
+    cobra: { name: 'KRÓLEWSKA KOBRA', col: '#ff2a2a', fx: 'fire', snd: 'hum', n: 15, rel: 12 },
+    sea: { name: 'WŁADCA MÓRZ', col: '#3aa8ff', fx: 'zap', snd: 'hum', n: 15, rel: 12 },
+    lion: { name: 'LEW KRÓLEWSKI', col: '#ffb02a', fx: 'gold', snd: 'roar', n: 15, rel: 12 },
+    bluebear: { name: 'NIEBIESKI MIŚ', col: '#3a7aff', fx: 'zap', snd: 'perfect', n: 15, rel: 12 },
+    clown: { name: 'STRASZNY KLAUN', col: '#a03aff', fx: 'void', snd: 'cackle', n: 15, rel: 12 },
+    eagle: { name: 'OGNISTY ORZEŁ', col: '#ff7a1a', fx: 'fire', snd: 'roar', n: 15, rel: 14 },
+    ice: { name: 'LODOWY DEMON', col: '#8ad8ff', fx: 'zap', snd: 'hum', n: 15, rel: 11 },
+    bull: { name: 'MINOTAUR', col: '#ffc83a', fx: 'gold', snd: 'boom', n: 15, rel: 10 },
   };
-  for (const k in POWERS) { const p = POWERS[k]; if (!p.big) continue;   // the characters: stand still while the portrait rises, then run up and kick
-    p.seq = [...Array(p.n).keys()]; p.dt = p.seq.map((i) => (i === 0 ? 0.75 : i < p.rel ? 0.09 : 0.1)); p.img = img('pen_p_' + p.big + '.png?v=1'); }
-  const ORDER = ['smok', 'zap', 'halland', 'hero', 'cyber', 'lava', 'karate', 'viking', 'goblin'];
+  for (const k in POWERS) { const p = POWERS[k]; if (p.n && !p.big) { p.big = k; p.sheet = 'p_' + k; } if (!p.big) continue;   // the characters: stand still while the portrait rises, then run up and kick
+    p.seq = [...Array(p.n).keys()]; p.dt = p.seq.map((i) => (i === 0 ? 0.75 : i < p.rel ? 0.09 : 0.1)); p.img = img('pen_p_' + p.big + '.webp?v=1'); }
+  const ORDER = Object.keys(POWERS);
   const pick3 = () => { const a = ORDER.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, 3); };
 
   // ---- update ----
@@ -340,7 +365,7 @@
     if (S.phase === 'roll' || ((S.phase === 'power') && S.t < 0.5)) { const cw = 150, gap = 10, tot = cw * 3 + gap * 2, x0 = W / 2 - tot / 2, y = 60;
       (S.cands || ORDER).forEach((k, i) => { const Pw = POWERS[k], sel = S.roll === i || (S.phase === 'power' && S.power === k), x = x0 + i * (cw + gap);
         g.fillStyle = sel ? Pw.col : 'rgba(0,0,0,.75)'; g.fillRect(x, y, cw, 50); g.strokeStyle = sel ? '#fff' : Pw.col; g.lineWidth = 3; g.strokeRect(x, y, cw, 50);
-        txt(Pw.name, x + cw / 2, y + 25, Pw.name.length > 12 ? 13 : Pw.name.length > 8 ? 16 : 20, sel ? '#fff' : Pw.col); }); }
+        txt(Pw.name, x + cw / 2, y + 25, Math.min(20, Math.floor(138 / (Pw.name.length * 0.62))), sel ? '#fff' : Pw.col); }); }
     if (S.phase === 'power' || S.phase === 'powerfly') txt(POWERS[S.power].name + '!', W / 2, 48, 28, POWERS[S.power].col);
     if (S.bannerT > 0) { const k = Math.min(1, (1.8 - S.bannerT) * 6), s = S.banner === 'GOOOL!' ? 64 : 40; txt(S.banner, W / 2, 72, Math.round(s * (0.6 + 0.4 * k)), S.bannerCol); }
     if (S.phase === 'cpu') { g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(0, 0, W, H); txt('FIOLETOWI STRZELAJĄ…', W / 2, 140, 22, '#c9a2ff');
@@ -356,7 +381,7 @@
     const Pw = S.power && POWERS[S.power]; if (!Pw || !Pw.big || !Pw.img.complete || !Pw.img.naturalWidth) return;
     if (S.phase !== 'power' && S.phase !== 'powerfly' && S.phase !== 'after') return;
     const T = S.phase === 'power' ? S.t : 9, k = Math.min(1, T / 0.55), e = 1 - Math.pow(1 - k, 3), ov = k < 1 ? 0 : Math.sin(Math.min(1, (T - 0.55) / 0.35) * Math.PI) * 0.04;
-    const im = Pw.img, fw = W * 1.04, fh = fw * im.naturalHeight / im.naturalWidth;
+    const im = Pw.img, ar = im.naturalWidth / im.naturalHeight, fw = Math.min(W * 1.04, H * 0.66 * ar), fh = fw / ar;
     const sc = 0.18 + (0.82 + ov) * e, w = fw * sc, h = fh * sc;
     const cx = L.spotX + (W / 2 - L.spotX) * e, cyEnd = fh / 2 - 6 + Math.sin(performance.now() / 260) * 3, cy = (L.spotY - 70) + (cyEnd - (L.spotY - 70)) * e;
     let a = S.phase === 'after' ? Math.max(0, 1 - S.t * 1.4) : 1; if (a <= 0) return;
