@@ -1,6 +1,6 @@
 // ---- RZUTY KARNE: a penalty seen from behind the taker, on its own canvas -------------------------------------------
 // Before every kick a big cross: stop the dot on the vertical line, then the one on the horizontal line. Both dead
-// centre and a power is drawn: SMOK, ELEKTRYCZNY STRZAŁ or HALLAND, and a power shot always goes in. Otherwise you
+// centre and a power is drawn: SMOK, ELEKTRYCZNY STRZAŁ or FOCUS, and a power shot always goes in. Otherwise you
 // aim at a spot in the goal and stop the power bar. Used as its own mode (5 kicks each, CPU kicks simulated) and for
 // the penalties Pixels wins during a match.
 (() => {
@@ -195,7 +195,7 @@
   const POWERS = {
     smok: { name: 'SMOK', col: '#ff5a1a', ink: '#5a1408', sheet: 'dragon', seq: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], dt: [.12, .12, .12, .14, .14, .14, .16, .2, .2, .16, .1, .1, .1, .1], rel: 9, fx: 'fire', snd: 'roar' },
     zap: { name: 'ELEKTRYCZNY STRZAŁ', col: '#4aa8ff', ink: '#0a1a5a', sheet: 'electric', seq: [0, 1, 2, 3, 4, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14], dt: [.12, .1, .1, .1, .1, .08, .08, .12, .1, .1, .1, .08, .08, .08, .1, .5], rel: 12, fx: 'zap', snd: 'zap' },
-    halland: { name: 'HALLAND', col: '#c06aff', ink: '#2a0a5a', sheet: 'halland', seq: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 6, 7, 8, 9, 10, 11, 12], dt: [.25, .14, .14, .14, .12, .1, .1, .1, .1, .1, .09, .09, .09, .09, .09, .08, .08], rel: 16, fx: 'void', snd: 'hum' },
+    halland: { name: 'FOCUS', col: '#c06aff', ink: '#2a0a5a', sheet: 'halland', seq: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 6, 7, 8, 9, 10, 11, 12], dt: [.25, .14, .14, .14, .12, .1, .1, .1, .1, .1, .09, .09, .09, .09, .09, .08, .08], rel: 16, fx: 'void', snd: 'hum' },
     hero: { name: 'KAPITAN PELERYNA', big: 'hero', col: '#4a8aff', ink: '#0a1a5a', sheet: 'p_hero', n: 18, rel: 9, fx: 'star', snd: 'boom' },
     cyber: { name: 'CYFROWY DUCH', big: 'cyber', col: '#3aff5a', ink: '#04300a', sheet: 'p_cyber', n: 18, rel: 9, fx: 'code', snd: 'zap' },
     lava: { name: 'LAWOWY ROBOT', big: 'lava', col: '#ff7a1a', ink: '#4a1404', sheet: 'p_lava', n: 15, rel: 8, fx: 'fire', snd: 'roar' },
@@ -238,7 +238,8 @@
   for (const k in POWERS) { const p = POWERS[k]; if (p.n && !p.big) { p.big = k; p.sheet = 'p_' + k; } if (!p.big) continue;   // the characters: stand still while the portrait rises, then run up and kick
     p.seq = [...Array(p.n).keys()]; p.dt = p.seq.map((i) => (i === 0 ? 0.75 : i < p.rel ? 0.09 : 0.1)); p.img = img('pen_p_' + p.big + '.webp?v=1'); }
   const ORDER = Object.keys(POWERS);
-  const pick3 = () => { const a = ORDER.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, 3); };
+  const OLD3 = ['smok', 'zap', 'halland'];   // the first three powers belong to Dominik (27) only
+  const pick3 = () => { const a = ORDER.filter((k) => S.num === 27 || !OLD3.includes(k)); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, 3); };
 
   // ---- update ----
   const update = (dt) => {
@@ -427,6 +428,6 @@
   const open = (mode, done) => { S.mode = mode; S.done = done; root.hidden = false; if (mode === 'shootout') window.BIDON?.hud(true); root.classList.toggle('single', mode === 'single'); layout(); reset(); newKick(); S.on = true; last = 0; try { window.MATCH_MUSIC && window.MATCH_MUSIC.stop(); } catch (e) {} if (!MUS._fresh) MUS.src = nextTrk(); MUS._fresh = false; MUS.currentTime = 0; MUS.play().catch(() => {}); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); };
   const close = () => { window.BIDON?.hud(false); MUS.pause(); if (S.mode === 'single') { try { window.MATCH_MUSIC && window.MATCH_MUSIC.start(); } catch (e) {} } S.on = false; cancelAnimationFrame(raf); root.hidden = true; if (S.mode === 'shootout' && S.onExit) S.onExit(); };
   const kickSheet = (n) => ({ 14: 'kick14', 10: 'kick10', 7: 'kick7' }[n] || 'kick');
-  window.PEN = { get _S() { return S; }, start(onExit, num) { S.kick = kickSheet(num); S.onExit = onExit; open('shootout', null); }, single(done, num) { S.kick = kickSheet(num || window.CAPTAIN); S.onExit = null; open('single', done); }, get open() { return !root.hidden; },
+  window.PEN = { get _S() { return S; }, start(onExit, num) { S.num = +num; S.kick = kickSheet(num); S.onExit = onExit; open('shootout', null); }, single(done, num) { S.num = +(num || window.CAPTAIN); S.kick = kickSheet(num || window.CAPTAIN); S.onExit = null; open('single', done); }, get open() { return !root.hidden; },
     _S: S };
 })();
