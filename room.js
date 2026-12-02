@@ -100,7 +100,7 @@
       $('pwnote').textContent = list.length ? '' : T('Butów ze sklepu jeszcze nie masz.', 'No boots from the shop yet.'); }
     $('pwar').hidden = false; };
   root.querySelectorAll('.pwtab').forEach((b) => (b.onclick = () => { tab = b.dataset.t; pick(); war(); }));
-  $('pwx').onclick = () => { $('pwar').hidden = true; };
+  $('pwx').onclick = () => { $('pwar').hidden = true; if (fromFlat) close(); };
   $('pszhot').onclick = () => { window.JSHOP?.preload?.(); war(); };
   const choose = (it, slot, own, on) => { const P = window.PROG.get(), L = window.L || ((x) => x);
     if (!own) { nope(); window.TOAST?.(`${L(it.name)}\n${T('Sklep: COMING SOON', 'Shop: COMING SOON')}`); return; }
@@ -113,7 +113,7 @@
   $('pballs').onclick = (e) => { tone(300, 0.08, 'triangle', 0.08, 180); e.currentTarget.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-3%)' }, { transform: 'translateY(0)' }], { duration: 300 }); };
   $('pmon').onclick = () => { const m = $('pmon'); m.classList.toggle('lit'); tone(m.classList.contains('lit') ? 880 : 440, 0.08); };
   let fromFlat = false;   // opened from the club flat's wardrobe: closing goes straight back there
-  const open = () => { fromFlat = false; root.hidden = false; show(0); }, close = () => { root.hidden = true; fromFlat = false; };
-  const wardrobe = () => { fromFlat = true; root.hidden = false; show(2); };
+  const open = () => { fromFlat = false; root.hidden = false; show(0); }, close = () => { root.hidden = true; fromFlat = false; root.classList.remove('only'); };
+  const wardrobe = () => { fromFlat = true; root.classList.add('only'); root.hidden = false; show(2); war(); };   // from the club flat: only the clothes window
   window.POKOJ = { open, close, wardrobe };
 })();

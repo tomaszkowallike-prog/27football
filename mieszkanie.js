@@ -25,12 +25,14 @@
   #flat .fback { position: absolute; left: 8px; top: 5px; }
   #flat button { background: #294b35; color: #fff; border: 3px solid #b5c77a; box-shadow: 0 3px #101510; padding: 7px 10px; font: inherit; cursor: pointer; touch-action: none; }
   #flat button:active { transform: translateY(2px); box-shadow: none; }
-  #flat .fstage { position: relative; flex: 1; width: 100%; display: grid; place-items: center; min-height: 0; }
+  #flat .fstage { position: relative; flex: 1; width: 100%; display: grid; place-items: center; min-height: 0; overflow: hidden; background: url(side_a_black.png) 0 0 / 192px 192px repeat, #fff; image-rendering: pixelated; animation: side90up 8s linear infinite; }
+  #flat .fstage::before { content: ''; position: absolute; inset: 0; background: url(side_b_black.png) 0 0 / 192px 192px repeat; image-rendering: pixelated; animation: side90up 8s linear infinite, side90blink .9s steps(1) infinite; pointer-events: none; }
+  #flat canvas { box-shadow: 0 0 0 4px #111; }
   #flat canvas { image-rendering: pixelated; display: block; position: absolute; }
   #flat .fhint { position: absolute; top: 6px; left: 50%; translate: -50% 0; color: #ffe36a; background: #000a; padding: 3px 10px; white-space: nowrap; pointer-events: none; }
-  #flat .fpad { position: absolute; left: 10px; bottom: 10px; display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); gap: 4px; opacity: .85; }
-  #flat .fpad button { padding: 0; font-size: 18px; }
-  #flat .fact { position: absolute; right: 12px; bottom: 14px; width: 74px; height: 74px; border-radius: 50%; font-size: 22px; opacity: .9; }
+  #flat .fjoy { position: absolute; left: 12px; bottom: 12px; width: 120px; height: 120px; background: url(joy_base.png) center / 100% 100% no-repeat; image-rendering: pixelated; touch-action: none; z-index: 1; }
+  #flat .fjoy i { position: absolute; left: 50%; top: 50%; width: 46%; height: 46%; margin: -23% 0 0 -23%; background: url(joy_knob.png) center / 100% 100% no-repeat; image-rendering: pixelated; }
+  #flat .fact { z-index: 1; position: absolute; right: 12px; bottom: 14px; width: 74px; height: 74px; border-radius: 50%; font-size: 22px; opacity: .9; }
   #flat .fmodal { position: absolute; inset: 0; background: #090d19d9; display: grid; place-items: center; padding: 10px; z-index: 2; }
   #flat .fpanel { background: #17182c; border: 4px solid #e8c66a; box-shadow: 0 6px #000; width: min(94%, 480px); max-height: 94%; overflow: auto; padding: 12px; text-align: center; }
   #flat .fpanel h2 { color: #ffe36a; margin: 2px 0 8px; font-size: 20px; }
@@ -58,7 +60,7 @@
   root.innerHTML = `<div class="fh"><button class="fback" id="fback"></button><span class="st">⚡ <span class="bar" id="fben"><i></i></span></span>
     <span class="st">💧 <span class="bar" id="fbhy"><i></i></span></span><span class="st">🍴 <span class="bar" id="fbhu"><i></i></span></span><span id="fstr"></span></div>
     <div class="fstage"><canvas width="768" height="512"></canvas><div class="fhint" id="fhint"></div>
-    <div class="fpad"><span></span><button data-k="ArrowUp">▲</button><span></span><button data-k="ArrowLeft">◀</button><button data-k="ArrowDown">▼</button><button data-k="ArrowRight">▶</button></div>
+    <div class="fjoy" id="fjoy"><i id="fknob"></i></div>
     <button class="fact" id="fact">E</button><div class="fmodal" id="fmodal" hidden><div class="fpanel" id="fpanel"></div></div></div>`;
   document.body.appendChild(root);
   const pick = document.createElement('div'); pick.id = 'flatpick'; pick.hidden = true; document.body.appendChild(pick);
@@ -103,7 +105,8 @@
     panel(T('STATYSTYKI ŻYCIA', 'LIFE STATS'), `<div class="fstat">${row('⚡', T('Energia', 'Energy'), S.en)}${row('💧', T('Świeżość', 'Freshness'), S.hy)}${row('🍴', T('Najedzenie', 'Food'), S.hu)}${row('💪', T('Siła', 'Strength'), S.str)}${row('🎮', T('Plansze PIXEL CUP', 'PIXEL CUP levels'), `${Math.min(pcWins(), BOARDS)} / ${BOARDS}`)}</div>
       <small>${T('Każdy mecz męczy. Gdy energii jest mniej niż ' + TIRED + ', trzeba się wyspać, zanim zagrasz kolejny.', 'Every match tires you. Below ' + TIRED + ' energy you must sleep before the next one.')}</small>`); };
   // the other rooms of the game open on top; the flat waits and comes back when they close
-  const away = (el) => { if (!el) return; root.hidden = true; const mo = new MutationObserver(() => { if (el.hidden) { mo.disconnect(); root.hidden = false; } }); mo.observe(el, { attributes: true, attributeFilter: ['hidden'] }); };
+  const back = () => { root.hidden = false; keys.clear(); jx = jy = 0; target = null; fit(); if (!raf) raf = requestAnimationFrame(draw); };
+  const away = (el) => { if (!el) return; root.hidden = true; const mo = new MutationObserver(() => { if (el.hidden) { mo.disconnect(); back(); } }); mo.observe(el, { attributes: true, attributeFilter: ['hidden'] }); };
 
   const gym = () => { let reps = 0, presses = 0, prev = 0; const end = Date.now() + 10000; mode = 'gym';
     panel(T('WYCISKANIE SZTANGI', 'BENCH PRESS'), `<div class="fscene"><img id="flift" src="${PIC.gym[0]}" alt=""></div><p id="fcount">10 s · 0</p>${btn('fliftb', T('WYCISKAJ! / SPACJA', 'PUSH! / SPACE'))}`, true);
@@ -128,7 +131,7 @@
       case 'tv': S.tv = true; save(); panel(T('TELEWIZOR', 'TV'), scene(PIC.tv) + btn('fplay', T('🎮 ZAGRAJ W PIXEL CUP', '🎮 PLAY PIXEL CUP')) + btn('frest', T('🛋 OGLĄDAJ I ODPOCZYWAJ', '🛋 WATCH AND REST')));
         $('fplay').onclick = () => { closeP(); openRetro(); };
         $('frest').onclick = () => task(T('ODPOCZYNEK', 'RESTING'), scene(PIC.tv) + T('Dominik ogląda mecz na kanapie...', 'Dominik watches a match on the sofa...'), 2500, () => { S.en = clamp(S.en + 15); }); break;
-      case 'wardrobe': closeP(); window.POKOJ?.wardrobe?.(); away(document.getElementById('pokoj')); break;
+      case 'wardrobe': closeP(); keys.clear(); window.POKOJ?.wardrobe?.(); break;
       case 'trophy': closeP(); window.TRO_OPEN?.(); away(document.getElementById('trofea')); break;
       case 'gym': gym(); break;
       case 'exit': close(); break;
@@ -137,12 +140,12 @@
   // ---- the console: PIXEL CUP in a frame on top ----
   const BOARDS = 1;   // levels with art in pixelcup/; each real win unlocks the next one
   const pcWins = () => { try { return +localStorage.getItem('pc_wins') || 0; } catch (e) { return 0; } };
-  const openRetro = () => { if ($('retroFrame')) return; const f = document.createElement('iframe'); f.id = 'retroFrame'; f.src = 'pixelcup/index.html?v=1'; document.body.appendChild(f); f.focus(); window.MV?.duck?.(true); };
+  const openRetro = () => { if ($('retroFrame')) return; const f = document.createElement('iframe'); f.id = 'retroFrame'; f.src = 'pixelcup/index.html?v=2'; document.body.appendChild(f); f.focus(); window.MV?.duck?.(true); };
   addEventListener('message', (e) => { const f = $('retroFrame'); if (f && e.source === f.contentWindow && e.data === 'retro-exit') { f.remove(); window.MV?.duck?.(false); } });
 
   // ---- input (only while the flat is open) ----
   const kmap = (k) => ({ w: 'ArrowUp', a: 'ArrowLeft', s: 'ArrowDown', d: 'ArrowRight', W: 'ArrowUp', A: 'ArrowLeft', S: 'ArrowDown', D: 'ArrowRight' })[k] || k;
-  const onKey = (e) => { if (root.hidden || $('retroFrame')) return; e.stopPropagation(); const k = kmap(e.key);
+  const onKey = (e) => { if (root.hidden || $('retroFrame') || !document.getElementById('pokoj')?.hidden) return; e.stopPropagation(); const k = kmap(e.key);
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'e', 'E', 'Escape'].includes(k)) e.preventDefault();
     if (k === 'Escape') { if (!$('fmodal').hidden) closeP(); else close(); }
     else if (k === ' ' && mode === 'gym' && !e.repeat) gym.lift?.();
@@ -150,8 +153,12 @@
     else if ($('fmodal').hidden) keys.add(k); };
   const onUp = (e) => { if (root.hidden) return; e.stopPropagation(); keys.delete(kmap(e.key)); };
   addEventListener('keydown', onKey, true); addEventListener('keyup', onUp, true); addEventListener('blur', () => keys.clear());
-  root.querySelectorAll('[data-k]').forEach((b) => { b.onpointerdown = (e) => { b.setPointerCapture(e.pointerId); keys.add(b.dataset.k); };
-    b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => keys.delete(b.dataset.k); });
+  // the analog stick: any direction, the further from the middle the faster
+  let jx = 0, jy = 0, jid = null; const joy = $('fjoy'), knob = $('fknob');
+  const jmove = (e) => { const r = joy.getBoundingClientRect(), R = r.width / 2; let dx = (e.clientX - r.left - R) / R, dy = (e.clientY - r.top - R) / R; const n = Math.hypot(dx, dy); if (n > 1) { dx /= n; dy /= n; }
+    knob.style.transform = `translate(${dx * R * 0.55}px, ${dy * R * 0.55}px)`; jx = n < 0.18 ? 0 : dx; jy = n < 0.18 ? 0 : dy; };
+  joy.onpointerdown = (e) => { jid = e.pointerId; joy.setPointerCapture(jid); target = null; jmove(e); }; joy.onpointermove = (e) => { if (e.pointerId === jid) jmove(e); };
+  joy.onpointerup = joy.onpointercancel = () => { jid = null; jx = jy = 0; knob.style.transform = ''; };
   $('fact').onclick = action; $('fback').onclick = () => close();
   c.onclick = (e) => { const r = c.getBoundingClientRect(), a = (e.clientX - r.left) * 768 / r.width, b = (e.clientY - r.top) * 512 / r.height;
     const near = spots.find((s) => Math.hypot(a - s[1], b - s[2]) < 30); if (near && Math.hypot(x - near[1], y - near[2]) < 50) { action(); return; }
@@ -162,10 +169,10 @@
 
   // ---- drawing ----
   const draw = (t) => { if (root.hidden) { raf = 0; return; } const dt = Math.min(0.04, (t - last) / 1000 || 0); last = t;
-    let dx = +keys.has('ArrowRight') - +keys.has('ArrowLeft'), dy = +keys.has('ArrowDown') - +keys.has('ArrowUp');
+    let dx = +keys.has('ArrowRight') - +keys.has('ArrowLeft') + jx, dy = +keys.has('ArrowDown') - +keys.has('ArrowUp') + jy;
     if (dx || dy) target = null; else if (target) { if (!target.length) target = null; else { dx = target[0].x - x; dy = target[0].y - y; if (Math.hypot(dx, dy) < 3) { target.shift(); dx = dy = 0; } } }
     const d = Math.hypot(dx, dy); let moving = false;
-    if (d && $('fmodal').hidden) { dx /= d; dy /= d; const a = x + dx * dt * 105, b = y + dy * dt * 105;
+    if (d && $('fmodal').hidden) { const sp = Math.min(1, d); dx = dx / d * sp; dy = dy / d * sp; const a = x + dx * dt * 105, b = y + dy * dt * 105;
       if (ok(a, y) && Math.abs(a - x) > 0.001) { x = a; moving = true; } if (ok(x, b) && Math.abs(b - y) > 0.001) { y = b; moving = true; }
       if (Math.abs(dx) > Math.abs(dy)) { dir = 'side'; flip = dx > 0 ? 1 : -1; } else dir = dy > 0 ? 'front' : 'back';
       if (moving && t - step > 230) { step = t; tone([523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46][melody++ % 8], 0.13); } }
