@@ -793,7 +793,7 @@ const CHIP = (() => {   // the old chiptune loop, kept as a fallback
 })();
 // the match music: the user's track, looped; the chiptune plays if the file cannot
 const MUSIC = (() => {
-  const TRACKS = Array.from({ length: 9 }, (_, i) => `./mecz_${i + 1}.mp3?v=1`);   // the user's nine match tracks, a random one each match
+  const TRACKS = Array.from({ length: 8 }, (_, i) => `./mecz_${i + 1}.mp3?v=1`);   // the user's eight match tracks, a random one each match
   let last = -1; const pick = () => { let i; do i = (Math.random() * TRACKS.length) | 0; while (i === last && TRACKS.length > 1); last = i; return TRACKS[i]; };
   const a = new Audio(pick()); a.loop = true; if (window.MV) MV.reg(a, 0.45); else a.volume = 0.45; let on = false, muted = false, ok = true;
   a.addEventListener('error', () => { ok = false; });
