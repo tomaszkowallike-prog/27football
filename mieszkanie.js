@@ -79,10 +79,11 @@
   const bg = img(A(0)), hero = img(A(1)), tvLayer = img(A(34)), sofaLayer = img(A(35));
   const seq = (a) => Array.from({ length: 8 }, (_, i) => img(A(a + i)));
   const sprites = { side: seq(2), back: seq(10), front: seq(18), left: seq(26) };
+  const PIC0 = 0;
   const PIC = { gym: [A(37), A(38)], sleep: A(39), shower: A(40), fridge: A(41), tv: A(42) };
 
   // ---- walkable floor, furniture, doors, the things you can use ----
-  const areas = [[82, 205, 425, 218], [67, 205, 103, 323], [200, 132, 248, 205], [80, 210, 425, 218], [200, 150, 425, 218], [280, 205, 425, 276], [285, 270, 515, 326], [350, 320, 449, 480], [339, 421, 458, 480], [410, 120, 550, 145], [510, 115, 570, 145], [550, 125, 741, 145], [510, 275, 610, 320], [550, 275, 608, 326], [550, 310, 741, 326], [310, 410, 365, 455], [25, 462, 330, 480], [300, 430, 330, 474], [440, 410, 500, 455], [490, 455, 742, 480], [490, 425, 540, 475], [275, 210, 310, 280], [415, 145, 440, 185], [420, 125, 435, 215], [410, 130, 525, 145], [505, 270, 525, 310], [200, 190, 280, 218], [80, 205, 200, 225]];
+  const areas = [[82, 205, 425, 218], [67, 205, 103, 323], [200, 132, 248, 205], [80, 210, 425, 218], [200, 150, 425, 218], [280, 205, 425, 276], [285, 270, 515, 326], [350, 320, 449, 480], [339, 421, 458, 480], [410, 120, 550, 145], [510, 115, 570, 145], [550, 125, 741, 145], [510, 275, 610, 320], [550, 275, 608, 326], [550, 310, 741, 326], [310, 410, 365, 455], [25, 462, 330, 480], [300, 430, 330, 474], [440, 410, 500, 455], [490, 455, 742, 480], [490, 425, 540, 475], [275, 210, 310, 280], [415, 145, 440, 185], [420, 125, 435, 215], [410, 130, 525, 145], [505, 270, 525, 310], [200, 190, 280, 218], [80, 205, 200, 225], [380, 145, 530, 180], [500, 112, 565, 160]];
   const obstacles = [[248, 95, 415, 150], [305, 125, 365, 173], [216, 112, 239, 132], [85, 78, 201, 205], [40, 225, 65, 245], [104, 218, 276, 320], [193, 281, 284, 326], [424, 181, 516, 280], [346, 458, 361, 473], [437, 458, 451, 473]];
   const ok = (a, b) => areas.some(([l, t, r, d]) => a >= l && a <= r && b >= t && b <= d) && !obstacles.some(([l, t, r, d]) => a + 7 > l && a - 7 < r && b > t && b - 5 < d);
   const doors = [[537, 118, 12, 42], [537, 287, 12, 40], [322, 430, 12, 44], [470, 430, 12, 44]];
@@ -179,6 +180,14 @@
     g.clearRect(0, 0, 768, 512); if (bg.naturalWidth) g.drawImage(bg, 0, 0);
     if (!S.tv) { g.fillStyle = '#18202d'; g.beginPath(); g.moveTo(449, 160); g.lineTo(486, 187); g.lineTo(486, 219); g.lineTo(449, 192); g.closePath(); g.fill(); }
     if (!S.pc) { g.fillStyle = '#101727'; g.fillRect(290, 49, 71, 35); }
+    // the TV flickers while it is on, the wall lamp by the bed hums and flickers now and then
+    if (S.tv) { const fl = 0.12 + Math.random() * 0.16, hue = ['#7ad0ff', '#ffffff', '#9aff9a', '#ffd27a'][(t / 400 | 0) % 4]; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = fl; g.fillStyle = hue;
+      g.beginPath(); g.moveTo(450, 159); g.lineTo(484, 184); g.lineTo(484, 216); g.lineTo(450, 191); g.closePath(); g.fill();
+      g.globalAlpha = 0.25; g.fillStyle = '#ffffff'; const sl = 159 + ((t / 30) % 34); g.fillRect(450, sl, 34, 1);
+      const gl = g.createRadialGradient(470, 195, 2, 470, 195, 60); gl.addColorStop(0, `rgba(140,200,255,${0.18 + fl * 0.4})`); gl.addColorStop(1, 'rgba(140,200,255,0)'); g.globalAlpha = 1; g.fillStyle = gl; g.fillRect(410, 135, 120, 120); g.restore(); }
+    { const flick = Math.random() < 0.06 ? 0.15 : 0.55 + Math.sin(t / 90) * 0.08 + Math.random() * 0.12, gl = g.createRadialGradient(104, 58, 2, 104, 58, 46);
+      gl.addColorStop(0, `rgba(255,220,120,${flick})`); gl.addColorStop(0.5, `rgba(255,190,80,${flick * 0.35})`); gl.addColorStop(1, 'rgba(255,190,80,0)');
+      g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = gl; g.fillRect(58, 12, 92, 92); g.restore(); }
     if (night) { g.fillStyle = '#081333b9'; g.fillRect(0, 0, 768, 512); g.fillStyle = '#f9e9a1'; g.beginPath(); g.arc(174, 35, 7, 0, 7); g.fill(); }
     for (const [a, b, w, h] of doors) if (Math.hypot(x - a, y - b) < 55) { g.fillStyle = '#95633e'; g.fillRect(a - w / 2, b - h / 2, w, h); g.fillStyle = '#dca96c'; g.fillRect(a - w / 2, b - h / 2, 3, h); g.fillStyle = '#40271e'; g.fillRect(a - w / 2 + 3, b - h / 2, 4, h); }
     g.fillStyle = '#0007'; g.beginPath(); g.ellipse(x, y - 1, 10, 3, 0, 0, Math.PI * 2); g.fill();
