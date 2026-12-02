@@ -1,0 +1,212 @@
+// Dominik's club flat: a top-down flat you walk around (bed, computer, TV with the console, shower, fridge,
+// wardrobe, trophies, gym). It keeps its own life stats: energy, freshness and food. Every real match uses them
+// up, and when the energy runs low the next match is blocked until Dominik rests in the flat.
+// The TV runs PIXEL CUP; each match won in the real game unlocks its next level.
+(() => {
+  const EN = () => window.LANG === 'en', T = (pl, en) => (EN() ? en : pl);
+  const A = (n) => `mieszkanie/m${String(n).padStart(3, '0')}.webp?v=1`;
+  const img = (s) => { const i = new Image(); i.src = s; return i; };
+  const KEY = '27-apartment-v1', TIRED = 20;
+  let S = { en: 100, hy: 100, hu: 100, str: 1, tv: false, pc: false };
+  try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} hud(); };
+  const clamp = (v) => Math.max(0, Math.min(100, Math.round(v)));
+
+  // ---- the overlay ----
+  const css = document.createElement('style');
+  css.textContent = `
+  #flat { position: fixed; inset: 0; z-index: 30; background: #111522; color: #fff; font: 700 14px "Pixelify Sans", monospace; display: flex; flex-direction: column; align-items: center; overflow: hidden; user-select: none; }
+  #flat[hidden], #flat [hidden] { display: none !important; }
+  #flat .fh { width: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 6px 12px 6px 110px; min-height: 40px; background: #252b40; flex-wrap: wrap; }
+  #flat .fh .st { display: flex; align-items: center; gap: 5px; }
+  #flat .fh .bar { width: 70px; height: 10px; background: #0b0e18; border: 2px solid #000; position: relative; }
+  #flat .fh .bar i { position: absolute; inset: 0; right: auto; background: #4ad860; }
+  #flat .fh .bar.low i { background: #ff4a3a; }
+  #flat .fback { position: absolute; left: 8px; top: 5px; }
+  #flat button { background: #294b35; color: #fff; border: 3px solid #b5c77a; box-shadow: 0 3px #101510; padding: 7px 10px; font: inherit; cursor: pointer; touch-action: none; }
+  #flat button:active { transform: translateY(2px); box-shadow: none; }
+  #flat .fstage { position: relative; flex: 1; width: 100%; display: grid; place-items: center; min-height: 0; }
+  #flat canvas { image-rendering: pixelated; display: block; position: absolute; }
+  #flat .fhint { position: absolute; top: 6px; left: 50%; translate: -50% 0; color: #ffe36a; background: #000a; padding: 3px 10px; white-space: nowrap; pointer-events: none; }
+  #flat .fpad { position: absolute; left: 10px; bottom: 10px; display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); gap: 4px; opacity: .85; }
+  #flat .fpad button { padding: 0; font-size: 18px; }
+  #flat .fact { position: absolute; right: 12px; bottom: 14px; width: 74px; height: 74px; border-radius: 50%; font-size: 22px; opacity: .9; }
+  #flat .fmodal { position: absolute; inset: 0; background: #090d19d9; display: grid; place-items: center; padding: 10px; z-index: 2; }
+  #flat .fpanel { background: #17182c; border: 4px solid #e8c66a; box-shadow: 0 6px #000; width: min(94%, 480px); max-height: 94%; overflow: auto; padding: 12px; text-align: center; }
+  #flat .fpanel h2 { color: #ffe36a; margin: 2px 0 8px; font-size: 20px; }
+  #flat .fpanel button { margin: 4px; }
+  #flat .fscene { position: relative; display: grid; place-items: center; background: #141a29; min-height: 90px; font-size: 40px; margin-bottom: 6px; }
+  #flat .fscene img { max-width: 100%; max-height: 42vh; image-rendering: pixelated; display: block; }
+  #flat .fstat { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; align-items: center; text-align: left; margin: 6px 0; }
+  #flatpick, #flattired { position: fixed; inset: 0; z-index: 45; background: #090d19e0; display: grid; place-items: center; font: 700 16px "Pixelify Sans", monospace; color: #fff; }
+  #flatpick[hidden], #flattired[hidden], #pcwin[hidden] { display: none; }
+  #flatpick .fp, #flattired .fp { background: #17182c; border: 4px solid #e8c66a; box-shadow: 0 6px #000; padding: 16px; width: min(92%, 460px); text-align: center; }
+  #flatpick h2, #flattired h2 { color: #ffe36a; margin: 0 0 12px; }
+  #flatpick button, #flattired button { display: block; width: 100%; margin: 8px 0; background: #294b35; color: #fff; border: 3px solid #b5c77a; box-shadow: 0 3px #101510; padding: 12px; font: inherit; cursor: pointer; }
+  #flatpick button.alt, #flattired button.alt { background: #3a2b50; border-color: #9a86d0; }
+  #pcwin { position: fixed; inset: 0; z-index: 60; background: #000c; display: grid; place-items: center; }
+  #pcwin .pw { position: relative; width: min(100vw, 177.7vh); aspect-ratio: 1670 / 941; background: url(mieszkanie/pc_unlock.webp?v=1) center / 100% 100%; animation: pcin .35s ease-out; }
+  @keyframes pcin { from { transform: scale(.85); opacity: 0; } }
+  #pcwin .ok { position: absolute; left: 37.5%; top: 81%; width: 25%; height: 12%; background: none; border: 0; cursor: pointer; }
+  #pcwin .en1, #pcwin .en2 { position: absolute; display: grid; place-items: center; font: 700 3.4vmin "Pixelify Sans", monospace; text-align: center; pointer-events: none; }
+  #pcwin .en1 { left: 31%; top: 19.5%; width: 38%; height: 10%; background: #d82a22; color: #fff8d8; font-size: 5vmin; }
+  #pcwin .en2 { left: 25%; top: 34%; width: 50%; height: 12%; background: #142a6e; color: #fff; }
+  #retroFrame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 70; background: #111; }`;
+  document.head.appendChild(css);
+
+  const root = document.createElement('div'); root.id = 'flat'; root.hidden = true;
+  root.innerHTML = `<div class="fh"><button class="fback" id="fback"></button><span class="st">⚡ <span class="bar" id="fben"><i></i></span></span>
+    <span class="st">💧 <span class="bar" id="fbhy"><i></i></span></span><span class="st">🍴 <span class="bar" id="fbhu"><i></i></span></span><span id="fstr"></span></div>
+    <div class="fstage"><canvas width="768" height="512"></canvas><div class="fhint" id="fhint"></div>
+    <div class="fpad"><span></span><button data-k="ArrowUp">▲</button><span></span><button data-k="ArrowLeft">◀</button><button data-k="ArrowDown">▼</button><button data-k="ArrowRight">▶</button></div>
+    <button class="fact" id="fact">E</button><div class="fmodal" id="fmodal" hidden><div class="fpanel" id="fpanel"></div></div></div>`;
+  document.body.appendChild(root);
+  const pick = document.createElement('div'); pick.id = 'flatpick'; pick.hidden = true; document.body.appendChild(pick);
+  const tired = document.createElement('div'); tired.id = 'flattired'; tired.hidden = true; document.body.appendChild(tired);
+  const win = document.createElement('div'); win.id = 'pcwin'; win.hidden = true; document.body.appendChild(win);
+  const $ = (id) => document.getElementById(id), c = root.querySelector('canvas'), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+
+  const hud = () => { for (const k of ['en', 'hy', 'hu']) { const b = $('fb' + k); b.firstChild.style.width = S[k] + '%'; b.classList.toggle('low', S[k] < 25); }
+    $('fstr').textContent = T('SIŁA ', 'STRENGTH ') + S.str; $('fback').textContent = T('◀ WYJDŹ', '◀ LEAVE'); };
+
+  // ---- sound: soft square-wave blips ----
+  let ac = null; const tone = (f = 220, d = 0.06) => { try { ac = ac || new AudioContext(); ac.resume(); const o = ac.createOscillator(), v = ac.createGain(); o.type = 'square'; o.frequency.value = f;
+    v.gain.setValueAtTime(0.035, ac.currentTime); v.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + d); o.connect(v); v.connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch (e) {} };
+
+  // ---- art ----
+  const bg = img(A(0)), hero = img(A(1)), tvLayer = img(A(34)), sofaLayer = img(A(35));
+  const seq = (a) => Array.from({ length: 8 }, (_, i) => img(A(a + i)));
+  const sprites = { side: seq(2), back: seq(10), front: seq(18), left: seq(26) };
+  const PIC = { gym: [A(37), A(38)], sleep: A(39), shower: A(40), fridge: A(41), tv: A(42) };
+
+  // ---- walkable floor, furniture, doors, the things you can use ----
+  const areas = [[82, 205, 425, 218], [67, 205, 103, 323], [200, 132, 248, 205], [80, 210, 425, 218], [200, 150, 425, 218], [280, 205, 425, 276], [285, 270, 515, 326], [350, 320, 449, 480], [339, 421, 458, 480], [410, 120, 550, 145], [510, 115, 570, 145], [550, 125, 741, 145], [510, 275, 610, 320], [550, 275, 608, 326], [550, 310, 741, 326], [310, 410, 365, 455], [25, 462, 330, 480], [300, 430, 330, 474], [440, 410, 500, 455], [490, 455, 742, 480], [490, 425, 540, 475], [275, 210, 310, 280], [415, 145, 440, 185], [420, 125, 435, 215], [410, 130, 525, 145], [505, 270, 525, 310], [200, 190, 280, 218], [80, 205, 200, 225]];
+  const obstacles = [[248, 95, 415, 150], [305, 125, 365, 173], [216, 112, 239, 132], [85, 78, 201, 205], [40, 225, 65, 245], [104, 218, 276, 320], [193, 281, 284, 326], [424, 181, 516, 280], [346, 458, 361, 473], [437, 458, 451, 473]];
+  const ok = (a, b) => areas.some(([l, t, r, d]) => a >= l && a <= r && b >= t && b <= d) && !obstacles.some(([l, t, r, d]) => a + 7 > l && a - 7 < r && b > t && b - 5 < d);
+  const doors = [[537, 118, 12, 42], [537, 287, 12, 40], [322, 430, 12, 44], [470, 430, 12, 44]];
+  const spots = [[['Łóżko', 'Bed'], 210, 194, 'sleep'], [['Komputer', 'Computer'], 330, 174, 'pc'], [['Telewizor i konsola', 'TV and console'], 421, 245, 'tv'], [['Prysznic', 'Shower'], 580, 132, 'shower'],
+    [['Lodówka', 'Fridge'], 578, 290, 'food'], [['Szafa', 'Wardrobe'], 95, 468, 'wardrobe'], [['Trofea', 'Trophies'], 260, 468, 'trophy'], [['Siłownia', 'Gym'], 620, 466, 'gym'], [['Wyjście', 'Exit'], 395, 468, 'exit']];
+  const occl = [{ base: 473, poly: [[340, 451], [340, 441], [346, 443], [346, 433], [352, 428], [358, 434], [359, 442], [365, 437], [369, 445], [365, 453], [361, 458], [362, 469], [358, 475], [348, 475], [344, 469], [344, 457]] },
+    { base: 473, poly: [[427, 450], [429, 441], [434, 443], [435, 433], [442, 428], [448, 434], [448, 442], [454, 437], [458, 445], [454, 453], [450, 458], [451, 469], [447, 475], [437, 475], [433, 469], [433, 457]] },
+    { base: 131, poly: [[202, 83], [205, 70], [215, 72], [217, 58], [229, 54], [239, 62], [240, 72], [249, 69], [255, 82], [248, 94], [237, 101], [239, 120], [235, 130], [219, 130], [214, 120], [215, 102], [205, 95]] },
+    { base: 246, poly: [[25, 201], [28, 189], [37, 192], [42, 180], [53, 177], [62, 186], [64, 193], [74, 190], [79, 202], [70, 215], [64, 221], [65, 237], [59, 246], [43, 246], [38, 237], [39, 222], [29, 215]] }];
+  let x = 395, y = 455, dir = 'back', flip = 1, keys = new Set(), target = null, night = false, busy = false, step = 0, last = 0, mode = '', timer = null, melody = 0, raf = 0;
+  const nearest = () => spots.map((s) => [s, Math.hypot(x - s[1], y - s[2])]).sort((a, b) => a[1] - b[1])[0];
+
+  // ---- the panel for every action ----
+  const closeP = () => { if (busy) return; clearInterval(timer); $('fmodal').hidden = true; mode = ''; keys.clear(); };
+  const panel = (title, body, noClose) => { keys.clear(); target = null; $('fpanel').innerHTML = `<h2>${title}</h2>${body}${noClose ? '' : `<br><button id="fpx">${T('ZAMKNIJ', 'CLOSE')}</button>`}`; $('fmodal').hidden = false; if (!noClose) $('fpx').onclick = closeP; };
+  const btn = (id, label) => `<button id="${id}">${label}</button>`;
+  const scene = (src) => `<div class="fscene">${src.length < 4 ? src : `<img src="${src}" alt="">`}</div>`;
+  const task = (title, body, ms, done) => { busy = true; panel(title, body, true); setTimeout(() => { done(); busy = false; save(); closeP(); tone(660, 0.2); }, ms); };
+  const statsPanel = () => { const row = (ico, n, v) => `<span>${ico}</span><span>${n}</span><span>${v}</span>`;
+    panel(T('STATYSTYKI ŻYCIA', 'LIFE STATS'), `<div class="fstat">${row('⚡', T('Energia', 'Energy'), S.en)}${row('💧', T('Świeżość', 'Freshness'), S.hy)}${row('🍴', T('Najedzenie', 'Food'), S.hu)}${row('💪', T('Siła', 'Strength'), S.str)}${row('🎮', T('Plansze PIXEL CUP', 'PIXEL CUP levels'), `${Math.min(pcWins(), BOARDS)} / ${BOARDS}`)}</div>
+      <small>${T('Każdy mecz męczy. Gdy energii jest mniej niż ' + TIRED + ', trzeba się wyspać, zanim zagrasz kolejny.', 'Every match tires you. Below ' + TIRED + ' energy you must sleep before the next one.')}</small>`); };
+  // the other rooms of the game open on top; the flat waits and comes back when they close
+  const away = (el) => { if (!el) return; root.hidden = true; const mo = new MutationObserver(() => { if (el.hidden) { mo.disconnect(); root.hidden = false; } }); mo.observe(el, { attributes: true, attributeFilter: ['hidden'] }); };
+
+  const gym = () => { let reps = 0, presses = 0, prev = 0; const end = Date.now() + 10000; mode = 'gym';
+    panel(T('WYCISKANIE SZTANGI', 'BENCH PRESS'), `<div class="fscene"><img id="flift" src="${PIC.gym[0]}" alt=""></div><p id="fcount">10 s · 0</p>${btn('fliftb', T('WYCISKAJ! / SPACJA', 'PUSH! / SPACE'))}`, true);
+    const lift = () => { if (Date.now() - prev < 100 || Date.now() > end) return; prev = Date.now(); presses++; $('flift').src = PIC.gym[presses % 2]; if (presses % 2 === 0) reps++; tone(150 + reps * 8); };
+    $('fliftb').onpointerdown = lift; gym.lift = lift;
+    timer = setInterval(() => { const left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); $('fcount').textContent = `${left} s · ${reps} ${T('powtórzeń', 'reps')}`;
+      if (!left) { clearInterval(timer); const gain = Math.floor(reps / 5); S.str += gain; S.en = clamp(S.en - 15); S.hy = clamp(S.hy - 12); S.hu = clamp(S.hu - 8); save(); mode = '';
+        panel(T('TRENING ZAKOŃCZONY', 'WORKOUT DONE'), `${T('Powtórzenia', 'Reps')}: ${reps} · ${T('Siła', 'Strength')} +${gain}`); tone(720, 0.2); } }, 100); };
+
+  const action = () => { if (!$('fmodal').hidden) return; const [s, d] = nearest(); if (d > 50) { $('fhint').textContent = T('Podejdź bliżej', 'Get closer'); return; } tone(440);
+    switch (s[3]) {
+      case 'sleep': night = true; task(T('DOBRANOC', 'GOOD NIGHT'), scene(PIC.sleep) + T('Dominik śpi...', 'Dominik is sleeping...'), 3500, () => { S.en = 100; S.hu = clamp(S.hu - 10); night = false; }); break;
+      case 'shower': panel(T('ŁAZIENKA', 'BATHROOM'), scene(PIC.shower) + btn('fwash', T('UMYJ SIĘ', 'TAKE A SHOWER')) + btn('fteeth', T('UMYJ ZĘBY', 'BRUSH TEETH')));
+        $('fwash').onclick = () => task(T('PRYSZNIC', 'SHOWER'), scene(PIC.shower) + T('Szszsz...', 'Shhhh...'), 2500, () => { S.hy = 100; S.en = clamp(S.en + 5); });
+        $('fteeth').onclick = () => task(T('MYCIE ZĘBÓW', 'BRUSHING'), scene('🪥'), 1500, () => { S.hy = clamp(S.hy + 15); }); break;
+      case 'food': panel(T('LODÓWKA', 'FRIDGE'), scene(PIC.fridge) + btn('feat', T('ZJEDZ KANAPKĘ', 'EAT A SANDWICH')) + btn('fmilk', T('WYPIJ MLEKO', 'DRINK MILK')) + btn('fpasta', T('UGOTUJ MAKARON', 'COOK PASTA')));
+        $('feat').onclick = () => task(T('SMACZNEGO', 'ENJOY'), scene('🥪'), 1000, () => { S.hu = clamp(S.hu + 35); S.en = clamp(S.en + 5); });
+        $('fmilk').onclick = () => task(T('MLEKO', 'MILK'), scene('🥛'), 1000, () => { S.hu = clamp(S.hu + 15); });
+        $('fpasta').onclick = () => task(T('MAKARON', 'PASTA'), scene('🍝'), 2200, () => { S.hu = 100; S.en = clamp(S.en + 10); }); break;
+      case 'pc': S.pc = true; save(); panel(T('KOMPUTER', 'COMPUTER'), btn('fshop', T('SKLEP', 'SHOP')) + btn('fstats', T('STATYSTYKI', 'STATS')));
+        $('fshop').onclick = () => { closeP(); window.SFRONT?.open(); away(document.getElementById('sfront')); }; $('fstats').onclick = statsPanel; break;
+      case 'tv': S.tv = true; save(); panel(T('TELEWIZOR', 'TV'), scene(PIC.tv) + btn('fplay', T('🎮 ZAGRAJ W PIXEL CUP', '🎮 PLAY PIXEL CUP')) + btn('frest', T('🛋 OGLĄDAJ I ODPOCZYWAJ', '🛋 WATCH AND REST')));
+        $('fplay').onclick = () => { closeP(); openRetro(); };
+        $('frest').onclick = () => task(T('ODPOCZYNEK', 'RESTING'), scene(PIC.tv) + T('Dominik ogląda mecz na kanapie...', 'Dominik watches a match on the sofa...'), 2500, () => { S.en = clamp(S.en + 15); }); break;
+      case 'wardrobe': closeP(); window.POKOJ?.wardrobe?.(); away(document.getElementById('pokoj')); break;
+      case 'trophy': closeP(); window.TRO_OPEN?.(); away(document.getElementById('trofea')); break;
+      case 'gym': gym(); break;
+      case 'exit': close(); break;
+    } };
+
+  // ---- the console: PIXEL CUP in a frame on top ----
+  const BOARDS = 1;   // levels with art in pixelcup/; each real win unlocks the next one
+  const pcWins = () => { try { return +localStorage.getItem('pc_wins') || 0; } catch (e) { return 0; } };
+  const openRetro = () => { if ($('retroFrame')) return; const f = document.createElement('iframe'); f.id = 'retroFrame'; f.src = 'pixelcup/index.html?v=1'; document.body.appendChild(f); f.focus(); window.MV?.duck?.(true); };
+  addEventListener('message', (e) => { const f = $('retroFrame'); if (f && e.source === f.contentWindow && e.data === 'retro-exit') { f.remove(); window.MV?.duck?.(false); } });
+
+  // ---- input (only while the flat is open) ----
+  const kmap = (k) => ({ w: 'ArrowUp', a: 'ArrowLeft', s: 'ArrowDown', d: 'ArrowRight', W: 'ArrowUp', A: 'ArrowLeft', S: 'ArrowDown', D: 'ArrowRight' })[k] || k;
+  const onKey = (e) => { if (root.hidden || $('retroFrame')) return; e.stopPropagation(); const k = kmap(e.key);
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'e', 'E', 'Escape'].includes(k)) e.preventDefault();
+    if (k === 'Escape') { if (!$('fmodal').hidden) closeP(); else close(); }
+    else if (k === ' ' && mode === 'gym' && !e.repeat) gym.lift?.();
+    else if ((k === 'e' || k === 'E' || k === 'Enter') && !e.repeat) action();
+    else if ($('fmodal').hidden) keys.add(k); };
+  const onUp = (e) => { if (root.hidden) return; e.stopPropagation(); keys.delete(kmap(e.key)); };
+  addEventListener('keydown', onKey, true); addEventListener('keyup', onUp, true); addEventListener('blur', () => keys.clear());
+  root.querySelectorAll('[data-k]').forEach((b) => { b.onpointerdown = (e) => { b.setPointerCapture(e.pointerId); keys.add(b.dataset.k); };
+    b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => keys.delete(b.dataset.k); });
+  $('fact').onclick = action; $('fback').onclick = () => close();
+  c.onclick = (e) => { const r = c.getBoundingClientRect(), a = (e.clientX - r.left) * 768 / r.width, b = (e.clientY - r.top) * 512 / r.height;
+    const near = spots.find((s) => Math.hypot(a - s[1], b - s[2]) < 30); if (near && Math.hypot(x - near[1], y - near[2]) < 50) { action(); return; }
+    if (ok(a, b)) target = route(a, b); };
+  const route = (a, b) => { const q = [[Math.round(x / 4), Math.round(y / 4)]], end = [Math.round(a / 4), Math.round(b / 4)], seen = new Map(), id = (u, v) => u + ',' + v; seen.set(id(...q[0]), null);
+    for (let i = 0; i < q.length; i++) { const [u, v] = q[i]; if (u === end[0] && v === end[1]) { const out = []; let k = id(u, v); while (seen.get(k)) { const [m, n] = k.split(',').map(Number); out.unshift({ x: m * 4, y: n * 4 }); k = seen.get(k); } return out; }
+      for (const [du, dv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const m = u + du, n = v + dv, k = id(m, n); if (ok(m * 4, n * 4) && !seen.has(k)) { seen.set(k, id(u, v)); q.push([m, n]); } } } return null; };
+
+  // ---- drawing ----
+  const draw = (t) => { if (root.hidden) { raf = 0; return; } const dt = Math.min(0.04, (t - last) / 1000 || 0); last = t;
+    let dx = +keys.has('ArrowRight') - +keys.has('ArrowLeft'), dy = +keys.has('ArrowDown') - +keys.has('ArrowUp');
+    if (dx || dy) target = null; else if (target) { if (!target.length) target = null; else { dx = target[0].x - x; dy = target[0].y - y; if (Math.hypot(dx, dy) < 3) { target.shift(); dx = dy = 0; } } }
+    const d = Math.hypot(dx, dy); let moving = false;
+    if (d && $('fmodal').hidden) { dx /= d; dy /= d; const a = x + dx * dt * 105, b = y + dy * dt * 105;
+      if (ok(a, y) && Math.abs(a - x) > 0.001) { x = a; moving = true; } if (ok(x, b) && Math.abs(b - y) > 0.001) { y = b; moving = true; }
+      if (Math.abs(dx) > Math.abs(dy)) { dir = 'side'; flip = dx > 0 ? 1 : -1; } else dir = dy > 0 ? 'front' : 'back';
+      if (moving && t - step > 230) { step = t; tone([523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46][melody++ % 8], 0.13); } }
+    g.clearRect(0, 0, 768, 512); if (bg.naturalWidth) g.drawImage(bg, 0, 0);
+    if (!S.tv) { g.fillStyle = '#18202d'; g.beginPath(); g.moveTo(449, 160); g.lineTo(486, 187); g.lineTo(486, 219); g.lineTo(449, 192); g.closePath(); g.fill(); }
+    if (!S.pc) { g.fillStyle = '#101727'; g.fillRect(290, 49, 71, 35); }
+    if (night) { g.fillStyle = '#081333b9'; g.fillRect(0, 0, 768, 512); g.fillStyle = '#f9e9a1'; g.beginPath(); g.arc(174, 35, 7, 0, 7); g.fill(); }
+    for (const [a, b, w, h] of doors) if (Math.hypot(x - a, y - b) < 55) { g.fillStyle = '#95633e'; g.fillRect(a - w / 2, b - h / 2, w, h); g.fillStyle = '#dca96c'; g.fillRect(a - w / 2, b - h / 2, 3, h); g.fillStyle = '#40271e'; g.fillRect(a - w / 2 + 3, b - h / 2, 4, h); }
+    g.fillStyle = '#0007'; g.beginPath(); g.ellipse(x, y - 1, 10, 3, 0, 0, Math.PI * 2); g.fill();
+    const bob = moving ? Math.round(Math.sin(t / 65) * 2) : 0; g.save(); g.translate(Math.round(x), Math.round(y + bob));
+    const arr = dir === 'side' ? (flip === 1 ? sprites.side : sprites.left) : sprites[dir], f = arr[moving ? Math.floor(t / 125) % arr.length : 0];
+    if (f.naturalWidth) g.drawImage(f, -36, -68, 72, 72); else if (hero.naturalWidth) g.drawImage(hero, -23, -67, 46, 67); g.restore();
+    if (bg.naturalWidth) { if (y < 230 && x > 400 && x < 535 && tvLayer.naturalWidth) g.drawImage(tvLayer, 0, 0); if (y < 275 && x > 85 && x < 295 && sofaLayer.naturalWidth) g.drawImage(sofaLayer, 0, 0);
+      for (const p of occl) if (y < p.base && y > p.base - 65) { g.save(); g.beginPath(); p.poly.forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b))); g.closePath(); g.clip(); g.drawImage(bg, 0, 0); g.restore(); } }
+    const [s, dist] = nearest(); $('fhint').textContent = dist < 50 ? `E — ${T(...s[0])}` : T('Podejdź do przedmiotu', 'Walk up to something');
+    raf = requestAnimationFrame(draw); };
+
+  // ---- open / close ----
+  const fit = () => { if (root.hidden) return; const st = root.querySelector('.fstage').getBoundingClientRect(), k = Math.min(st.width / 768, st.height / 512), w = 768 * k, h = 512 * k;
+    Object.assign(c.style, { width: w + 'px', height: h + 'px', left: (st.width - w) / 2 + 'px', top: (st.height - h) / 2 + 'px' }); };
+  addEventListener('resize', fit);
+  const open = () => { pick.hidden = true; tired.hidden = true; root.hidden = false; hud(); x = 395; y = 455; dir = 'back'; keys.clear(); target = null; $('fmodal').hidden = true; fit(); if (!raf) raf = requestAnimationFrame(draw); };
+  const close = () => { if (busy) return; clearInterval(timer); root.hidden = true; keys.clear(); };
+
+  // leaving the changing room: the parents' house (the old room) or the club flat
+  const choose = () => { pick.innerHTML = `<div class="fp"><h2>${T('DOKĄD IDZIESZ?', 'WHERE TO?')}</h2><button id="fpflat">🏢 ${T('MIESZKANIE KLUBOWE', 'CLUB FLAT')}</button>
+      <button id="fphome" class="alt">🏡 ${T('DOM RODZICÓW', "PARENTS' HOUSE")}</button><button id="fpx2" class="alt">✕ ${T('ZOSTAŃ W SZATNI', 'STAY')}</button></div>`;
+    pick.hidden = false; $('fpflat').onclick = open; $('fphome').onclick = () => { pick.hidden = true; window.POKOJ?.open(); }; $('fpx2').onclick = () => { pick.hidden = true; }; };
+
+  // after every real match: tired, sweaty, hungry; a win unlocks the next PIXEL CUP level
+  const afterMatch = (won) => { S.en = clamp(S.en - 30); S.hy = clamp(S.hy - 45); S.hu = clamp(S.hu - 20); save();
+    if (!won) return; const w = pcWins() + 1; try { localStorage.setItem('pc_wins', w); } catch (e) {}
+    if (w <= BOARDS) setTimeout(showWin, 1500); };
+  const showWin = () => { win.innerHTML = `<div class="pw">${EN() ? '<div class="en1">MATCH WON!</div><div class="en2">You unlocked a new level<br>in the video game!</div>' : ''}<button class="ok" id="pcok" aria-label="OK"></button></div>`;
+    win.hidden = false; tone(880, 0.15); $('pcok').onclick = () => { win.hidden = true; }; win.onclick = (e) => { if (e.target === win) win.hidden = true; }; };
+  const isTired = () => S.en < TIRED;
+  const tiredMsg = () => { tired.innerHTML = `<div class="fp"><h2>😴 ${T('DOMINIK JEST ZMĘCZONY', 'DOMINIK IS TIRED')}</h2>
+      <p>${T(`Energia: ${S.en}/100. Przed kolejnym meczem musi odpocząć. Idź do mieszkania klubowego i się wyśpij.`, `Energy: ${S.en}/100. He needs a rest before the next match. Go to the club flat and get some sleep.`)}</p>
+      <button id="ftgo">🏢 ${T('DO MIESZKANIA', 'TO THE FLAT')}</button><button id="ftx" class="alt">OK</button></div>`;
+    tired.hidden = false; $('ftgo').onclick = open; $('ftx').onclick = () => { tired.hidden = true; }; };
+
+  hud();
+  window.MIESZK = { open, close, choose, afterMatch, isTired, tiredMsg, showWin, get stats() { return { ...S }; } };
+})();

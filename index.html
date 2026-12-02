@@ -929,7 +929,7 @@
       el.innerHTML = kind === 'super' ? `<small>SUPER STRZAŁ · ${p.num}</small>${text}` : text;
       void el.offsetWidth; el.classList.add('on'); clearTimeout(bannerT); bannerT = setTimeout(() => el.classList.remove('on'), kind === 'goal' ? 2600 : kind === 'big' ? 1600 : 1300);
     },
-    end(G) { document.body.classList.remove('playing'); const [a, b] = G.score; $('final').textContent = `${a} : ${b}`; $('endT').textContent = a > b ? 'PIXELS WYGRYWA!' : a < b ? 'WYGRALI FIOLETOWI' : 'REMIS'; try { window.REWARD?.(G); } catch (e) { console.error(e); } $('end').hidden = false; },
+    end(G) { document.body.classList.remove('playing'); const [a, b] = G.score; $('final').textContent = `${a} : ${b}`; $('endT').textContent = a > b ? 'PIXELS WYGRYWA!' : a < b ? 'WYGRALI FIOLETOWI' : 'REMIS'; try { window.REWARD?.(G); } catch (e) { console.error(e); } try { window.MIESZK?.afterMatch(a > b); } catch (e) { console.error(e); } $('end').hidden = false; },
     minimap(players, ball) {
       const cv = $('mini'), g = cv.getContext('2d'), W = cv.width, H = cv.height, M = 9, T = 5, X = (x) => M + (x + 30) / 60 * (W - 2 * M), Z = (z) => T + (z + 18) / 36 * (H - 2 * T);
       // mowed grass to the frame's edge, the lines a few pixels in, the goals in the margin
@@ -981,7 +981,8 @@
           setTimeout(() => { $('coin').hidden = true; done(sd, 0); }, 2600); } };
       raf = requestAnimationFrame(anim); };
     return { start }; })();
-  const go = () => COIN.start((side, first) => { window.GAME.setSide(side); window.FIRST_KICK = first; go2(); });
+  const go = () => { if (window.MIESZK?.isTired()) { $('end').hidden = true; window.MIESZK.tiredMsg(); return; } go1(); };
+  const go1 = () => COIN.start((side, first) => { window.GAME.setSide(side); window.FIRST_KICK = first; go2(); });
   const go2 = () => { $('menu').hidden = true; $('end').hidden = true; document.body.classList.add('playing'); meP = themP = null; meMood = themMood = '-'; window.GAME.start();
     // the big how-to-play card only before the very first match, not before every tournament game
     let seen = false; try { seen = localStorage.getItem('tip_seen') === '1'; localStorage.setItem('tip_seen', '1'); } catch (e) {}
@@ -1312,7 +1313,7 @@
   // the player's room is not finished yet: it opens only with the code
   { let code = '', target = 'room'; const disp = $('rcdisp'), msg = $('rcmsg'), Lc = (pl, en) => (window.LANG === 'en' ? en : pl);
     // one keypad for the room (2708) and the shop (4545)
-    const TARGETS = { room: { code: '2708', title: ['POKÓJ GRACZA', 'PLAYER ROOM'], open: () => window.POKOJ?.open() }, shop: { code: '4545', title: ['SKLEP', 'SHOP'], open: () => window.SFRONT.open() } };
+    const TARGETS = { room: { code: '2708', title: ['POKÓJ GRACZA', 'PLAYER ROOM'], open: () => (window.MIESZK ? window.MIESZK.choose() : window.POKOJ?.open()) }, shop: { code: '4545', title: ['SKLEP', 'SHOP'], open: () => window.SFRONT.open() } };
     const show = () => { disp.className = 'rdisp'; disp.querySelectorAll('u').forEach((u, i) => (u.textContent = code[i] ? '*' : '')); };
     const reset = () => { code = ''; msg.textContent = Lc('PODAJ KOD', 'ENTER THE CODE'); show(); };
     const check = () => { if (code === TARGETS[target].code) { disp.className = 'rdisp ok'; msg.textContent = Lc('KOD DOBRY!', 'CODE OK!'); window.SZFX?.shop?.();
@@ -1422,6 +1423,7 @@
     const open = () => { prevMus = MV.cur !== TMU ? MV.cur : prevMus; TMU.play().catch(() => {}); room = 0; const fresh = check(); draw(fresh); $('tinfo').hidden = true; $('trofea').hidden = false; };
     $('tback').onclick = $('texit').onclick = () => { $('trofea').hidden = true; TMU.pause(); if (prevMus) prevMus.play().catch(() => {}); prevMus = null; }; $('tslots').addEventListener('click', (e) => e.stopPropagation());
     return { open, check }; })();
+  window.TRO_OPEN = () => TRO.open();
   $('strophy').onclick = () => TRO.open(); $('sworks').onclick = () => window.WARSZTAT?.open();
   $('srank').onclick = () => window.RANK?.show('kapki');
   $('ksave').onclick = () => window.RANK?.ask('kapki', window.KLAST || 0); $('krank').onclick = () => window.RANK?.show('kapki');
@@ -1599,7 +1601,7 @@
   document.getElementById('mvol').addEventListener('click', (e) => { e.stopPropagation(); MV.next(); }); MV.lbl();
 </script>
 <script src="./warsztat.js?v=9"></script>
-<script src="./room.js?v=7"></script>
+<script src="./room.js?v=8"></script><script src="./mieszkanie.js?v=1"></script>
 <script src="./rank.js?v=2"></script>
 <script src="./pen.js?v=14"></script>
 <script src="./lace.js"></script>

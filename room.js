@@ -108,10 +108,12 @@
     pick(); window.PROG.save(); fill(); };
 
   $('pleft').onclick = () => show(view === 0 ? 1 : 0); $('pright').onclick = () => show(view === 0 ? 1 : 0);
-  $('pwardrobe').onclick = () => { creak(); show(2); }; $('pclose').onclick = () => { creak(); show(1); };
+  $('pwardrobe').onclick = () => { creak(); show(2); }; $('pclose').onclick = () => { creak(); if (fromFlat) close(); else show(1); };
   $('pdoor').onclick = $('pback').onclick = () => close();
   $('pballs').onclick = (e) => { tone(300, 0.08, 'triangle', 0.08, 180); e.currentTarget.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-3%)' }, { transform: 'translateY(0)' }], { duration: 300 }); };
   $('pmon').onclick = () => { const m = $('pmon'); m.classList.toggle('lit'); tone(m.classList.contains('lit') ? 880 : 440, 0.08); };
-  const open = () => { root.hidden = false; show(0); }, close = () => { root.hidden = true; };
-  window.POKOJ = { open, close };
+  let fromFlat = false;   // opened from the club flat's wardrobe: closing goes straight back there
+  const open = () => { fromFlat = false; root.hidden = false; show(0); }, close = () => { root.hidden = true; fromFlat = false; };
+  const wardrobe = () => { fromFlat = true; root.hidden = false; show(2); };
+  window.POKOJ = { open, close, wardrobe };
 })();
