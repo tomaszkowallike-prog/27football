@@ -17,8 +17,8 @@
   let W = 640; const H = 360;
   const img = (src) => { const i = new Image(); i.src = src; return i; };
   const GFIRE = img('fx_goalfire.png?v=1');   // the burning-goal GIF, cut: 30 frames of 240x145, posts at 24.5/215, bar 56, ground 142.5
-  const ATL = img('pen.png?v=2'), BG = img('kapki_bg.jpg'); let M = null;
-  fetch('pen.json?v=2').then((r) => r.json()).then((j) => (M = j));
+  const ATL = img('pen.png?v=4'), BG = img('kapki_bg.jpg'); let M = null;
+  fetch('pen.json?v=4').then((r) => r.json()).then((j) => (M = j));
 
   // ---- sound ----
   const MUS = window.MV ? MV.reg(new Audio('karne2.mp3?v=2'), 0.45) : new Audio('karne2.mp3?v=2'); MUS.loop = true;   // the penalty tune
