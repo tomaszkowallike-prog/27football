@@ -16,12 +16,16 @@
   const cv = $('penCv'); let g = cv.getContext('2d'); const G0 = g;
   let W = 640; const H = 360;
   const img = (src) => { const i = new Image(); i.src = src; return i; };
-  const GFIRE = img('fx_goalfire.png?v=1');   // the burning-goal GIF, cut: 30 frames of 240x145, posts at 24.5/215, bar 56, ground 142.5
+  const GFIRE = img('fx_goalfire.png?v=2');   // the burning-goal GIF, cut: 30 frames of 240x145, posts at 24.5/215, bar 56, ground 142.5
   const ATL = img('pen.webp?v=6'), BG = img('kapki_bg.jpg'); let M = null;
   fetch('pen.json?v=6').then((r) => r.json()).then((j) => { for (const k in j) if (j[k].src) j[k].img = img(j[k].src + '?v=1'); M = j; });
 
   // ---- sound ----
-  const MUS = window.MV ? MV.reg(new Audio('karne2.mp3?v=2'), 0.45) : new Audio('karne2.mp3?v=2'); MUS.loop = true;   // the penalty tune
+  // the music: a random match track, and when it ends another one (never the same twice in a row)
+  const TRK = Array.from({ length: 8 }, (_, i) => `mecz_${i + 1}.mp3?v=1`); let trkLast = -1;
+  const nextTrk = () => { let i; do i = (Math.random() * TRK.length) | 0; while (i === trkLast); trkLast = i; return TRK[i]; };
+  const MUS = window.MV ? MV.reg(new Audio(nextTrk()), 0.45) : new Audio(nextTrk()); MUS.loop = false; MUS._fresh = true;
+  MUS.addEventListener('ended', () => { MUS.src = nextTrk(); MUS.play().catch(() => {}); });
   let AC = null;
   const ac = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} return AC; };
   const tone = (f0, f1, d, type = 'square', v = 0.05, delay = 0) => { const a = ac(); if (!a) return; const t = a.currentTime + delay, o = a.createOscillator(), gn = a.createGain();
@@ -223,6 +227,13 @@
     eagle: { name: 'OGNISTY ORZEŁ', col: '#ff7a1a', fx: 'fire', snd: 'roar', n: 15, rel: 14 },
     ice: { name: 'LODOWY DEMON', col: '#8ad8ff', fx: 'zap', snd: 'hum', n: 15, rel: 11 },
     bull: { name: 'MINOTAUR', col: '#ffc83a', fx: 'gold', snd: 'boom', n: 15, rel: 10 },
+    golem2: { name: 'KAMIENNY OLBRZYM', col: '#4ad8ff', fx: 'zap', snd: 'boom', n: 15, rel: 10 },
+    cheetah: { name: 'GEPARD', col: '#ffc83a', fx: 'gold', snd: 'roar', n: 15, rel: 11 },
+    plant: { name: 'LEŚNY DUCH', col: '#8adc3a', fx: 'chi', snd: 'hum', n: 15, rel: 10 },
+    trex: { name: 'T-REX', col: '#ff9a1a', fx: 'fire', snd: 'roar', n: 15, rel: 11 },
+    ninja: { name: 'NINJA', col: '#4aa8ff', fx: 'zap', snd: 'kiai', n: 15, rel: 11 },
+    zeus: { name: 'ZEUS', col: '#7ac8ff', fx: 'zap', snd: 'zap', n: 15, rel: 10 },
+    firedemon: { name: 'OGNISTY DEMON', col: '#ff5a1a', fx: 'fire', snd: 'roar', n: 15, rel: 10 },
   };
   for (const k in POWERS) { const p = POWERS[k]; if (p.n && !p.big) { p.big = k; p.sheet = 'p_' + k; } if (!p.big) continue;   // the characters: stand still while the portrait rises, then run up and kick
     p.seq = [...Array(p.n).keys()]; p.dt = p.seq.map((i) => (i === 0 ? 0.75 : i < p.rel ? 0.09 : 0.1)); p.img = img('pen_p_' + p.big + '.webp?v=1'); }
@@ -232,7 +243,7 @@
   // ---- update ----
   const update = (dt) => {
     S.t += dt; if (S.morph > 0) S.morph -= dt; CA += ((S.phase === 'fly' || S.phase === 'powerfly' || S.phase === 'power' || S.shake > 0 ? 6 : 3) - CA) * Math.min(1, dt * 6); S.flash = Math.max(0, S.flash - dt * 3); S.shake = Math.max(0, S.shake - dt); if (S.bannerT > 0) S.bannerT -= dt; stepP(dt);
-    if (S.netFire > 0) { S.netFire -= dt; for (let i = 0; i < 3; i++) { const r = Math.random(); const x = r < 0.25 ? L.gx0 : r < 0.5 ? L.gx1 : L.gx0 + Math.random() * (L.gx1 - L.gx0), y = r < 0.5 ? L.gtop + Math.random() * (L.gbot - L.gtop) : (Math.random() < 0.4 ? L.gtop : L.gtop + Math.random() * (L.gbot - L.gtop));
+    if (S.netFire > 0) { S.netFire -= dt; for (let i = 0; i < 3; i++) { const r = Math.random(); const x = r < 0.25 ? L.gx0 : r < 0.5 ? L.gx1 : L.gx0 + Math.random() * (L.gx1 - L.gx0), y = r < 0.5 ? L.gtop + Math.random() * (L.gbot - L.gtop - 14) : L.gtop;
       P.push({ x, y, vx: (Math.random() - 0.5) * 20, vy: -30 - Math.random() * 50, life: 0.5 + Math.random() * 0.5, kind: 'fire' }); } }
     for (const r of S.rings) r.t += dt; S.rings = S.rings.filter((r) => r.t < 1);
     for (const b of bolts) b.life -= dt; for (let i = bolts.length - 1; i >= 0; i--) if (bolts[i].life <= 0) bolts.splice(i, 1);
@@ -413,7 +424,7 @@
   };
   let last = 0, raf = 0;
   const loop = (now) => { if (!S.on) return; const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; update(dt); draw(); raf = requestAnimationFrame(loop); };
-  const open = (mode, done) => { S.mode = mode; S.done = done; root.hidden = false; if (mode === 'shootout') window.BIDON?.hud(true); root.classList.toggle('single', mode === 'single'); layout(); reset(); newKick(); S.on = true; last = 0; try { window.MATCH_MUSIC && window.MATCH_MUSIC.stop(); } catch (e) {} MUS.currentTime = 0; MUS.play().catch(() => {}); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); };
+  const open = (mode, done) => { S.mode = mode; S.done = done; root.hidden = false; if (mode === 'shootout') window.BIDON?.hud(true); root.classList.toggle('single', mode === 'single'); layout(); reset(); newKick(); S.on = true; last = 0; try { window.MATCH_MUSIC && window.MATCH_MUSIC.stop(); } catch (e) {} if (!MUS._fresh) MUS.src = nextTrk(); MUS._fresh = false; MUS.currentTime = 0; MUS.play().catch(() => {}); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); };
   const close = () => { window.BIDON?.hud(false); MUS.pause(); if (S.mode === 'single') { try { window.MATCH_MUSIC && window.MATCH_MUSIC.start(); } catch (e) {} } S.on = false; cancelAnimationFrame(raf); root.hidden = true; if (S.mode === 'shootout' && S.onExit) S.onExit(); };
   const kickSheet = (n) => ({ 14: 'kick14', 10: 'kick10', 7: 'kick7' }[n] || 'kick');
   window.PEN = { get _S() { return S; }, start(onExit, num) { S.kick = kickSheet(num); S.onExit = onExit; open('shootout', null); }, single(done, num) { S.kick = kickSheet(num || window.CAPTAIN); S.onExit = null; open('single', done); }, get open() { return !root.hidden; },
