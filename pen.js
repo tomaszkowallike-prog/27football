@@ -17,8 +17,8 @@
   let W = 640; const H = 360;
   const img = (src) => { const i = new Image(); i.src = src; return i; };
   const GFIRE = img('fx_goalfire.png?v=1');   // the burning-goal GIF, cut: 30 frames of 240x145, posts at 24.5/215, bar 56, ground 142.5
-  const ATL = img('pen.png?v=4'), BG = img('kapki_bg.jpg'); let M = null;
-  fetch('pen.json?v=4').then((r) => r.json()).then((j) => (M = j));
+  const ATL = img('pen.png?v=5'), BG = img('kapki_bg.jpg'); let M = null;
+  fetch('pen.json?v=5').then((r) => r.json()).then((j) => (M = j));
 
   // ---- sound ----
   const MUS = window.MV ? MV.reg(new Audio('karne2.mp3?v=2'), 0.45) : new Audio('karne2.mp3?v=2'); MUS.loop = true;   // the penalty tune
@@ -40,6 +40,9 @@
     save: () => { tone(200, 90, 0.15, 'square', 0.12); noise(0.1, 0.2, 800); },
     roll: () => tone(1200, 1200, 0.025, 'square', 0.03), zap: () => { noise(0.5, 0.25, 3000); tone(1800, 300, 0.4, 'sawtooth', 0.06); },
     roar: () => { noise(1, 0.28, 150); tone(140, 50, 1, 'sawtooth', 0.12); }, hum: () => { tone(110, 220, 1.4, 'sine', 0.12); tone(220, 440, 1.4, 'triangle', 0.04); },
+    kiai: () => { tone(380, 900, 0.18, 'square', 0.08); tone(900, 600, 0.25, 'square', 0.06, 0.18); noise(0.2, 0.15, 1500); },
+    cackle: () => [0, 1, 2, 3, 4].forEach((i) => tone(700 - i * 40, 500 - i * 40, 0.07, 'square', 0.06, i * 0.1)),
+    morph: () => { tone(200, 1400, 0.35, 'sawtooth', 0.06); noise(0.35, 0.12, 2500); },
     boom: () => { tone(90, 30, 0.6, 'sine', 0.4); noise(0.5, 0.3, 200); },
   };
 
@@ -118,7 +121,8 @@
   const emit = (x, y, n, kind) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 20 + Math.random() * 120;
     P.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - (kind === 'fire' ? 60 : 0), life: 0.4 + Math.random() * 0.6, max: 1, kind }); } };
   const COL = { fire: ['#fff3a0', '#ffb02a', '#ff5a1a', '#c21a0a'], zap: ['#ffffff', '#bfe6ff', '#4aa8ff', '#1a4aff'], void: ['#ffd6ff', '#e08aff', '#a03aff', '#5a10b0'],
-    grass: ['#8fdc7a', '#3a9a44'], confetti: ['#3fe060', '#ffffff', '#ffe14a', '#111111'] };
+    grass: ['#8fdc7a', '#3a9a44'], star: ['#ffffff', '#ffe14a', '#4aa8ff', '#e0202a'], code: ['#e0ffe0', '#5aff6a', '#1ab02a', '#0a5a14'],
+    chi: ['#ffffff', '#e0ffb0', '#7adc3a', '#2a8a1a'], gold: ['#fff3c0', '#ffc83a', '#e0701a', '#7a3a0a'], goo: ['#eaffa0', '#a8e03a', '#5a9a1a', '#c02a2a'], confetti: ['#3fe060', '#ffffff', '#ffe14a', '#111111'] };
   const stepP = (dt) => { for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.life -= dt; if (p.life <= 0) { P.splice(i, 1); continue; }
     p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.kind === 'confetti' ? 40 : p.kind === 'fire' ? -30 : 90) * dt; p.vx *= 0.98; } };
   const drawP = () => { for (const p of P) { const c = COL[p.kind] || COL.fire, k = Math.min(c.length - 1, Math.floor((1 - p.life) * c.length)); g.fillStyle = c[k];
@@ -133,7 +137,7 @@
     ball: null, keeper: null, result: '', banner: '', bannerT: 0, flash: 0, shake: 0, netFire: 0, rings: [] };
   const KICKS = 5;
   const reset = () => { Object.assign(S, { round: 0, us: [], them: [] }); };
-  const newKick = () => { Object.assign(S, { phase: 'intro', t: 0, drag: false, stopV: null, stopH: null, power: null, ball: null, result: '', netFire: 0, gfT: null, rings: [], dotV: 0, dotH: 0, aim: [0, 0.45] });
+  const newKick = () => { Object.assign(S, { phase: 'intro', t: 0, drag: false, stopV: null, stopH: null, power: null, morph: 0, ball: null, result: '', netFire: 0, gfT: null, rings: [], dotV: 0, dotH: 0, aim: [0, 0.45] });
     S.keeper = { st: 'idle', side: 0, high: false, t: 0, save: false, x: 0, y: 0 }; bolts.length = 0; SND.whistle(); };
   // the dots ride the cross at a steady speed, back and forth
   const CROSS_V = 58, CROSS_H = 140, PERFECT = 7;
@@ -188,12 +192,21 @@
     smok: { name: 'SMOK', col: '#ff5a1a', ink: '#5a1408', sheet: 'dragon', seq: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], dt: [.12, .12, .12, .14, .14, .14, .16, .2, .2, .16, .1, .1, .1, .1], rel: 9, fx: 'fire', snd: 'roar' },
     zap: { name: 'ELEKTRYCZNY STRZAŁ', col: '#4aa8ff', ink: '#0a1a5a', sheet: 'electric', seq: [0, 1, 2, 3, 4, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14], dt: [.12, .1, .1, .1, .1, .08, .08, .12, .1, .1, .1, .08, .08, .08, .1, .5], rel: 12, fx: 'zap', snd: 'zap' },
     halland: { name: 'HALLAND', col: '#c06aff', ink: '#2a0a5a', sheet: 'halland', seq: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 6, 7, 8, 9, 10, 11, 12], dt: [.25, .14, .14, .14, .12, .1, .1, .1, .1, .1, .09, .09, .09, .09, .09, .08, .08], rel: 16, fx: 'void', snd: 'hum' },
+    hero: { name: 'KAPITAN PELERYNA', big: 'hero', col: '#4a8aff', ink: '#0a1a5a', sheet: 'p_hero', n: 18, rel: 9, fx: 'star', snd: 'boom' },
+    cyber: { name: 'CYFROWY DUCH', big: 'cyber', col: '#3aff5a', ink: '#04300a', sheet: 'p_cyber', n: 18, rel: 9, fx: 'code', snd: 'zap' },
+    lava: { name: 'LAWOWY ROBOT', big: 'lava', col: '#ff7a1a', ink: '#4a1404', sheet: 'p_lava', n: 15, rel: 8, fx: 'fire', snd: 'roar' },
+    karate: { name: 'MISTRZ KARATE', big: 'karate', col: '#8adc3a', ink: '#1a3a08', sheet: 'p_karate', n: 15, rel: 8, fx: 'chi', snd: 'kiai' },
+    viking: { name: 'WIKING', big: 'viking', col: '#ffb02a', ink: '#4a2004', sheet: 'p_viking', n: 15, rel: 9, fx: 'gold', snd: 'roar' },
+    goblin: { name: 'PIRAT GOBLIN', big: 'goblin', col: '#a8e03a', ink: '#2a3a08', sheet: 'p_goblin', n: 15, rel: 8, fx: 'goo', snd: 'cackle' },
   };
-  const ORDER = ['smok', 'zap', 'halland'];
+  for (const k in POWERS) { const p = POWERS[k]; if (!p.big) continue;   // the characters: stand still while the portrait rises, then run up and kick
+    p.seq = [...Array(p.n).keys()]; p.dt = p.seq.map((i) => (i === 0 ? 0.75 : i < p.rel ? 0.09 : 0.1)); p.img = img('pen_p_' + p.big + '.png?v=1'); }
+  const ORDER = ['smok', 'zap', 'halland', 'hero', 'cyber', 'lava', 'karate', 'viking', 'goblin'];
+  const pick3 = () => { const a = ORDER.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, 3); };
 
   // ---- update ----
   const update = (dt) => {
-    S.t += dt; CA += ((S.phase === 'fly' || S.phase === 'powerfly' || S.phase === 'power' || S.shake > 0 ? 6 : 3) - CA) * Math.min(1, dt * 6); S.flash = Math.max(0, S.flash - dt * 3); S.shake = Math.max(0, S.shake - dt); if (S.bannerT > 0) S.bannerT -= dt; stepP(dt);
+    S.t += dt; if (S.morph > 0) S.morph -= dt; CA += ((S.phase === 'fly' || S.phase === 'powerfly' || S.phase === 'power' || S.shake > 0 ? 6 : 3) - CA) * Math.min(1, dt * 6); S.flash = Math.max(0, S.flash - dt * 3); S.shake = Math.max(0, S.shake - dt); if (S.bannerT > 0) S.bannerT -= dt; stepP(dt);
     if (S.netFire > 0) { S.netFire -= dt; for (let i = 0; i < 3; i++) { const r = Math.random(); const x = r < 0.25 ? L.gx0 : r < 0.5 ? L.gx1 : L.gx0 + Math.random() * (L.gx1 - L.gx0), y = r < 0.5 ? L.gtop + Math.random() * (L.gbot - L.gtop) : (Math.random() < 0.4 ? L.gtop : L.gtop + Math.random() * (L.gbot - L.gtop));
       P.push({ x, y, vx: (Math.random() - 0.5) * 20, vy: -30 - Math.random() * 50, life: 0.5 + Math.random() * 0.5, kind: 'fire' }); } }
     for (const r of S.rings) r.t += dt; S.rings = S.rings.filter((r) => r.t < 1);
@@ -204,10 +217,10 @@
       case 'cross1': S.dotV = tri(S.t, CROSS_V, 150); break;
       case 'cross2': S.dotH = tri(S.t, CROSS_H, 205); break;
       case 'judge': if (S.t > 0.8) { const ok = Math.abs(S.stopV) <= PERFECT && Math.abs(S.stopH) <= PERFECT;
-        if (ok) { S.phase = 'roll'; S.t = 0; S.rollK = Math.floor(Math.random() * 3); S.roll = 0; S.rollT = 0; S.rollN = 15 + S.rollK; S.roll = 0; }
+        if (ok) { S.phase = 'roll'; S.t = 0; S.rollK = Math.floor(Math.random() * 3); S.roll = 0; S.rollT = 0; S.rollN = 15 + S.rollK; S.roll = 0; S.cands = pick3(); }
         else { S.phase = 'aim'; S.t = 0; } } break;
       case 'roll': S.rollT -= dt; if (S.rollN > 0 && S.rollT <= 0) { S.roll = (S.roll + 1) % 3; S.rollN--; S.rollT = 0.05 + (14 - Math.min(14, S.rollN)) * 0.0 + (S.rollN < 6 ? (6 - S.rollN) * 0.06 : 0); SND.roll(); if (!S.rollN) { SND.perfect(); S.t = 0; } }
-        if (!S.rollN && S.t > 0.9) { S.power = ORDER[S.roll]; S.phase = 'power'; S.t = 0; S.pi = 0; S.pt = 0; SND[POWERS[S.power].snd](); } break;
+        if (!S.rollN && S.t > 0.9) { S.power = S.cands[S.roll]; S.phase = 'power'; S.t = 0; S.pi = 0; S.pt = 0; SND[POWERS[S.power].snd](); if (POWERS[S.power].big) { S.morph = 0.7; CA = 42; S.flash = 0.7; SND.morph(); } } break;
       case 'power': { const Pw = POWERS[S.power]; S.pt += dt; while (S.pi < Pw.seq.length - 1 && S.pt > Pw.dt[S.pi]) { S.pt -= Pw.dt[S.pi]; S.pi++;
           if (S.pi === Pw.rel) { const tx = L.cx + (Math.random() < 0.5 ? -1 : 1) * (70 + Math.random() * 30), ty = L.gtop + 14 + Math.random() * 30; shoot(tx, ty, 0.36, 1, S.power); S.phase = 'powerfly'; } }
         if (Math.random() < 0.5) { const [x, y] = atSpot(Pw.sheet); emit(x + M[Pw.sheet].w * SC * (0.3 + Math.random() * 0.4), y + M[Pw.sheet].h * SC * (0.2 + Math.random() * 0.6), 1, Pw.fx); } break; }
@@ -233,6 +246,7 @@
     emit(B.tx, B.ty, 26, B.kind ? POWERS[B.kind].fx : 'grass'); for (let i = 0; i < 40; i++) P.push({ x: Math.random() * W, y: -10, vx: (Math.random() - 0.5) * 60, vy: 40 + Math.random() * 80, life: 2.2, kind: 'confetti' });
     if (B.kind === 'smok') { S.netFire = 3.2; SND.boom(); S.flash = 1; }
     if (B.kind === 'zap') { for (let i = 0; i < 7; i++) bolts.push({ x: L.gx0 + 10 + Math.random() * (L.gx1 - L.gx0 - 20), life: 1.4 }); S.flash = 1; }
+    if (B.kind && POWERS[B.kind].big) { S.flash = 1; S.shake = 0.5; SND.boom(); S.rings.push({ x: B.tx, y: B.ty, t: 0, col: POWERS[B.kind].col }, { x: B.tx, y: B.ty, t: -0.25, col: POWERS[B.kind].col }); }
     if (B.kind === 'halland') { S.rings.push({ x: B.tx, y: B.ty, t: 0 }, { x: B.tx, y: B.ty, t: -0.25 }, { x: B.tx, y: B.ty, t: -0.5 }); SND.boom(); }
     if (B.kind) S.keeper.knocked = true;
   };
@@ -262,7 +276,8 @@
   const drawShooter = () => {
     if (!M) return; let sheet = S.kick || 'kick', fi = 0;
     if (S.phase === 'run' || (S.phase === 'fly' && !S.power) || (S.phase === 'after' && !S.power)) fi = S.phase === 'run' ? S.ki : 13;
-    if (S.power) { const Pw = POWERS[S.power]; sheet = Pw.sheet; fi = Pw.seq[S.pi || 0]; }
+    if (S.power) { const Pw = POWERS[S.power]; sheet = Pw.sheet; fi = Pw.seq[S.pi || 0];
+      if (Pw.big && S.morph > 0.25 && Math.floor(S.morph * 22) % 2) { sheet = S.kick || 'kick'; fi = 0; } }
     const [x, y] = atSpot(sheet), m = M[sheet];
     let alpha = 1, ox = 0, oy = 0;
     if (S.power === 'smok' && S.pi >= 10) { const k = (S.pi - 10 + S.pt / 0.1) / 4; ox = k * 60; oy = -k * 90; alpha = Math.max(0, 1 - k * 0.8); }
@@ -323,9 +338,9 @@
       const yp = y0 + H0 - lit * (sh + gap) + 2, xa = xr - (8 + Math.round(Math.max(0, lit - 1) * 2.2) * 2) - 14; g.fillStyle = '#000'; g.fillRect(xa - 2, yp - 2, 12, 11); g.fillStyle = '#ffe14a'; g.fillRect(xa, yp, 4, 7); g.fillRect(xa + 4, yp + 2, 4, 3);
       txt('SIŁA', xr - 26, y0 - 16, 12, '#fff'); }
     if (S.phase === 'roll' || ((S.phase === 'power') && S.t < 0.5)) { const cw = 150, gap = 10, tot = cw * 3 + gap * 2, x0 = W / 2 - tot / 2, y = 60;
-      ORDER.forEach((k, i) => { const Pw = POWERS[k], sel = S.roll === i || (S.phase === 'power' && S.power === k), x = x0 + i * (cw + gap);
+      (S.cands || ORDER).forEach((k, i) => { const Pw = POWERS[k], sel = S.roll === i || (S.phase === 'power' && S.power === k), x = x0 + i * (cw + gap);
         g.fillStyle = sel ? Pw.col : 'rgba(0,0,0,.75)'; g.fillRect(x, y, cw, 50); g.strokeStyle = sel ? '#fff' : Pw.col; g.lineWidth = 3; g.strokeRect(x, y, cw, 50);
-        txt(Pw.name, x + cw / 2, y + 25, k === 'zap' ? 13 : 20, sel ? '#fff' : Pw.col); }); }
+        txt(Pw.name, x + cw / 2, y + 25, Pw.name.length > 12 ? 13 : Pw.name.length > 8 ? 16 : 20, sel ? '#fff' : Pw.col); }); }
     if (S.phase === 'power' || S.phase === 'powerfly') txt(POWERS[S.power].name + '!', W / 2, 48, 28, POWERS[S.power].col);
     if (S.bannerT > 0) { const k = Math.min(1, (1.8 - S.bannerT) * 6), s = S.banner === 'GOOOL!' ? 64 : 40; txt(S.banner, W / 2, 72, Math.round(s * (0.6 + 0.4 * k)), S.bannerCol); }
     if (S.phase === 'cpu') { g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(0, 0, W, H); txt('FIOLETOWI STRZELAJĄ…', W / 2, 140, 22, '#c9a2ff');
@@ -333,9 +348,26 @@
     if (S.phase === 'end') { g.fillStyle = 'rgba(0,0,0,.75)'; g.fillRect(0, 0, W, H); const a = S.us.filter(Boolean).length, b = S.them.filter(Boolean).length;
       txt(S.win ? 'WYGRANA!' : 'PRZEGRANA', W / 2, 120, 48, S.win ? '#3fe060' : '#ff6a4a'); txt(`${a} : ${b}`, W / 2, 178, 40, '#fff'); txt('DOTKNIJ, ŻEBY ZAGRAĆ JESZCZE RAZ', W / 2, 236, 15, '#ffe14a'); }
   };
+  // ---- the giant portrait: rises from behind the taker's back and settles huge over the goal ----
+  const TINTC = {};
+  const tintOf = (im, col) => { const k = im.src + col; if (TINTC[k]) return TINTC[k]; const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); return (TINTC[k] = c); };
+  const drawBig = () => {
+    const Pw = S.power && POWERS[S.power]; if (!Pw || !Pw.big || !Pw.img.complete || !Pw.img.naturalWidth) return;
+    if (S.phase !== 'power' && S.phase !== 'powerfly' && S.phase !== 'after') return;
+    const T = S.phase === 'power' ? S.t : 9, k = Math.min(1, T / 0.55), e = 1 - Math.pow(1 - k, 3), ov = k < 1 ? 0 : Math.sin(Math.min(1, (T - 0.55) / 0.35) * Math.PI) * 0.04;
+    const im = Pw.img, fw = W * 1.04, fh = fw * im.naturalHeight / im.naturalWidth;
+    const sc = 0.18 + (0.82 + ov) * e, w = fw * sc, h = fh * sc;
+    const cx = L.spotX + (W / 2 - L.spotX) * e, cyEnd = fh / 2 - 6 + Math.sin(performance.now() / 260) * 3, cy = (L.spotY - 70) + (cyEnd - (L.spotY - 70)) * e;
+    let a = S.phase === 'after' ? Math.max(0, 1 - S.t * 1.4) : 1; if (a <= 0) return;
+    const x = cx - w / 2, y = cy - h / 2, d = 3 + (S.morph > 0 ? S.morph * 26 : 0) + Math.random() * 2;
+    g.save(); g.imageSmoothingEnabled = false;
+    g.globalAlpha = a * 0.75; g.globalCompositeOperation = 'lighter'; g.drawImage(tintOf(im, '#ff2a2a'), x - d, y, w, h); g.drawImage(tintOf(im, '#2a6aff'), x + d, y, w, h);
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = a; g.drawImage(im, x, y, w, h); g.restore();
+  };
   const draw = () => {
     g.save(); if (S.shake > 0) g.translate((Math.random() - 0.5) * 10 * S.shake, (Math.random() - 0.5) * 10 * S.shake);
-    drawPitch(); drawGoalBack();
+    drawPitch(); drawBig(); drawGoalBack();
     const B = S.ball, behind = B && B.inNet;
     if (behind) drawBall(B.inNet[0], B.inNet[1], 3.6, B.kind ? POWERS[B.kind].col : null);
     drawKeeper(); drawGoalFront();
@@ -343,7 +375,7 @@
       const sx = (L.gx1 - L.gx0) / 190.5, sy = (L.gbot - L.gtop) / 86.5; g.imageSmoothingEnabled = false;
       g.drawImage(GFIRE, f * 240, 0, 240, 145, L.gx0 - 24.5 * sx, L.gtop - 56 * sy, 240 * sx, 145 * sy); }
     drawBolts();
-    for (const r of S.rings) if (r.t > 0) { g.strokeStyle = `rgba(200,110,255,${1 - r.t})`; g.lineWidth = 4; g.beginPath(); g.ellipse(r.x, r.y, 20 + r.t * 160, 8 + r.t * 60, 0, 0, 7); g.stroke(); }
+    for (const r of S.rings) if (r.t > 0) { g.strokeStyle = r.col || `rgba(200,110,255,1)`; g.globalAlpha = 1 - r.t; g.lineWidth = 4; g.beginPath(); g.ellipse(r.x, r.y, 20 + r.t * 160, 8 + r.t * 60, 0, 0, 7); g.stroke(); g.globalAlpha = 1; }
     drawShooter();
     if (S.phase === 'cross1' || S.phase === 'cross2' || S.phase === 'judge') drawCross();
     if (B && !B.gone) { const [x, y, r] = ballAt(B, Math.min(1, B.t / B.dur)); drawBall(x, y, r, B.kind ? POWERS[B.kind].col : null);
