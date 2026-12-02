@@ -17,8 +17,10 @@
   css.textContent = `
   #flat { position: fixed; inset: 0; z-index: 30; background: #111522; color: #fff; font: 700 14px "Pixelify Sans", monospace; display: flex; flex-direction: column; align-items: center; overflow: hidden; user-select: none; }
   #flat[hidden], #flat [hidden] { display: none !important; }
-  #flat .fh { width: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 6px 12px 6px 110px; min-height: 40px; background: #252b40; flex-wrap: wrap; }
-  #flat .fh .st { display: flex; align-items: center; gap: 5px; }
+  #flat .fh { width: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 3px 10px 3px 110px; min-height: 40px; background: #1a1f33; flex-wrap: wrap; }
+  #flat .fhud { position: relative; width: 460px; aspect-ratio: 2172 / 275; max-width: calc(100vw - 130px); height: auto; background: url(mieszkanie/hud_empty.webp?v=1) 0 0 / 100% 100%; image-rendering: pixelated; }
+  #flat .fhud i { position: absolute; inset: 0; background: url(mieszkanie/hud_full.webp?v=1) 0 0 / 100% 100%; image-rendering: pixelated; transition: clip-path .4s steps(3); }
+  @media (max-height: 420px) { #flat .fhud { width: 400px; } }
   #flat .fh .bar { width: 70px; height: 10px; background: #0b0e18; border: 2px solid #000; position: relative; }
   #flat .fh .bar i { position: absolute; inset: 0; right: auto; background: #4ad860; }
   #flat .fh .bar.low i { background: #ff4a3a; }
@@ -57,8 +59,7 @@
   document.head.appendChild(css);
 
   const root = document.createElement('div'); root.id = 'flat'; root.hidden = true;
-  root.innerHTML = `<div class="fh"><button class="fback" id="fback"></button><span class="st">⚡ <span class="bar" id="fben"><i></i></span></span>
-    <span class="st">💧 <span class="bar" id="fbhy"><i></i></span></span><span class="st">🍴 <span class="bar" id="fbhu"><i></i></span></span><span id="fstr"></span></div>
+  root.innerHTML = `<div class="fh"><button class="fback" id="fback"></button><div class="fhud" id="fhud"><i id="fben"></i><i id="fbhy"></i><i id="fbhu"></i><i id="fbstr"></i></div></div>
     <div class="fstage"><canvas width="768" height="512"></canvas><div class="fhint" id="fhint"></div>
     <div class="fjoy" id="fjoy"><i id="fknob"></i></div>
     <button class="fact" id="fact">E</button><div class="fmodal" id="fmodal" hidden><div class="fpanel" id="fpanel"></div></div></div>`;
@@ -68,8 +69,11 @@
   const win = document.createElement('div'); win.id = 'pcwin'; win.hidden = true; document.body.appendChild(win);
   const $ = (id) => document.getElementById(id), c = root.querySelector('canvas'), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
 
-  const hud = () => { for (const k of ['en', 'hy', 'hu']) { const b = $('fb' + k); b.firstChild.style.width = S[k] + '%'; b.classList.toggle('low', S[k] < 25); }
-    $('fstr').textContent = T('SIŁA ', 'STRENGTH ') + S.str; $('fback').textContent = T('◀ WYJDŹ', '◀ LEAVE'); };
+  // the top bar is the user's drawing: each stat shows 0-6 of its segments (strength: one segment per 5 points)
+  const SEG = { en: [752, [781, 817, 854, 891, 928, 966]], hy: [1150, [1178, 1214, 1249, 1285, 1319, 1354]], hu: [1551, [1577, 1610, 1644, 1677, 1710, 1744]], str: [1918, [1943, 1976, 2010, 2043, 2076, 2109]] };
+  const hud = () => { for (const k in SEG) { const [x0, ends] = SEG[k], n = k === 'str' ? Math.min(6, Math.ceil(S.str / 5)) : Math.ceil(S[k] / 100 * 6), right = n ? ends[n - 1] + 6 : x0 - 4;
+      $('fb' + k).style.clipPath = `inset(${(118 / 275 * 100).toFixed(2)}% ${(100 - right / 2172 * 100).toFixed(2)}% ${(100 - 190 / 275 * 100).toFixed(2)}% ${((x0 - 12) / 2172 * 100).toFixed(2)}%)`; }
+    $('fhud').title = `${T('Energia', 'Energy')} ${S.en} · ${T('Świeżość', 'Freshness')} ${S.hy} · ${T('Najedzenie', 'Food')} ${S.hu} · ${T('Siła', 'Strength')} ${S.str}`; $('fback').textContent = T('◀ WYJDŹ', '◀ LEAVE'); };
 
   // ---- sound: soft square-wave blips ----
   let ac = null; const tone = (f = 220, d = 0.06) => { try { ac = ac || new AudioContext(); ac.resume(); const o = ac.createOscillator(), v = ac.createGain(); o.type = 'square'; o.frequency.value = f;
