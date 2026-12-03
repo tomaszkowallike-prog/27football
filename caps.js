@@ -56,7 +56,7 @@
   const MBTN = () => { const w = Math.min(300, W * 0.36), h = 64, y = H * 0.5; return [{ m: 'cpu', x: W / 2 - w - 12, y, w, h, t: '1 GRACZ', s: 'kontra Fioletowi' }, { m: 'duo', x: W / 2 + 12, y, w, h, t: '2 GRACZY', s: 'na zmianę na 1 telefonie' }]; };
 
   // ---- shooting ----
-  const shoot = (c, ang, pow) => { c.px = c.x; c.py = c.y; c.vx = Math.cos(ang) * MAXV * pow; c.vy = Math.sin(ang) * MAXV * pow; c.shots++; S.phase = 'roll'; S.t = 0; click(0.35); };
+  const shoot = (c, ang, pow) => { for (const q of S.caps) { q.px = q.x; q.py = q.y; q.left = false; } c.vx = Math.cos(ang) * MAXV * pow; c.vy = Math.sin(ang) * MAXV * pow; c.shots++; S.phase = 'roll'; S.t = 0; click(0.35); };
   const pull = { on: false, sx: 0, sy: 0, x: 0, y: 0 };
   const P = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   cv.addEventListener('pointerdown', (e) => { e.preventDefault(); const [mx, my] = P(e);
@@ -84,6 +84,7 @@
   const physics = (dt) => {
     for (const c of S.caps) { if (c.done) continue; const f = Math.exp(-K * dt); c.vx *= f; c.vy *= f; const sp = Math.hypot(c.vx, c.vy);
       if (sp < 18) { c.vx = c.vy = 0; } c.x += c.vx * dt; c.y += c.vy * dt; c.rot += sp * dt * 0.01;
+      if (sp > 0 && nearestOn(c.x, c.y).d > HALF) c.left = true;   // left the lane on the way: a shortcut across the grass counts as out, even if it lands back on the track
       for (const [bx, by, br] of BLOCK) { const dx = c.x - bx, dy = c.y - by, d = Math.hypot(dx, dy), m = CAP + br;
         if (d < m && d > 0) { const nx = dx / d, ny = dy / d; c.x = bx + nx * m; c.y = by + ny * m; const vn = c.vx * nx + c.vy * ny; if (vn < 0) { c.vx -= 1.75 * vn * nx; c.vy -= 1.75 * vn * ny; click(0.3); } } } }
     const [a, b] = S.caps; if (!a.done && !b.done) { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
@@ -94,7 +95,7 @@
     for (const c of S.caps) { if (c.done) continue;
       if (Math.hypot(c.x - FIN[0], c.y - FIN[1]) < 70) { c.done = true; c.x = FIN[0]; c.y = FIN[1] + (c.team ? 20 : -20); [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.14, 'square', 0.05, i * 0.08));
         S.msg = S.mode === 'duo' ? NAME(c.team) + ' W BRAMCE!' : c.team ? 'FIOLETOWI W BRAMCE' : 'GOOOL! JESTEŚ W BRAMCE'; S.msgT = 2; continue; }
-      if (nearestOn(c.x, c.y).d > HALF) { c.x = c.px; c.y = c.py; c.shots++; tone(300, 140, 0.3, 'sawtooth', 0.05);
+      if (c.left || nearestOn(c.x, c.y).d > HALF) { c.left = false; c.x = c.px; c.y = c.py; c.shots++; tone(300, 140, 0.3, 'sawtooth', 0.05);
         if (c === cur()) { S.msg = S.mode === 'duo' ? NAME(c.team) + ': POZA TOREM! +1' : c.team ? 'FIOLETOWI POZA TOREM! +1' : 'POZA TOREM! +1 STRZAŁ'; S.msgT = 1.6; } } }
     const [me, cpu] = S.caps;
     // the end: both in, or one in and the other already past its count

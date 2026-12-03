@@ -80,18 +80,47 @@
   #pmail .bar { height: 16px; background: #fff; box-shadow: inset 2px 2px 0 #808080; padding: 2px; } #pmail .bar i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #000080 0 10px, transparent 10px 12px); transition: width 1s steps(10); }
   #pmail .st { padding: 3px 6px; font-size: .85em; color: #333; box-shadow: inset 1px 1px 0 #808080, inset -1px -1px 0 #fff; margin-top: 4px; }
   #pmail .empty { padding: 20px; text-align: center; color: #555; }
+  #pmail.kb { align-items: start; padding-top: 4px; } #pmail.kb .crt { max-height: 54vh; width: auto; height: 54vh; padding: 1.2% 1.6% 2.2%; border-radius: 14px; } #pmail.kb .crt::after, #pmail.kb .led { display: none; }
+  #pmail.kb .scr { padding: 1.4%; } #pmail.kb .tools, #pmail.kb .st, #pmail.kb .comp > div:first-child { display: none; } #pmail.kb .comp { padding: 4px; gap: 4px; } #pmail.kb textarea { min-height: 2em; }
+  #pmail .pmkbd { position: fixed; left: 0; right: 0; bottom: 0; height: 44vh; z-index: 3; box-shadow: 0 -4px 0 #000; padding: 1% 1.2% 1.2%; display: flex; flex-direction: column;
+    background: #241048 repeating-linear-gradient(45deg, rgba(255,255,255,0) 0 14px, rgba(255,79,184,.18) 14px 18px, rgba(255,255,255,0) 18px 34px, rgba(60,230,200,.16) 34px 38px); }
+  #pmail .pmkbd[hidden] { display: none; }
+  #pmail .pmkhide { position: absolute; right: 1%; bottom: calc(100% + 6px); font: clamp(8px, 1.1vw, 12px) "Press Start 2P", monospace; padding: .6em 1em; color: #1a1030; background: #ffe14a; border: 3px solid #000; box-shadow: 4px 4px 0 #ff4fb8; cursor: pointer; white-space: nowrap; }
+  #pmail .pmkeys { flex: 1; display: flex; flex-direction: column; gap: 2.2%; min-height: 0; } #pmail .pmrow { flex: 1; display: flex; gap: .7%; justify-content: center; min-height: 0; }
+  #pmail .pmkey { flex: 1 1 0; min-width: 0; padding: 0; border: 3px solid #000; border-radius: 6px; cursor: pointer; font: clamp(8px, 1.5vw, 18px) "Press Start 2P", monospace; color: #1a1030;
+    background: var(--k); box-shadow: inset -4px -5px 0 rgba(0,0,0,.25), inset 3px 3px 0 rgba(255,255,255,.55), 0 4px 0 #000; text-shadow: 1px 1px 0 rgba(255,255,255,.6); white-space: nowrap; overflow: hidden; }
+  #pmail .pmkey.w2 { flex-grow: 1.7; } #pmail .pmkey.w3 { flex-grow: 2.3; } #pmail .pmkey.sp { flex-grow: 6; } #pmail .pmkey.on { outline: 3px solid #fff; }
+  #pmail .pmkey.dn { transform: translateY(3px); box-shadow: inset -2px -2px 0 rgba(0,0,0,.25), inset 2px 2px 0 rgba(255,255,255,.4), 0 1px 0 #000; filter: brightness(1.15); }
   #pokoj #pmon[data-n]::before { content: attr(data-n); position: absolute; right: 4%; top: 6%; z-index: 2; font: clamp(6px, 1vw, 12px) "Press Start 2P", monospace; color: #fff; background: #ff4a4a; padding: 3px 5px; box-shadow: 0 0 0 2px #1a1030; animation: pblink 1s steps(2) infinite; }`;
   document.head.appendChild(css);
   const root = document.createElement('div'); root.id = 'pmail'; root.hidden = true;
-  root.innerHTML = `<div class="crt"><div class="scr"><div class="win"><div class="tb"><span id="pmtitle"></span><button id="pmx" aria-label="X">X</button></div><div class="tools" id="pmtools"></div><div class="body" id="pmbody"></div><div class="st" id="pmst"></div></div></div><i class="led"></i></div>`;
+  root.innerHTML = `<div class="crt"><div class="scr"><div class="win"><div class="tb"><span id="pmtitle"></span><button id="pmx" aria-label="X">X</button></div><div class="tools" id="pmtools"></div><div class="body" id="pmbody"></div><div class="st" id="pmst"></div></div></div><i class="led"></i></div><div class="pmkbd" id="pmkbd" hidden><button class="pmkhide" id="pmkhide"></button><div class="pmkeys" id="pmkeys"></div></div>`;
   document.body.appendChild(root);
+  // the game's own colourful keyboard (the same as in the shop), instead of the phone's keyboard
+  let field = null, upper = false;
+  const KROWS = () => [['1','2','3','4','5','6','7','8','9','0','BS'], ['Q','W','E','R','T','Y','U','I','O','P'], ['A','S','D','F','G','H','J','K','L','RET'], ['Z','X','C','V','B','N','M',',','.','!','?'],
+    ...(EN() ? [] : [['Ą','Ć','Ę','Ł','Ń','Ó','Ś','Ź','Ż']]), ['SH','SP',':)']];
+  const KCOL = ['#ff4fb8', '#3ce6c8', '#ffe14a', '#a46ef0', '#7ad0ff', '#ff8a3a', '#b4f04a'];
+  const klab = (k) => ({ BS: '←', RET: 'ENTER', SP: T('SPACJA', 'SPACE'), SH: upper ? 'ABC' : 'abc' }[k] || (k.length === 1 && !upper ? k.toLowerCase() : k));
+  const keys = () => { $('pmkeys').innerHTML = KROWS().map((r, ri) => `<div class="pmrow">${r.map((k, ci) => `<button class="pmkey${k === 'SP' ? ' sp' : k === 'RET' ? ' w3' : k === 'BS' || k === 'SH' ? ' w2' : ''}${k === 'SH' && upper ? ' on' : ''}" data-k="${k}" style="--k:${KCOL[(ri * 3 + ci * 5) % KCOL.length]}">${klab(k)}</button>`).join('')}</div>`).join('');
+    $('pmkeys').querySelectorAll('.pmkey').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.add('dn'); setTimeout(() => b.classList.remove('dn'), 110); kpress(b.dataset.k); })); };
+  const ins = (s) => { const f = field; if (!f) return; const a = f.selectionStart ?? f.value.length, b = f.selectionEnd ?? a; if (f.maxLength > 0 && f.value.length - (b - a) + s.length > f.maxLength) return; f.setRangeText(s, a, b, 'end'); f.dispatchEvent(new Event('input')); };
+  const kpress = (k) => { (window.KCLICK || key)(['SP', 'RET', 'BS', 'SH'].includes(k)); const f = field; if (!f) return;
+    if (k === 'BS') { const a = f.selectionStart, b = f.selectionEnd; if (a !== b) f.setRangeText('', a, b, 'end'); else if (a > 0) f.setRangeText('', a - 1, a, 'end'); f.dispatchEvent(new Event('input')); }
+    else if (k === 'RET') { if (f.tagName === 'TEXTAREA') ins('\n'); else { const ta = $('pmtxt'); if (ta) useField(ta); } }
+    else if (k === 'SP') ins(' '); else if (k === 'SH') { upper = !upper; keys(); }
+    else ins(k.length === 1 && !upper ? k.toLowerCase() : k); };
+  const showKbd = (on) => { $('pmkbd').hidden = !on; root.classList.toggle('kb', on); $('pmkhide').textContent = T('▼ SCHOWAJ KLAWIATURĘ', '▼ HIDE KEYBOARD'); };
+  const useField = (f) => { field = f; f.setAttribute('inputmode', 'none'); showKbd(true); try { f.focus({ preventScroll: true }); } catch (e) {} };
+  $('pmkhide').onclick = () => { click(); showKbd(false); };
+  keys();
   let view = 'in', cur = null;
   const badge = () => { const m = $('pmon'); if (!m) return; const n = unread(); if (n) m.dataset.n = T('POCZTA ', 'MAIL ') + n; else delete m.dataset.n; };
   const tools = () => { const n = unread();
     $('pmtools').innerHTML = `<button data-v="in" class="${view === 'in' || view === 'read' ? 'on' : ''}">${T('ODEBRANE', 'INBOX')}${n ? ' (' + n + ')' : ''}</button><button data-v="sent" class="${view === 'sent' ? 'on' : ''}">${T('WYSŁANE', 'SENT')}</button>`;
     $('pmtools').querySelectorAll('button').forEach((b) => (b.onclick = () => { click(); view = b.dataset.v; draw(); })); };
   const status = (t) => { $('pmst').textContent = t; };
-  const draw = () => { const B = $('pmbody'); $('pmtitle').textContent = 'PIXELMAIL 95 · ' + ME; tools(); badge();
+  const draw = () => { const B = $('pmbody'); if (view !== 'comp') { showKbd(false); field = null; } $('pmtitle').textContent = 'PIXELMAIL 95 · ' + ME; tools(); badge();
     if (view === 'in') { const list = inbox();
       B.innerHTML = list.length ? list.map((m) => `<div class="row${S.read.includes(m.id) ? '' : ' new'}${m.k === 'joke' ? ' joke' : ''}" data-id="${m.id}"><i></i><span>${esc(L(m.n))}</span><span>${esc(L(m.s))}</span><em>${when(m)}</em></div>`).join('') : `<div class="empty">${T('Brak wiadomości.', 'No messages.')}</div>`;
       B.querySelectorAll('.row').forEach((r) => (r.onclick = () => { click(); cur = list.find((m) => m.id === r.dataset.id); view = 'read'; if (!S.read.includes(cur.id)) { S.read.push(cur.id); save(); } draw(); }));
@@ -106,7 +135,9 @@
     if (view === 'comp' && cur) { const m = cur, subj = 'Re: ' + L(m.s);
       B.innerHTML = `<div class="comp"><div><b>${T('Do:', 'To:')}</b> ${esc(m.a)}</div><input id="pmsub" maxlength="80" value="${esc(subj)}"><textarea id="pmtxt" maxlength="600" placeholder="${T('Napisz wiadomość…', 'Write your message…')}"></textarea>
         <div class="bar" id="pmbar" hidden><i></i></div><div class="acts"><button id="pmsend">${T('WYŚLIJ', 'SEND')}</button><button id="pmcancel">${T('ANULUJ', 'CANCEL')}</button></div></div>`;
-      const ta = $('pmtxt'); ta.focus(); ta.addEventListener('input', key);
+      const ta = $('pmtxt'), sub = $('pmsub'); ta.addEventListener('input', () => { if (!field) key(); });
+      for (const f of [ta, sub]) { f.setAttribute('inputmode', 'none'); f.addEventListener('pointerdown', () => useField(f)); f.addEventListener('focus', () => { field = f; }); }
+      upper = false; keys(); useField(ta);
       $('pmcancel').onclick = () => { click(); view = 'read'; draw(); };
       $('pmsend').onclick = () => { const txt = ta.value.trim(); if (!txt) { tone(200, 0.15, 0.05); status(T('Najpierw coś napisz!', 'Write something first!')); ta.focus(); return; }
         click(); $('pmsend').disabled = true; $('pmbar').hidden = false; status(T('Wysyłanie…', 'Sending…')); requestAnimationFrame(() => ($('pmbar').firstChild.style.width = '100%'));
