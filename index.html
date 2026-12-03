@@ -1154,8 +1154,8 @@
   const closeSet = () => { $('setov').hidden = true; if (setBack) setBack(); };
   $('setok').onclick = closeSet; $('setx').onclick = closeSet;
   // credits ("PODZIĘKOWANIA" in Polish): the text is set on open, in the current language
-  { const CR = { pl: ['PODZIĘKOWANIA', [['POMYSŁ I GRA', 'JACEK I DOMINIK'], ['INSPIRACJA', 'MÓJ BRATANEK DOMINIK I JEGO PRZYGODA Z PIŁKĄ'], ['TESTOWANIE', 'CAŁA RODZINA'], ['SPECJALNE PODZIĘKOWANIA', 'Dla wszystkich, którzy okazali cierpliwość, wyrozumiałość i odrobinę wiary']]],
-      en: ['CREDITS', [['IDEA AND GAME', 'JACEK AND DOMINIK'], ['INSPIRATION', 'MY NEPHEW DOMINIK AND HIS FOOTBALL ADVENTURE'], ['TESTING', 'THE WHOLE FAMILY'], ['SPECIAL THANKS', 'To everyone who showed patience, understanding and a little faith']]] };
+  { const CR = { pl: ['PODZIĘKOWANIA', [['POMYSŁ I GRA', 'JACEK I DOMINIK'], ['INSPIRACJA', 'MÓJ BRATANEK DOMINIK I JEGO PRZYGODA Z PIŁKĄ'], ['TESTOWANIE', 'CAŁA RODZINA'], ['SPECJALNE PODZIĘKOWANIA', 'Dla wszystkich, którzy okazali cierpliwość, wyrozumiałość i odrobinę wiary.<br><br>I DLA BLANKI ZA ŻELKI!']]],
+      en: ['CREDITS', [['IDEA AND GAME', 'JACEK AND DOMINIK'], ['INSPIRATION', 'MY NEPHEW DOMINIK AND HIS FOOTBALL ADVENTURE'], ['TESTING', 'THE WHOLE FAMILY'], ['SPECIAL THANKS', 'To everyone who showed patience, understanding and a little faith.<br><br>AND TO BLANKA FOR THE GUMMIES!']]] };
     const sfx = (k) => { try { window.SZFX?.[k]?.(); } catch (e) {} };
     const openCr = () => { const [t, rows] = CR[window.LANG === 'en' ? 'en' : 'pl']; $('credbody').innerHTML = `<div class="crstudio">ORANGE BANANA GAMES</div><div class="crt">${t}</div>` + rows.map(([h, n]) => `<div class="crh">${h}</div><div class="crn">${n}</div>`).join('') + '<div class="crs">★★★</div>'; $('credov').hidden = false; sfx('shop'); };
     const closeCr = () => { $('credov').hidden = true; sfx('press'); };
