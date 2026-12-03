@@ -773,6 +773,30 @@
   #credov .crok { margin-top: 14px; font: 11px var(--px); border: 0; background: #8a3ad8; color: #fff; padding: 11px 20px 9px; box-shadow: inset 0 0 0 3px #4a1a8a, inset 0 -5px 0 3px #5a1f9a; cursor: pointer; }
   #credov .crok:active, #credov .crx:active { transform: translateY(3px); }
   @media (max-height: 440px) { #credov .crwin { padding: 14px 18px 12px; } #credov .crstudio { margin-bottom: 4px; padding: 5px 8px 4px; } #credov .crt { margin: 2px 24px 6px; } #credov .crh { margin: 7px 0 3px; } #credov .crs { margin-top: 6px; } #credov .crok { margin-top: 8px; padding: 8px 18px 6px; } }
+  /* match picker and coin toss: light celadon-green windows with stripes drifting left, colourful pixel frames and buttons */
+  #arenapick .setp { position: relative; border: 0; border-radius: 0; clip-path: var(--notch); color: #1d3a14; padding: 18px 20px 16px;
+    background: repeating-linear-gradient(135deg, #e2f7d6 0 14px, #cdeec0 14px 28px); background-size: 39.6px 39.6px; animation: grslide 3s linear infinite;
+    box-shadow: inset 0 0 0 4px #3ce6c8, inset 0 0 0 8px #1d3a14, inset 0 0 0 11px #ffd21a; }
+  @keyframes grslide { to { background-position: -39.6px 0; } }
+  #arenapick .setp h2 { font: 400 clamp(13px, 2.2vw, 18px) "Press Start 2P", monospace; color: #7a2ad8; text-shadow: 2px 2px 0 #fff; letter-spacing: .02em; }
+  #arenapick .setp h2 .x, #roomcode .setp h2 .x { width: 32px; height: 32px; padding: 0; border: 0; background: #ff4a4a; color: #fff; font: 12px "Press Start 2P", monospace; text-shadow: 1px 1px 0 #7a0a0a;
+    box-shadow: inset 0 0 0 3px #1a1030, inset 0 -4px 0 3px rgba(0,0,0,.25); }
+  #arenapick .abar button { color: #1a1030; background: #fff; border: 0; box-shadow: inset 0 0 0 3px #1d3a14, 0 3px 0 rgba(29,58,20,.35); padding: 7px 9px; }
+  #arenapick .abar button.on { background: #ffd21a; } #arenapick .abar .lv button.on { background: #5be36e; } #arenapick .abar .lv button[data-l="2"].on { background: #ff5a8a; color: #fff; }
+  #arenapick .coin { color: #a06a00; text-shadow: 1px 1px 0 #fff; }
+  #arenapick .arenahint { color: #2a4a1e; font-weight: 500; }
+  #arenapick .flipgrid button { background: #fff; box-shadow: inset 0 0 0 3px #1d3a14, inset 0 -5px 0 3px rgba(0,0,0,.12); }
+  #arenapick .flipgrid button:nth-child(4n+1) { background: #ffe9a8; } #arenapick .flipgrid button:nth-child(4n+2) { background: #c8e8ff; } #arenapick .flipgrid button:nth-child(4n+3) { background: #ffd0e6; } #arenapick .flipgrid button:nth-child(4n+4) { background: #e0d4ff; }
+  #arenapick .flipgrid button:hover, #arenapick .flipgrid button:focus-visible { background: #ffd21a; }
+  #arenapick .flipgrid button span { color: #1d1040 !important; text-shadow: 1px 1px 0 #fff; } #arenapick .tourgrid button.lock span, #arenapick .arenagrid button.lock span { color: #7a7a9a !important; }
+  #arenapick .tourgrid button.next { background: #5be36e !important; }
+  #coin { background: repeating-linear-gradient(135deg, #e2f7d6 0 18px, #cdeec0 18px 36px); background-size: 50.9px 50.9px; animation: grslide2 3s linear infinite; }
+  @keyframes grslide2 { to { background-position: -50.9px 0; } }
+  #coinmsg { color: #7a2ad8; text-shadow: 3px 3px 0 #fff; } #coinq { color: #2a4a1e; }
+  #coin .cbtns button { border: 0; color: #1a1030; box-shadow: inset 0 0 0 3px #1a1030, inset 0 -6px 0 3px rgba(0,0,0,.22), inset 0 4px 0 3px rgba(255,255,255,.4); clip-path: var(--notch); }
+  #coin .cbtns button:first-child { background: #5be36e; } #coin .cbtns button:last-child { background: #4aa8ff; }
+  #coin #coinside button:first-child { background: #ffd21a; } #coin #coinside button:last-child { background: #ff8ab8; }
+  #coin .cbtns button:active { transform: translateY(3px); box-shadow: inset 0 0 0 3px #1a1030; }
 </style>
 <script src="./lang.js?v=20"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }</script>
