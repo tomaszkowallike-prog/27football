@@ -162,8 +162,8 @@
         g.font = `${Math.round(Math.min(11, W / 62))}px "Press Start 2P", monospace`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#ffb0a0';
         g.fillText('Ta przeglądarka nie daje czujnika ruchu.', W / 2 - bw / 2 + 16, H - 84); g.fillText('Przesuwaj palcem albo otwórz grę w Chrome.', W / 2 - bw / 2 + 16, H - 64);
         pbox(b.x, b.y, b.w, b.h, '#6ee05a'); g.textAlign = 'center'; g.fillStyle = '#1a1030'; g.font = '12px "Press Start 2P", monospace'; g.fillText('OK', b.x + b.w / 2, b.y + b.h / 2 + 1); }
-      if (S.motion) { const n = 10, lit = Math.round(S.lvl * n); g.font = '8px "Press Start 2P", monospace'; g.textAlign = 'left'; g.fillStyle = '#fff'; g.fillText('RUCH', 14, 84);
-        for (let i = 0; i < n; i++) { g.fillStyle = '#000'; g.fillRect(56 + i * 12, 78, 11, 12); g.fillStyle = i < lit ? (i > 6 ? '#ff4a3a' : i > 3 ? '#ffe14a' : '#3fe060') : '#333'; g.fillRect(57 + i * 12, 79, 9, 10); } }
+      if (S.motion) { const n = 10, lit = Math.round(S.lvl * n); g.font = '8px "Press Start 2P", monospace'; g.textAlign = 'left'; g.fillStyle = '#fff'; g.fillText('RUCH', 14, 84); const bx = Math.max(56, 14 + g.measureText('RUCH').width + 8);   /* the bars start after the word, which is longer in English */
+        for (let i = 0; i < n; i++) { g.fillStyle = '#000'; g.fillRect(bx + i * 12, 78, 11, 12); g.fillStyle = i < lit ? (i > 6 ? '#ff4a3a' : i > 3 ? '#ffe14a' : '#3fe060') : '#333'; g.fillRect(bx + 1 + i * 12, 79, 9, 10); } }
     } else {
       g.fillStyle = 'rgba(10,6,24,.72)'; g.fillRect(0, 0, W, H);
       txt('BOTTLE FLIP', W / 2, H * 0.2, Math.min(48, W / 11), '#ffe14a');
