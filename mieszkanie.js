@@ -46,10 +46,16 @@
   #flat .fstat { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; align-items: center; text-align: left; margin: 6px 0; }
   #flatpick, #flattired { position: fixed; inset: 0; z-index: 45; background: #090d19e0; display: grid; place-items: center; font: 700 16px "Pixelify Sans", monospace; color: #fff; }
   #flatpick[hidden], #flattired[hidden], #pcwin[hidden] { display: none; }
-  #flatpick .fp, #flattired .fp { background: #17182c; border: 4px solid #e8c66a; box-shadow: 0 6px #000; padding: 16px; width: min(92%, 460px); text-align: center; }
-  #flatpick h2, #flattired h2 { color: #ffe36a; margin: 0 0 12px; }
-  #flatpick button, #flattired button { display: block; width: 100%; margin: 8px 0; background: #294b35; color: #fff; border: 3px solid #b5c77a; box-shadow: 0 3px #101510; padding: 12px; font: inherit; cursor: pointer; }
-  #flatpick button.alt, #flattired button.alt { background: #3a2b50; border-color: #9a86d0; }
+  #flatpick .fp, #flattired .fp { position: relative; width: min(92%, 440px); padding: 22px 22px 18px; text-align: center; clip-path: var(--notch, none);
+    background: repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 10px, transparent 10px 20px), linear-gradient(#3a1f7a, #1c1450 60%, #120d36);
+    box-shadow: inset 0 0 0 4px #ffd21a, inset 0 0 0 8px #1a1030, inset 0 0 0 11px #ff5aa0, inset 0 -14px 0 11px rgba(0,0,0,.25); animation: fpin .3s steps(5) both; }
+  @keyframes fpin { from { transform: scale(.3); } }
+  #flattired p { font: 400 15px 'Pixelify Sans', monospace; color: #f4ecff; line-height: 1.4; margin: 0 0 6px; }
+  #flatpick h2, #flattired h2 { margin: 4px 0 16px; font: 400 clamp(14px, 2.6vw, 20px) "Press Start 2P", monospace; color: #ffd21a; text-shadow: 3px 3px 0 #1a1030; letter-spacing: 1px; }
+  #flatpick button, #flattired button { display: block; width: 100%; margin: 10px 0; padding: 14px 12px 12px; border: 0; clip-path: var(--notch, none); cursor: pointer; font: 400 clamp(10px, 1.7vw, 13px) "Press Start 2P", monospace; color: #1a1030;
+    background: var(--b, #5be36e); box-shadow: inset 0 0 0 3px #1a1030, inset 0 -7px 0 3px rgba(0,0,0,.28), inset 0 4px 0 3px rgba(255,255,255,.35); }
+  #flatpick button:active, #flattired button:active { transform: translateY(3px); }
+  #flatpick button.alt, #flattired button.alt { --b: #4aa8ff; } #flatpick button.stay, #flattired button.stay { --b: #ff8ab8; }
   #pcnew { margin: 10px auto 4px; text-align: center; font: 13px "Press Start 2P", monospace; line-height: 1.7; }
   #pcnew b { display: inline-block; animation: pcj .9s steps(2) infinite; text-shadow: 2px 2px 0 #000; }
   #pcnew .pn { display: inline-block; margin-top: 6px; padding: 4px 10px; background: #ffe14a; color: #1a1030; border: 3px solid #000; box-shadow: 3px 3px 0 #000; font-size: 11px; }
@@ -229,9 +235,11 @@
   const close = () => { if (busy) return; clearInterval(timer); root.hidden = true; keys.clear(); FMUS.pause(); if (prevMus) { try { prevMus.play().catch(() => {}); } catch (e) {} prevMus = null; } };
 
   // leaving the changing room: the parents' house (the old room) or the club flat
-  const choose = () => { pick.innerHTML = `<div class="fp"><h2>${T('DOKĄD IDZIESZ?', 'WHERE TO?')}</h2><button id="fpflat">🏢 ${T('MIESZKANIE KLUBOWE', 'CLUB FLAT')}</button>
-      <button id="fphome" class="alt">🏡 ${T('DOM RODZICÓW', "PARENTS' HOUSE")}</button><button id="fpx2" class="alt">✕ ${T('ZOSTAŃ W SZATNI', 'STAY')}</button></div>`;
-    pick.hidden = false; $('fpflat').onclick = open; $('fphome').onclick = () => { pick.hidden = true; window.POKOJ?.open(); }; $('fpx2').onclick = () => { pick.hidden = true; }; };
+  const choose = (from = 'szatnia') => { const home = from === 'home';
+    pick.innerHTML = `<div class="fp"><h2>${T('DOKĄD IDZIESZ?', 'WHERE TO?')}</h2><button id="fpflat">${T('MIESZKANIE KLUBOWE', 'CLUB FLAT')}</button>
+      <button id="fphome" class="alt">${home ? T('SZATNIA', 'LOCKER ROOM') : T('DOM RODZICÓW', "PARENTS' HOUSE")}</button><button id="fpx2" class="stay">${home ? T('ZOSTAŃ W POKOJU', 'STAY HERE') : T('ZOSTAŃ W SZATNI', 'STAY')}</button></div>`;
+    pick.hidden = false; $('fpflat').onclick = () => { if (home) window.POKOJ?.close(); open(); };
+    $('fphome').onclick = () => { pick.hidden = true; if (home) window.POKOJ?.close(); else window.POKOJ?.open(); }; $('fpx2').onclick = () => { pick.hidden = true; }; };
 
   // after every real match: tired, sweaty, hungry; a win unlocks the next PIXEL CUP level
   // the test unlock codes are gone: any all-boards flag left over from them is dropped, boards open only by winning matches
@@ -248,9 +256,9 @@
   const showWin = () => { win.innerHTML = `<div class="pw">${EN() ? '<div class="en1">MATCH WON!</div><div class="en2">You unlocked a new level<br>in the video game!</div>' : ''}<button class="ok" id="pcok" aria-label="OK"></button></div>`;
     win.hidden = false; tone(880, 0.15); $('pcok').onclick = () => { win.hidden = true; }; win.onclick = (e) => { if (e.target === win) win.hidden = true; }; };
   const isTired = () => S.en < TIRED;
-  const tiredMsg = () => { tired.innerHTML = `<div class="fp"><h2>😴 ${T('DOMINIK JEST ZMĘCZONY', 'DOMINIK IS TIRED')}</h2>
+  const tiredMsg = () => { tired.innerHTML = `<div class="fp"><h2>${T('DOMINIK JEST ZMĘCZONY', 'DOMINIK IS TIRED')}</h2>
       <p>${T(`Energia: ${S.en}/100. Przed kolejnym meczem musi odpocząć. Idź do mieszkania klubowego i się wyśpij.`, `Energy: ${S.en}/100. He needs a rest before the next match. Go to the club flat and get some sleep.`)}</p>
-      <button id="ftgo">🏢 ${T('DO MIESZKANIA', 'TO THE FLAT')}</button><button id="ftx" class="alt">OK</button></div>`;
+      <button id="ftgo">${T('DO MIESZKANIA', 'TO THE FLAT')}</button><button id="ftx" class="alt">OK</button></div>`;
     tired.hidden = false; $('ftgo').onclick = open; $('ftx').onclick = () => { tired.hidden = true; }; };
 
   hud();

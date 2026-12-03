@@ -43,7 +43,7 @@
   let view = 0;
   const show = (v) => { view = v; root.querySelectorAll('.pv').forEach((e) => (e.hidden = +e.dataset.v !== v)); const open = v === 2;
     $('pleft').hidden = $('pright').hidden = $('pback').hidden = $('ptitle').hidden = open;
-    $('phint').textContent = v === 1 ? T('Dotknij szafy, żeby ją otworzyć. Drzwi prowadzą do szatni.', 'Tap the wardrobe to open it. The door leads to the locker room.') : v === 0 ? T('Rozejrzyj się: strzałki obracają pokój.', 'Look around: the arrows turn the room.') : '';
+    $('phint').textContent = v === 1 ? T('Dotknij szafy, żeby ją otworzyć. Drzwi: do szatni albo do mieszkania klubowego.', 'Tap the wardrobe to open it. The door: to the locker room or the club flat.') : v === 0 ? T('Rozejrzyj się: strzałki obracają pokój.', 'Look around: the arrows turn the room.') : '';
     if (open) fill(); };
 
   // the open wardrobe fills up with what was bought in the shop: empty, a few, more, full, overflowing (30+)
@@ -114,7 +114,8 @@
 
   $('pleft').onclick = () => show(view === 0 ? 1 : 0); $('pright').onclick = () => show(view === 0 ? 1 : 0);
   $('pwardrobe').onclick = () => { creak(); show(2); }; $('pclose').onclick = () => { creak(); if (fromFlat) close(); else show(1); };
-  $('pdoor').onclick = $('pback').onclick = () => close();
+  // the door: back to the changing room or over to the club flat
+  $('pdoor').onclick = () => (window.MIESZK ? window.MIESZK.choose('home') : close()); $('pback').onclick = () => close();
   $('pballs').onclick = (e) => { tone(300, 0.08, 'triangle', 0.08, 180); e.currentTarget.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-3%)' }, { transform: 'translateY(0)' }], { duration: 300 }); };
   $('pmon').onclick = () => { const m = $('pmon'); m.classList.toggle('lit'); tone(m.classList.contains('lit') ? 880 : 440, 0.08); };
   let fromFlat = false;   // opened from the club flat's wardrobe: closing goes straight back there
