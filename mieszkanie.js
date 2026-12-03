@@ -314,6 +314,10 @@
     g.clearRect(0, 0, 768, 512); if (bg.naturalWidth) g.drawImage(bg, 0, 0);
     if (!S.tv) { g.fillStyle = '#18202d'; g.beginPath(); g.moveTo(449, 160); g.lineTo(486, 187); g.lineTo(486, 219); g.lineTo(449, 192); g.closePath(); g.fill(); }
     if (!S.pc) { g.fillStyle = '#101727'; g.fillRect(290, 49, 71, 35); }
+    // the computer screen by the window flickers softly too, like the TV
+    if (S.pc) { const fl = 0.06 + Math.random() * 0.09; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = fl; g.fillStyle = ['#7ad0ff', '#ffffff', '#9aff9a'][(t / 520 | 0) % 3]; g.fillRect(290, 49, 71, 35);
+      g.globalAlpha = 0.18; g.fillStyle = '#ffffff'; g.fillRect(290, 49 + ((t / 40) % 35), 71, 1);
+      const gl = g.createRadialGradient(325, 70, 2, 325, 70, 50); gl.addColorStop(0, `rgba(140,220,255,${0.1 + fl * 0.5})`); gl.addColorStop(1, 'rgba(140,220,255,0)'); g.globalAlpha = 1; g.fillStyle = gl; g.fillRect(270, 20, 110, 100); g.restore(); }
     // the TV flickers while it is on, the wall lamp by the bed hums and flickers now and then
     if (S.tv) { const fl = 0.12 + Math.random() * 0.16, hue = ['#7ad0ff', '#ffffff', '#9aff9a', '#ffd27a'][(t / 400 | 0) % 4]; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = fl; g.fillStyle = hue;
       g.beginPath(); g.moveTo(450, 159); g.lineTo(484, 184); g.lineTo(484, 216); g.lineTo(450, 191); g.closePath(); g.fill();
