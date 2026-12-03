@@ -55,12 +55,22 @@
   #flat .fact:active, #flat .fact.down { transform: translateY(4px); filter: drop-shadow(0 0 0 #111); }
   #flat .fact.near { animation: actpulse .6s steps(2) infinite; } @keyframes actpulse { 50% { filter: drop-shadow(0 4px 0 #111) brightness(1.2); } }
   #flat .fmodal { position: absolute; inset: 0; background: #090d19d9; display: grid; place-items: center; padding: 10px; z-index: 2; }
-  #flat .fpanel { background: #17182c; border: 4px solid #e8c66a; box-shadow: 0 6px #000; width: min(94%, 480px); max-height: 94%; overflow: auto; padding: 12px; text-align: center; }
-  #flat .fpanel h2 { color: #ffe36a; margin: 2px 0 8px; font-size: 20px; }
-  #flat .fpanel button { margin: 4px; }
-  #flat .fscene { position: relative; display: grid; place-items: center; background: #141a29; min-height: 90px; font-size: 40px; margin-bottom: 6px; }
+  /* the action windows (eat, wash, sleep, gym...): light pink with diagonal stripes drifting left, a coloured pixel frame, a red X to close */
+  #flat .fpanel { position: relative; width: min(94%, 480px); max-height: 94%; overflow: auto; padding: 18px 18px 16px; text-align: center; color: #3a1270; clip-path: var(--notch, none);
+    background: repeating-linear-gradient(135deg, #ffe0f0 0 14px, #ffcfe7 14px 28px); background-size: 39.6px 39.6px; animation: fpslide 3s linear infinite, fpin .25s steps(4) both;
+    box-shadow: inset 0 0 0 4px #ff5aa0, inset 0 0 0 8px #3a1270, inset 0 0 0 11px #ffd21a, inset 0 -12px 0 11px rgba(120,20,90,.12); font: 500 15px "Pixelify Sans", monospace; }
+  @keyframes fpslide { to { background-position: -39.6px 0; } } @keyframes fpin { from { transform: scale(.4); } }
+  #flat .fpanel h2 { margin: 6px 34px 12px; font: 400 clamp(12px, 2vw, 16px) "Press Start 2P", monospace; color: #8a2ad8; text-shadow: 2px 2px 0 #fff; line-height: 1.4; }
+  #flat .fpanel button { margin: 5px; padding: 11px 14px 9px; border: 0; cursor: pointer; font: 400 clamp(9px, 1.4vw, 11px) "Press Start 2P", monospace; color: #1a1030; background: var(--b, #5be36e);
+    box-shadow: inset 0 0 0 3px #1a1030, inset 0 -5px 0 3px rgba(0,0,0,.22), inset 0 3px 0 3px rgba(255,255,255,.4); }
+  #flat .fpanel button:nth-of-type(4n+2) { --b: #4aa8ff; } #flat .fpanel button:nth-of-type(4n+3) { --b: #ffd21a; } #flat .fpanel button:nth-of-type(4n+4) { --b: #ff8ab8; }
+  #flat .fpanel button:active { transform: translateY(3px); }
+  #flat .fpanel .fpx { position: absolute; right: 16px; top: 16px; margin: 0; width: 30px; height: 30px; padding: 0; --b: #ff4a4a; color: #fff; font-size: 12px; text-shadow: 1px 1px 0 #7a0a0a; z-index: 2; }
+  #flat .fpanel p, #flat .fpanel small { color: #4a1a7a; } #flat .fpanel #fcount { font: 400 13px "Press Start 2P", monospace; color: #8a2ad8; }
+  #flat .fscene { position: relative; display: grid; place-items: center; background: #fff; min-height: 90px; font-size: 40px; margin: 0 0 8px; box-shadow: inset 0 0 0 3px #3a1270, 0 4px 0 rgba(58,18,112,.25); }
   #flat .fscene img { max-width: 100%; max-height: 42vh; image-rendering: pixelated; display: block; }
-  #flat .fstat { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; align-items: center; text-align: left; margin: 6px 0; }
+  #flat .fstat { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; align-items: center; text-align: left; margin: 6px 0; padding: 10px 12px; background: #fff8; box-shadow: inset 0 0 0 2px #ff9ac8; }
+  #flat .fstat span:nth-child(3n) { font: 400 11px "Press Start 2P", monospace; color: #8a2ad8; }
   #flatpick, #flattired { position: fixed; inset: 0; z-index: 45; background: #090d19e0; display: grid; place-items: center; font: 700 16px "Pixelify Sans", monospace; color: #fff; }
   #flatpick[hidden], #flattired[hidden], #pcwin[hidden] { display: none; }
   #flatpick .fp, #flattired .fp { position: relative; width: min(92%, 440px); padding: 22px 22px 18px; text-align: center; clip-path: var(--notch, none);
@@ -175,7 +185,7 @@
 
   // ---- the panel for every action ----
   const closeP = () => { if (busy) return; clearInterval(timer); $('fmodal').hidden = true; mode = ''; keys.clear(); };
-  const panel = (title, body, noClose) => { keys.clear(); target = null; $('fpanel').innerHTML = `<h2>${title}</h2>${body}${noClose ? '' : `<br><button id="fpx">${T('ZAMKNIJ', 'CLOSE')}</button>`}`; $('fmodal').hidden = false; if (!noClose) $('fpx').onclick = closeP; };
+  const panel = (title, body, noClose) => { keys.clear(); target = null; $('fpanel').innerHTML = `${noClose ? '' : '<button class="fpx" id="fpx" aria-label="X">X</button>'}<h2>${title}</h2>${body}`; $('fmodal').hidden = false; if (!noClose) $('fpx').onclick = closeP; };
   const btn = (id, label) => `<button id="${id}">${label}</button>`;
   const scene = (src) => `<div class="fscene">${src.length < 4 ? src : `<img src="${src}" alt="">`}</div>`;
   const task = (title, body, ms, done) => { busy = true; panel(title, body, true); setTimeout(() => { done(); busy = false; save(); closeP(); tone(660, 0.2); }, ms); };
