@@ -35,7 +35,13 @@
     background: repeating-linear-gradient(135deg, #d8f3ff 0 14px, #bfe9ff 14px 28px) 0 0 / 39.6px 39.6px; animation: rkslide 3s linear infinite;
     box-shadow: inset 0 0 0 4px #4aa8ff, inset 0 0 0 8px #2a1060, inset 0 0 0 11px #ffd21a, 8px 8px 0 0 #1a1030; }
   @keyframes rkslide { to { background-position: -39.6px 0; } }
-  #rank .rb.ask { height: auto; max-height: 92vh; overflow-y: auto; }
+  #rank .rb.ask { height: auto; max-height: 94vh; width: min(96vw, 760px); overflow: hidden; }
+  /* the initials window: letters on the left, buttons on the right, so it fits a low phone screen without scrolling */
+  #rank .acols { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; }
+  #rank .abtn { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 200px; max-width: 280px; } #rank .abtn .go { margin: 0; }
+  #rank .abtn .msg { margin: 0; min-height: 0; } #rank .abtn .msg:empty { display: none; }
+  @media (max-height: 520px) { #rank .rb.ask { padding: 14px 18px 20px; } #rank .rb.ask h3 { margin-bottom: 2px; } #rank .rb.ask .sub { margin-bottom: 4px; } #rank .score { margin-bottom: 6px; }
+    #rank .slot b { height: 48px; font-size: 26px; } #rank .slot button { height: 28px; } #rank .slots { margin: 2px 0 4px; } #rank .abtn .go { padding: 9px 12px; } }
   #rank .rb ol { flex: 1; min-height: 0; overflow-y: auto; }
   #rank h3 { margin: 2px 40px 8px; font-size: clamp(13px, 2.6vw, 20px); color: #8a2ad8; text-shadow: 2px 2px 0 #fff; letter-spacing: .08em; } #rank .sub { font-size: clamp(7px, 1.4vw, 10px); color: #4a2a8a; line-height: 1.8; margin: 0 0 8px; }
   #rank .rx { position: absolute; right: 16px; top: 16px; width: 34px; height: 34px; font: 12px "Press Start 2P", monospace; color: #fff; background: #e8302a; border: 3px solid #000; cursor: pointer; }
@@ -73,19 +79,19 @@
   // sign the score: three letters picked with the arrows (or typed), then send
   const ask = (game, score) => { pending = { game, score }; sent = false; at = 0; const G = GAMES[game];
     box.classList.add('ask'); box.innerHTML = `<button class="rx">✕</button><h3>${T('WPISZ SWOJE INICJAŁY', 'ENTER YOUR INITIALS')}</h3><p class="sub">${T('3 litery. Twój wynik trafi do rankingu online.', '3 letters. Your score goes to the online ranking.')}</p>
-      <p class="score">${T(G[0], G[1])}: <em>${fmt(game, score)}</em> ${T(G[2], G[3])}</p><div class="slots"></div><p class="msg"></p>
-      <button class="go" id="rsend">${T('ZAPISZ', 'SAVE')}</button><button class="go ghost" id="rlist">${T('RANKING', 'RANKING')}</button><br><button class="go ghost" id="rskip">${T('NIE, DZIĘKI', 'NO, THANKS')}</button>`;
+      <div class="acols"><div><p class="score">${T(G[0], G[1])}: <em>${fmt(game, score)}</em> ${T(G[2], G[3])}</p><div class="slots"></div></div>
+      <div class="abtn"><p class="msg"></p><button class="go" id="rsend">${T('ZAPISZ', 'SAVE')}</button><button class="go ghost" id="rlist">${T('RANKING', 'RANKING')}</button><button class="go ghost" id="rskip">${T('NIE, DZIĘKI', 'NO, THANKS')}</button></div></div>`;
     slots(); ov.hidden = false;
     box.querySelector('.rx').onclick = close;
     box.querySelector('.slots').onclick = (e) => { const s = e.target.closest('.slot'); if (!s) return; const b = e.target.closest('button'); if (b) roll(+s.dataset.i, +b.dataset.d); else { at = +s.dataset.i; slots(); } };
     $('rlist').onclick = () => show(game); $('rskip').onclick = close;
     $('rsend').onclick = () => { const n = nick.join(''), m = box.querySelector('.msg');
       if (BAD.includes(n)) { m.textContent = T('Wybierz inne litery.', 'Pick other letters.'); return; }
-      if (sent) return; $('rsend').disabled = true; m.style.color = '#b8b0e0'; m.textContent = T('Wysyłam...', 'Sending...');
+      if (sent) return; $('rsend').disabled = true; m.style.color = '#4a2a8a'; m.textContent = T('Wysyłam...', 'Sending...');
       try { localStorage.setItem('rank_nick', n); } catch (e) {}
       send(n, game, score).then(() => { sent = true; if (better(game, score)) try { localStorage.setItem('rank_best_' + game, score); } catch (e) {} window.SZFX?.coin?.(); show(game, { nick: n, score, game }); })
         .catch(() => { sent = true; queue(n, game, score); if (better(game, score)) try { localStorage.setItem('rank_best_' + game, score); } catch (e) {}
-          m.style.color = '#ffe14a'; m.textContent = T('Brak internetu. Wynik zapisany w telefonie, wyślę go sam, gdy wróci połączenie.', 'No internet. Score saved on the phone, it will be sent when you are back online.'); }); }; };
+          m.style.color = '#1a7a2a'; m.textContent = T('Brak internetu. Wynik zapisany w telefonie, wyślę go sam, gdy wróci połączenie.', 'No internet. Score saved on the phone, it will be sent when you are back online.'); }); }; };
 
   // the top 20, best score per three letters; your own line lights up pink
   const show = (game = 'kapki', me) => { const G = GAMES[game] || GAMES.kapki;
