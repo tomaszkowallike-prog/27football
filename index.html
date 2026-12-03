@@ -824,7 +824,9 @@
         Object.defineProperty(el, 'paused', { get: () => cur !== el || B.paused });
         Object.defineProperty(el, 'currentTime', { get: () => (cur === el ? B.currentTime : 0), set: () => {} });
         el.preload = 'none'; return el; },
-      duck(on) { if (on) { B._wasOn = !B.paused; B.pause(); } else if (B._wasOn && cur) { B.play().catch(() => {}); } },   // the console game plays its own music
+      duck(on) { if (on) { B._wasOn = !B.paused; B.pause(); } else if (B._wasOn && cur) { B.play().catch(() => {}); } },
+      // softer for a moment (the pause menu): the music fades to a quarter and comes back up
+      soft(on) { const to = cur ? cur._base * v * (on ? 0.25 : 1) : 0, from = B.volume; let k = 0; clearInterval(B._sf); B._sf = setInterval(() => { k++; B.volume = Math.max(0, Math.min(1, from + (to - from) * k / 8)); if (k >= 8) clearInterval(B._sf); }, 35); },   // the console game plays its own music
       next() { v = v >= 1 ? 0.6 : v >= 0.6 ? 0.3 : v > 0 ? 0 : 1; try { localStorage.setItem('musvol', v); } catch (e) {} if (cur) B.volume = cur._base * v; lbl(); }, lbl }; })();
 </script>
 </head>
@@ -1198,8 +1200,8 @@
   $('setclr').onclick = () => ask('Wyczyścić wszystkie rekordy?', () => { ['kapki_best', 'lace_best', 'caps_best', 'pen_best', 'flip_best'].forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} }); $('setnote').textContent = 'Rekordy wyczyszczone.'; });
   $('sset').onclick = () => openSet();
   const sndLbl = () => { $('psnd').textContent = window.GAME?.G && document.getElementById('mute').textContent.includes('NIE') ? 'DŹWIĘK: NIE' : 'DŹWIĘK: TAK'; };
-  const openPause = () => { window.GAME?.freeze(true); sndLbl(); $('pmenu').hidden = false; };
-  const closePause = () => { $('pmenu').hidden = true; window.GAME?.freeze(false); };
+  const openPause = () => { window.GAME?.freeze(true); window.MV?.soft?.(true); sndLbl(); $('pmenu').hidden = false; };
+  const closePause = () => { $('pmenu').hidden = true; window.MV?.soft?.(false); window.GAME?.freeze(false); };
   $('pbtn').onclick = openPause; $('pres').onclick = closePause;
   $('psnd').onclick = () => { $('mute').click(); sndLbl(); };
   $('pset').onclick = () => { $('pmenu').hidden = true; openSet(() => { $('pmenu').hidden = false; }); };
@@ -1592,7 +1594,7 @@
     // clicks in the match menus: an arena tile gets the shop's swish, every other button a short beep
     document.addEventListener('pointerdown', (e) => { const t = e.target; if (!t.closest) return;
       if (t.closest('#tourgrid button, #arenagrid button, #tourgrid > *, #arenagrid > *')) FX.drip();
-      else if (t.closest('#end button, #flatpick button')) FX.press();
+      else if (t.closest('#end button, #flatpick button, #pbtn, #pmenu button, #setov button, #askov button')) FX.press();
       // the changing room and the parents' room: everything you can tap answers with a soft tick (things with their own sound keep it)
       else if (t.closest('#szatnia .kid, #pballs, #pmon, #pwardrobe, #pclose, #sshop')) {}
       else if (t.closest('#szatnia button, #szatnia [role=button], #szatnia a, #dog, #coinHit, #hbottle, #hsocks, #scup, #strophy, #sbidon, #sface, #srank, #sworks, #pokoj button, #pwar .pwit, #pwar .pwtab')) FX.tick();
