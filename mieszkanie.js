@@ -25,6 +25,21 @@
   #flat .fh .bar i { position: absolute; inset: 0; right: auto; background: #4ad860; }
   #flat .fh .bar.low i { background: #ff4a3a; }
   #flat .fback { position: absolute; left: 8px; top: 5px; }
+  /* the info strip between LEAVE and Dominik's stats: clock, task of the day, coins, mail, ready-for-a-match */
+  #flat .finfo { display: flex; align-items: center; gap: 6px; margin-right: auto; min-width: 0; flex-wrap: nowrap; }
+  #flat .finfo > button { position: relative; display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px; border: 0; color: #fff; background: #1f1a40; box-shadow: inset 0 0 0 3px var(--b, #7a6ad8);
+    font: clamp(7px, .9vw, 10px) "Press Start 2P", monospace; white-space: nowrap; cursor: pointer; transform: none; }
+  #flat .finfo > button:active { transform: translateY(2px); }
+  #flat .fclock { --b: #ffb21a; } #flat .fclock.moon { --b: #a46ef0; } #flat .fcoins { --b: #ffd21a; color: #ffe14a !important; } #flat .fmail { --b: #ff5aa0; } #flat .fready { --b: #5be36e; color: #6ee05a !important; }
+  #flat .fready.no { --b: #ff4a4a; color: #ff8a8a !important; animation: frdy 1s steps(2) infinite; } @keyframes frdy { 50% { opacity: .55; } }
+  #flat .ftask { --b: #3ce6c8; min-width: 0; flex-shrink: 1; font: 500 clamp(11px, 1.3vw, 14px) "Pixelify Sans", monospace !important; } #flat .ftask b { font: clamp(7px, .8vw, 9px) "Press Start 2P", monospace; color: #3ce6c8; } #flat .ftask em { font-style: normal; font: clamp(7px, .8vw, 9px) "Press Start 2P", monospace; color: #ffe14a; }
+  #flat .ftask.done { --b: #ffd21a; } #flat .ftask .tx { overflow: hidden; text-overflow: ellipsis; }
+  #flat .fcoin { width: 12px; height: 12px; flex: none; background: #ffd21a; box-shadow: inset -3px -3px 0 #c8900a, inset 3px 3px 0 #fff6a0, 0 0 0 2px #1a1030; }
+  #flat .fbadge { position: absolute; top: -7px; right: -7px; background: #ff4a4a; color: #fff; font-size: 8px; padding: 3px 4px; box-shadow: 0 0 0 2px #1a1030; }
+  #flat .finfo svg { flex: none; image-rendering: pixelated; }
+  #flat .fh { flex-wrap: nowrap; } #flat .fhud { flex: none; } #flat .finfo { overflow: visible; }
+  @media (max-width: 1000px) { #flat .ftask .tx, #flat .finfo > .fready, #flat .fclock .day { display: none; } #flat .finfo { gap: 4px; } #flat .finfo > button { padding: 0 6px; } }
+  @media (max-width: 760px) { #flat .ftask b { display: none; } }
   #flat button { background: #294b35; color: #fff; border: 3px solid #b5c77a; box-shadow: 0 3px #101510; padding: 7px 10px; font: inherit; cursor: pointer; touch-action: none; }
   #flat button:active { transform: translateY(2px); box-shadow: none; }
   #flat .fstage { position: relative; flex: 1; width: 100%; display: grid; place-items: center; min-height: 0; overflow: hidden; background: url(side_a_black.png) 0 0 / 192px 192px repeat, #fff; image-rendering: pixelated; animation: side90up 8s linear infinite; }
@@ -79,7 +94,7 @@
   document.head.appendChild(css);
 
   const root = document.createElement('div'); root.id = 'flat'; root.hidden = true;
-  root.innerHTML = `<div class="fh"><button class="fback" id="fback"></button><div class="fhud" id="fhud"><i id="fben"></i><i id="fbhy"></i><i id="fbhu"></i><i id="fbstr"></i></div></div>
+  root.innerHTML = `<div class="fh"><button class="fback" id="fback"></button><div class="finfo" id="finfo"></div><div class="fhud" id="fhud"><i id="fben"></i><i id="fbhy"></i><i id="fbhu"></i><i id="fbstr"></i></div></div>
     <div class="fstage"><canvas width="768" height="512"></canvas><div class="fhint" id="fhint"></div>
     <div class="fjoy" id="fjoy"><i id="fknob"></i></div>
     <button class="fact" id="fact">ACTION</button><div class="fmodal" id="fmodal" hidden><div class="fpanel" id="fpanel"></div></div></div>`;
@@ -93,7 +108,43 @@
   const SEG = { en: [752, [781, 817, 854, 891, 928, 966]], hy: [1150, [1178, 1214, 1249, 1285, 1319, 1354]], hu: [1551, [1577, 1610, 1644, 1677, 1710, 1744]], str: [1918, [1943, 1976, 2010, 2043, 2076, 2109]] };
   const hud = () => { for (const k in SEG) { const [x0, ends] = SEG[k], n = k === 'str' ? Math.min(6, Math.ceil(S.str / 5)) : Math.ceil(S[k] / 100 * 6), right = n ? ends[n - 1] + 6 : x0 - 4;
       $('fb' + k).style.clipPath = `inset(${(118 / 275 * 100).toFixed(2)}% ${(100 - right / 2172 * 100).toFixed(2)}% ${(100 - 190 / 275 * 100).toFixed(2)}% ${((x0 - 12) / 2172 * 100).toFixed(2)}%)`; }
-    $('fhud').title = `${T('Energia', 'Energy')} ${S.en} · ${T('Świeżość', 'Freshness')} ${S.hy} · ${T('Najedzenie', 'Food')} ${S.hu} · ${T('Siła', 'Strength')} ${S.str}`; $('fback').textContent = T('◀ WYJDŹ', '◀ LEAVE'); };
+    $('fhud').title = `${T('Energia', 'Energy')} ${S.en} · ${T('Świeżość', 'Freshness')} ${S.hy} · ${T('Najedzenie', 'Food')} ${S.hu} · ${T('Siła', 'Strength')} ${S.str}`; $('fback').textContent = T('◀ WYJDŹ', '◀ LEAVE'); info(); };
+
+
+  // ---- the info strip: the real clock (sun by day, moon at night), a task of the day for +10 coins, coins, mail, match readiness ----
+  const TASKS = { sandwich: ['zjedz kanapkę', 'eat a sandwich'], milk: ['wypij mleko', 'drink milk'], pasta: ['ugotuj makaron', 'cook pasta'], shower: ['weź prysznic', 'take a shower'],
+    teeth: ['umyj zęby', 'brush your teeth'], sleep: ['wyśpij się', 'get some sleep'], gym: ['trening na siłowni', 'gym workout'], tv: ['odpocznij przy TV', 'rest by the TV'], match: ['zagraj mecz', 'play a match'] };
+  const PLANS = [['sandwich', 'shower'], ['teeth', 'sleep'], ['gym', 'sandwich'], ['shower', 'tv'], ['milk', 'gym'], ['pasta', 'teeth'], ['gym', 'shower'], ['match', 'pasta'], ['sandwich', 'teeth'], ['tv', 'milk']];
+  const dayNo = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
+  const daily = () => { const d = dayNo(); if (!S.daily || S.daily.day !== d) S.daily = { day: d, done: [], paid: false }; return S.daily; };
+  const plan = () => PLANS[((dayNo() % PLANS.length) + PLANS.length) % PLANS.length];
+  const mark = (k) => { const D = daily(); if (!plan().includes(k) || D.done.includes(k)) return; D.done.push(k); tone(880, 0.08); setTimeout(() => tone(1320, 0.12), 80);
+    if (!D.paid && plan().every((p) => D.done.includes(p))) { D.paid = true; window.PROG?.add?.(10); setTimeout(() => { [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => tone(f, 0.12, 0.04), i * 90)); window.TOAST?.(T('Zadanie dnia wykonane! +10 monet', 'Task of the day done! +10 coins')); }, 300); }
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} info(); };
+  const SUN = '<svg width="16" height="16" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="2" y="2" width="4" height="4" fill="#ffd21a"/><rect x="3" y="0" width="2" height="1" fill="#ffd21a"/><rect x="3" y="7" width="2" height="1" fill="#ffd21a"/><rect x="0" y="3" width="1" height="2" fill="#ffd21a"/><rect x="7" y="3" width="1" height="2" fill="#ffd21a"/></svg>';
+  const MOON = '<svg width="16" height="16" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="2" y="1" width="4" height="6" fill="#e8e0ff"/><rect x="1" y="2" width="1" height="4" fill="#e8e0ff"/><rect x="4" y="2" width="3" height="4" fill="#1f1a40"/><rect x="4" y="1" width="2" height="1" fill="#1f1a40"/></svg>';
+  const ENV = '<svg width="18" height="13" viewBox="0 0 9 7" shape-rendering="crispEdges"><rect width="9" height="7" fill="#fff"/><rect x="1" y="1" width="1" height="1" fill="#ff5aa0"/><rect x="2" y="2" width="1" height="1" fill="#ff5aa0"/><rect x="3" y="3" width="3" height="1" fill="#ff5aa0"/><rect x="6" y="2" width="1" height="1" fill="#ff5aa0"/><rect x="7" y="1" width="1" height="1" fill="#ff5aa0"/></svg>';
+  const DAYS = [['ND', 'SUN'], ['PN', 'MON'], ['WT', 'TUE'], ['ŚR', 'WED'], ['CZ', 'THU'], ['PT', 'FRI'], ['SB', 'SAT']];
+  const isNight = () => { const h = new Date().getHours(); return h >= 21 || h < 6; };
+  let infoBuilt = false;
+  const info = () => { const box = document.getElementById('finfo'); if (!box) return;
+    if (!infoBuilt) { infoBuilt = true;
+      box.innerHTML = '<button class="fclock" id="fiClock"></button><button class="ftask" id="fiTask"></button><button class="fcoins" id="fiCoins"><i class="fcoin"></i><span></span></button><button class="fmail" id="fiMail"></button><button class="fready" id="fiReady"></button>';
+      document.getElementById('fiClock').onclick = () => tone(isNight() ? 330 : 660, 0.08);
+      document.getElementById('fiTask').onclick = () => { tone(520, 0.06); const D = daily(), p = plan();
+        panel(T('ZADANIE DNIA', 'TASK OF THE DAY'), `<div class="fstat">${p.map((k) => `<span>${D.done.includes(k) ? '✅' : '⬜'}</span><span>${TASKS[k][EN() ? 1 : 0]}</span><span></span>`).join('')}</div>
+          <p>${D.paid ? T('Zrobione! Monety już są twoje. Jutro nowe zadanie.', 'Done! The coins are yours. A new task tomorrow.') : T('Za całe zadanie: +10 monet. Każdego dnia inne.', 'For the whole task: +10 coins. A new one every day.')}</p>`); };
+      document.getElementById('fiCoins').onclick = () => { tone(990, 0.06); window.SFRONT?.open(); away(document.getElementById('sfront')); };
+      document.getElementById('fiMail').onclick = () => { tone(880, 0.06); window.PMAIL?.open(); };
+      document.getElementById('fiReady').onclick = () => { tone(520, 0.06); if (S.en < TIRED) tiredMsg(); else statsPanel(); }; }
+    const n = new Date(), night = isNight(), D = daily(), p = plan(), dn = p.filter((k) => D.done.includes(k)).length;
+    const ck = document.getElementById('fiClock'); ck.className = 'fclock' + (night ? ' moon' : ''); ck.innerHTML = `${night ? MOON : SUN}<span class="day">${DAYS[n.getDay()][EN() ? 1 : 0]} · </span>${n.getHours()}:${String(n.getMinutes()).padStart(2, '0')}`;
+    const tk = document.getElementById('fiTask'); tk.className = 'ftask' + (D.paid ? ' done' : '');
+    tk.innerHTML = `<b>${T('ZADANIE', 'TASK')}</b><span class="tx">${p.map((k) => TASKS[k][EN() ? 1 : 0] + (D.done.includes(k) ? ' ✓' : '')).join(' · ')}</span><em>${D.paid ? '✓' : dn + '/' + p.length + ' +10'}</em>`;
+    document.getElementById('fiCoins').querySelector('span').textContent = window.PROG?.get?.().coins ?? 0;
+    const un = window.PMAIL?.unread?.() || 0; document.getElementById('fiMail').innerHTML = ENV + (un ? `<span class="fbadge">${un}</span>` : '');
+    const rd = document.getElementById('fiReady'), tiredNow = S.en < TIRED; rd.className = 'fready' + (tiredNow ? ' no' : ''); rd.textContent = tiredNow ? T('ODPOCZNIJ!', 'REST!') : T('MECZ ✓', 'MATCH ✓'); };
+  setInterval(() => { if (!document.getElementById('flat')?.hidden) info(); }, 15000);
 
   // ---- sound: soft square-wave blips ----
   let ac = null; const tone = (f = 220, d = 0.06, vol = 0.035) => { try { ac = ac || new AudioContext(); ac.resume(); const o = ac.createOscillator(), v = ac.createGain(); o.type = 'square'; o.frequency.value = f;
@@ -138,24 +189,24 @@
     const lift = () => { if (Date.now() - prev < 100 || Date.now() > end) return; prev = Date.now(); presses++; $('flift').src = PIC.gym[presses % 2]; if (presses % 2 === 0) reps++; tone(150 + reps * 8); };
     $('fliftb').onpointerdown = lift; gym.lift = lift;
     timer = setInterval(() => { const left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); $('fcount').textContent = `${left} s · ${reps} ${T('powtórzeń', 'reps')}`;
-      if (!left) { clearInterval(timer); const gain = Math.floor(reps / 5); S.str += gain; S.en = clamp(S.en - 15); S.hy = clamp(S.hy - 12); S.hu = clamp(S.hu - 8); save(); mode = '';
+      if (!left) { clearInterval(timer); const gain = Math.floor(reps / 5); S.str += gain; S.en = clamp(S.en - 15); S.hy = clamp(S.hy - 12); S.hu = clamp(S.hu - 8); save(); mode = ''; if (reps > 0) mark('gym');
         panel(T('TRENING ZAKOŃCZONY', 'WORKOUT DONE'), `${T('Powtórzenia', 'Reps')}: ${reps} · ${T('Siła', 'Strength')} +${gain}`); tone(720, 0.2); } }, 100); };
 
   const action = () => { if (!$('fmodal').hidden) return; const [s, d] = nearest(); if (d > 50) { $('fhint').textContent = T('Podejdź bliżej', 'Get closer'); return; } tone(440);
     switch (s[3]) {
-      case 'sleep': night = true; task(T('DOBRANOC', 'GOOD NIGHT'), scene(PIC.sleep) + T('Dominik śpi...', 'Dominik is sleeping...'), 3500, () => { S.en = 100; S.hu = clamp(S.hu - 10); night = false; }); break;
+      case 'sleep': night = true; task(T('DOBRANOC', 'GOOD NIGHT'), scene(PIC.sleep) + T('Dominik śpi...', 'Dominik is sleeping...'), 3500, () => { S.en = 100; S.hu = clamp(S.hu - 10); night = false; mark('sleep'); }); break;
       case 'shower': panel(T('ŁAZIENKA', 'BATHROOM'), scene(PIC.shower) + btn('fwash', T('UMYJ SIĘ', 'TAKE A SHOWER')) + btn('fteeth', T('UMYJ ZĘBY', 'BRUSH TEETH')));
-        $('fwash').onclick = () => task(T('PRYSZNIC', 'SHOWER'), scene(PIC.shower) + T('Szszsz...', 'Shhhh...'), 2500, () => { S.hy = 100; S.en = clamp(S.en + 5); });
-        $('fteeth').onclick = () => task(T('MYCIE ZĘBÓW', 'BRUSHING'), scene('mieszkanie/szczoteczka.webp?v=1'), 1500, () => { S.hy = clamp(S.hy + 15); }); break;
+        $('fwash').onclick = () => task(T('PRYSZNIC', 'SHOWER'), scene(PIC.shower) + T('Szszsz...', 'Shhhh...'), 2500, () => { S.hy = 100; S.en = clamp(S.en + 5); mark('shower'); });
+        $('fteeth').onclick = () => task(T('MYCIE ZĘBÓW', 'BRUSHING'), scene('mieszkanie/szczoteczka.webp?v=1'), 1500, () => { S.hy = clamp(S.hy + 15); mark('teeth'); }); break;
       case 'food': panel(T('LODÓWKA', 'FRIDGE'), scene(PIC.fridge) + btn('feat', T('ZJEDZ KANAPKĘ', 'EAT A SANDWICH')) + btn('fmilk', T('WYPIJ MLEKO', 'DRINK MILK')) + btn('fpasta', T('UGOTUJ MAKARON', 'COOK PASTA')));
-        $('feat').onclick = () => task(T('SMACZNEGO', 'ENJOY'), scene('mieszkanie/kanapka.webp?v=1'), 1000, () => { S.hu = clamp(S.hu + 35); S.en = clamp(S.en + 5); });
-        $('fmilk').onclick = () => task(T('MLEKO', 'MILK'), scene('mieszkanie/mleko.webp?v=1'), 1000, () => { S.hu = clamp(S.hu + 15); });
-        $('fpasta').onclick = () => task(T('MAKARON', 'PASTA'), scene('mieszkanie/makaron.webp?v=1'), 2200, () => { S.hu = 100; S.en = clamp(S.en + 10); }); break;
+        $('feat').onclick = () => task(T('SMACZNEGO', 'ENJOY'), scene('mieszkanie/kanapka.webp?v=1'), 1000, () => { S.hu = clamp(S.hu + 35); S.en = clamp(S.en + 5); mark('sandwich'); });
+        $('fmilk').onclick = () => task(T('MLEKO', 'MILK'), scene('mieszkanie/mleko.webp?v=1'), 1000, () => { S.hu = clamp(S.hu + 15); mark('milk'); });
+        $('fpasta').onclick = () => task(T('MAKARON', 'PASTA'), scene('mieszkanie/makaron.webp?v=1'), 2200, () => { S.hu = 100; S.en = clamp(S.en + 10); mark('pasta'); }); break;
       case 'pc': S.pc = true; save(); panel(T('KOMPUTER', 'COMPUTER'), btn('fshop', T('SKLEP', 'SHOP')) + btn('fstats', T('STATYSTYKI', 'STATS')));
         $('fshop').onclick = () => { closeP(); window.SFRONT?.open(); away(document.getElementById('sfront')); }; $('fstats').onclick = statsPanel; break;
       case 'tv': S.tv = true; save(); panel(T('TELEWIZOR', 'TV'), scene(PIC.tv) + btn('fplay', T('🎮 ZAGRAJ W PIXEL CUP', '🎮 PLAY PIXEL CUP')) + btn('frest', T('🛋 OGLĄDAJ I ODPOCZYWAJ', '🛋 WATCH AND REST')));
         $('fplay').onclick = () => { closeP(); openRetro(); };
-        $('frest').onclick = () => task(T('ODPOCZYNEK', 'RESTING'), scene(PIC.tv) + T('Dominik ogląda mecz na kanapie...', 'Dominik watches a match on the sofa...'), 2500, () => { S.en = clamp(S.en + 15); }); break;
+        $('frest').onclick = () => task(T('ODPOCZYNEK', 'RESTING'), scene(PIC.tv) + T('Dominik ogląda mecz na kanapie...', 'Dominik watches a match on the sofa...'), 2500, () => { S.en = clamp(S.en + 15); mark('tv'); }); break;
       case 'wardrobe': closeP(); keys.clear(); window.POKOJ?.wardrobe?.(); break;
       case 'trophy': closeP(); window.TRO_OPEN?.(); away(document.getElementById('trofea')); break;
       case 'gym': gym(); break;
@@ -212,6 +263,7 @@
     { const flick = Math.random() < 0.06 ? 0.15 : 0.55 + Math.sin(t / 90) * 0.08 + Math.random() * 0.12, gl = g.createRadialGradient(104, 58, 2, 104, 58, 46);
       gl.addColorStop(0, `rgba(255,220,120,${flick})`); gl.addColorStop(0.5, `rgba(255,190,80,${flick * 0.35})`); gl.addColorStop(1, 'rgba(255,190,80,0)');
       g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = gl; g.fillRect(58, 12, 92, 92); g.restore(); }
+    if (!night && isNight()) { g.fillStyle = '#0813335a'; g.fillRect(0, 0, 768, 512); }
     if (night) { g.fillStyle = '#081333b9'; g.fillRect(0, 0, 768, 512); g.fillStyle = '#f9e9a1'; g.beginPath(); g.arc(174, 35, 7, 0, 7); g.fill(); }
     for (const [a, b, w, h] of doors) if (Math.hypot(x - a, y - b) < 55) { g.fillStyle = '#95633e'; g.fillRect(a - w / 2, b - h / 2, w, h); g.fillStyle = '#dca96c'; g.fillRect(a - w / 2, b - h / 2, 3, h); g.fillStyle = '#40271e'; g.fillRect(a - w / 2 + 3, b - h / 2, 4, h); }
     g.fillStyle = '#0007'; g.beginPath(); g.ellipse(x, y - 1, 10, 3, 0, 0, Math.PI * 2); g.fill();
@@ -244,7 +296,7 @@
   // after every real match: tired, sweaty, hungry; a win unlocks the next PIXEL CUP level
   // the test unlock codes are gone: any all-boards flag left over from them is dropped, boards open only by winning matches
   try { localStorage.removeItem('pc_all'); } catch (e) {}
-  const afterMatch = (won) => { S.en = clamp(S.en - 30); S.hy = clamp(S.hy - 45); S.hu = clamp(S.hu - 20); save();
+  const afterMatch = (won) => { S.en = clamp(S.en - 30); S.hy = clamp(S.hy - 45); S.hu = clamp(S.hu - 20); save(); mark('match');
     if (!won) return; const w = pcWins() + 1; try { localStorage.setItem('pc_wins', w); } catch (e) {}
     if (w > BOARDS) return; setTimeout(() => unlockPop(w), 700); };
   const unlockPop = (w) => { const cols = ['#ff4a4a', '#ffb21a', '#ffe14a', '#5be36e', '#3ce6c8', '#4aa8ff', '#c070ff', '#ff5aa0'], txt = T('ODBLOKOWANA NOWA PLANSZA!', 'NEW LEVEL UNLOCKED!');
