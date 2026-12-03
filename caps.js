@@ -50,7 +50,8 @@
   const toScreen = (x, y) => [(x - S.cam[0]) * sc + W / 2, (y - S.cam[1]) * sc + H / 2];
   const toWorld = (x, y) => [(x - W / 2) / sc + S.cam[0], (y - H / 2) / sc + S.cam[1]];
   const cur = () => S.caps[S.turn];
-  const NAME = (t) => (S.mode === 'duo' ? (t ? 'GRACZ 2' : 'GRACZ 1') : (t ? 'FIOLETOWI' : 'TY'));
+  const EN = () => window.LANG === 'en', TT = (pl, en) => (EN() ? en : pl);
+  const NAME = (t) => (S.mode === 'duo' ? (t ? TT('GRACZ 2', 'PLAYER 2') : TT('GRACZ 1', 'PLAYER 1')) : (t ? TT('FIOLETOWI', 'VIOLETS') : TT('TY', 'YOU')));
   const reset = () => { S.caps = [mk(0), mk(1)]; S.turn = 0; S.phase = 'aim'; S.end = null; S.msg = S.mode === 'duo' ? 'GRACZ 1: NACIĄGNIJ KAPSEL I PUŚĆ' : 'TWÓJ RUCH: NACIĄGNIJ KAPSEL I PUŚĆ'; S.msgT = 3; S.hand = 0; };
   const human = () => S.mode === 'duo' || S.turn === 0;
   // the menu: two big pixel buttons
@@ -99,9 +100,9 @@
   const settle = () => {   // after a shot comes to rest: out of the lane = back where it was + a penalty; in the goal = done
     for (const c of S.caps) { if (c.done) continue;
       if (Math.hypot(c.x - FIN[0], c.y - FIN[1]) < 70) { c.done = true; c.x = FIN[0]; c.y = FIN[1] + (c.team ? 20 : -20); [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.14, 'square', 0.05, i * 0.08));
-        S.msg = S.mode === 'duo' ? NAME(c.team) + ' W BRAMCE!' : c.team ? 'FIOLETOWI W BRAMCE' : 'GOOOL! JESTEŚ W BRAMCE'; S.msgT = 2; continue; }
+        S.msg = S.mode === 'duo' ? NAME(c.team) + TT(' W BRAMCE!', ' SCORES!') : c.team ? 'FIOLETOWI W BRAMCE' : 'GOOOL! JESTEŚ W BRAMCE'; S.msgT = 2; continue; }
       if (c.left || nearestOn(c.x, c.y).d > OUT) { c.left = false; c.x = c.px; c.y = c.py; c.shots++; tone(300, 140, 0.3, 'sawtooth', 0.05);
-        if (c === cur()) { S.msg = S.mode === 'duo' ? NAME(c.team) + ': POZA TOREM! +1' : c.team ? 'FIOLETOWI POZA TOREM! +1' : 'POZA TOREM! +1 STRZAŁ'; S.msgT = 1.6; } } }
+        if (c === cur()) { S.msg = S.mode === 'duo' ? NAME(c.team) + TT(': POZA TOREM! +1', ': OFF THE TRACK! +1') : c.team ? 'FIOLETOWI POZA TOREM! +1' : 'POZA TOREM! +1 STRZAŁ'; S.msgT = 1.6; } } }
     const [me, cpu] = S.caps;
     // the end: both in, or one in and the other already past its count
     if ((me.done && cpu.done) || (me.done && cpu.shots >= me.shots && !cpu.done) || (cpu.done && me.shots >= cpu.shots && !me.done)) {
@@ -179,15 +180,15 @@
       for (const b of MBTN()) { pbox(b.x, b.y, b.w, b.h, b.m === 'duo' ? '#ffa21a' : '#3fe060'); g.font = '14px "Press Start 2P", monospace'; g.textAlign = 'center'; g.fillStyle = '#1a1030'; g.fillText(b.t, b.x + b.w / 2, b.y + 24);
         g.font = '8px "Press Start 2P", monospace'; g.fillText(b.s, b.x + b.w / 2, b.y + 46); }
       return; }
-    if (S.hand > 0 && S.mode === 'duo') { g.fillStyle = 'rgba(10,6,24,.55)'; g.fillRect(0, H * 0.32, W, H * 0.3); txt('RUCH: ' + NAME(S.turn), W / 2, H * 0.42, Math.min(40, W / 12), A[S.turn]); txt('podaj telefon', W / 2, H * 0.53, 16, '#fff'); }
+    if (S.hand > 0 && S.mode === 'duo') { g.fillStyle = 'rgba(10,6,24,.55)'; g.fillRect(0, H * 0.32, W, H * 0.3); txt(TT('RUCH: ', 'TURN: ') + NAME(S.turn), W / 2, H * 0.42, Math.min(40, W / 12), A[S.turn]); txt('podaj telefon', W / 2, H * 0.53, 16, '#fff'); }
     else if (S.msgT > 0) txt(S.msg, W / 2, H - 28, Math.min(20, W / 26), '#ffe14a');
-    else if (S.phase === 'aim' && human() && !pull.on) txt((S.mode === 'duo' ? NAME(S.turn) + ': ' : '') + 'przeciągnij do tyłu i puść', W / 2, H - 28, Math.min(18, W / 28), '#fff');
+    else if (S.phase === 'aim' && human() && !pull.on) txt((S.mode === 'duo' ? NAME(S.turn) + ': ' : '') + TT('przeciągnij do tyłu i puść', 'drag back and let go'), W / 2, H - 28, Math.min(18, W / 28), '#fff');
     if (S.mode === 'cpu' && S.phase === 'aim' && S.turn === 1) txt('FIOLETOWI CELUJĄ…', W / 2, 90, 20, '#c9a2ff');
     if (S.phase === 'over') { g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, 0, W, H);
-      const head = S.mode === 'duo' ? (S.end === 'draw' ? 'REMIS' : 'WYGRYWA ' + (S.end === 'win' ? NAME(0) : NAME(1)) + '!') : S.end === 'win' ? 'WYGRANA!' : S.end === 'draw' ? 'REMIS' : 'PRZEGRANA';
+      const head = S.mode === 'duo' ? (S.end === 'draw' ? 'REMIS' : EN() ? (S.end === 'win' ? NAME(0) : NAME(1)) + ' WINS!' : 'WYGRYWA ' + (S.end === 'win' ? NAME(0) : NAME(1)) + '!') : S.end === 'win' ? 'WYGRANA!' : S.end === 'draw' ? 'REMIS' : 'PRZEGRANA';
       const hc = S.mode === 'duo' ? (S.end === 'draw' ? '#ffe14a' : S.end === 'win' ? A[0] : A[1]) : S.end === 'win' ? '#3fe060' : S.end === 'draw' ? '#ffe14a' : '#ff6a4a';
       txt(head, W / 2, H * 0.36, Math.min(48, W / 12), hc);
-      txt(`${NAME(0)}: ${me.shots}${me.done ? '' : ' (nie doszedł)'}   ·   ${NAME(1)}: ${cpu.shots}${cpu.done ? '' : S.mode === 'duo' ? ' (nie doszedł)' : ' (nie doszli)'}`, W / 2, H * 0.48, Math.min(18, W / 30));
+      txt(`${NAME(0)}: ${me.shots}${me.done ? '' : TT(' (nie doszedł)', ' (not finished)')}   ·   ${NAME(1)}: ${cpu.shots}${cpu.done ? '' : TT(S.mode === 'duo' ? ' (nie doszedł)' : ' (nie doszli)', ' (not finished)')}`, W / 2, H * 0.48, Math.min(18, W / 30));
       txt('DOTKNIJ, ŻEBY WRÓCIĆ DO WYBORU', W / 2, H * 0.6, 16, '#ffe14a'); } };
   const update = (dt) => {
     S.t += dt; if (S.msgT > 0) S.msgT -= dt;
