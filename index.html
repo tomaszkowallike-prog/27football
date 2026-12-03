@@ -727,8 +727,33 @@
   @keyframes hpwNew { 0% { transform: scale(1.9) } 100% { transform: none } }
   body.touch #score { width: min(560px, 50vw, calc(100vw - 440px)); left: max(10px, env(safe-area-inset-left)) !important; transform: none !important; }
   @media (orientation: portrait) { #score, body.touch #score { width: 94vw; } }
+  /* the end-of-match card: a colourful pixel panel; the title flips in letter by letter, the score sits on the two team colours */
+  #end .panel { position: relative; width: min(640px, 100%); padding: 22px 22px 20px; border: 0; text-align: center; clip-path: var(--notch);
+    background: repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0 10px, transparent 10px 20px), linear-gradient(#3a1f7a, #1c1450 60%, #120d36);
+    box-shadow: inset 0 0 0 4px #ffd21a, inset 0 0 0 8px #1a1030, inset 0 0 0 11px #ff5aa0, inset 0 -14px 0 11px rgba(0,0,0,.25); }
+  #end.win .panel { background: repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 10px, transparent 10px 20px), linear-gradient(#1f7a3a, #145a3c 55%, #0d3a36); }
+  #end.lose .panel { box-shadow: inset 0 0 0 4px #c070ff, inset 0 0 0 8px #1a1030, inset 0 0 0 11px #4aa8ff, inset 0 -14px 0 11px rgba(0,0,0,.25); }
+  #endT { margin: 4px 0 10px; font: 400 clamp(14px, min(4vw, 7.5vh), 34px) var(--px); line-height: 1.25; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+  #endT .ec { display: inline-block; min-width: .9em; padding: .12em .06em .08em; color: #fff; background: var(--c); box-shadow: inset 0 -.14em 0 rgba(0,0,0,.3), 0 .12em 0 #1a1030; text-shadow: .08em .08em 0 #1a1030; animation: gcflip .32s steps(4) both; }
+  #endT .ew { display: inline-flex; gap: 2px; white-space: nowrap; } #endT { column-gap: .5em; row-gap: 6px; }
+  #end .row .btn[hidden] { display: none !important; }
+  #final { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 6px 0 12px; font: 400 clamp(22px, min(7vw, 11vh), 56px) var(--px); }
+  #final b { font-weight: 400; min-width: 1.5em; padding: .18em .2em .12em; color: #fff; text-shadow: .07em .07em 0 #1a1030; clip-path: var(--notch); }
+  #final .fa { background: #2fa043; box-shadow: inset 0 -.12em 0 #17652a, inset 0 .08em 0 #6ee05a; } #final .fb { background: #8a3ad8; box-shadow: inset 0 -.12em 0 #4f1f8a, inset 0 .08em 0 #c89aff; }
+  #final i { font-style: normal; color: #ffd21a; text-shadow: .07em .07em 0 #1a1030; }
+  #reward { margin: 4px 0 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font: 400 clamp(11px, 1.7vw, 14px) "Pixelify Sans", monospace; }
+  #reward .stage { flex-basis: 100%; margin: 0 0 4px; font: clamp(10px, 1.6vw, 13px) var(--px); color: #6ee05a; text-shadow: 2px 2px 0 #1a1030; }
+  #reward .chip { padding: 4px 8px; color: #1a1030; background: var(--c); clip-path: var(--notch); box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); }
+  #reward .tot { flex-basis: 100%; margin-top: 8px; font: clamp(12px, 2vw, 16px) var(--px); color: #ffe14a; text-shadow: 2px 2px 0 #1a1030; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  #reward .tot .coin { width: 1.1em; height: 1.1em; background: #ffd21a; box-shadow: inset -3px -3px 0 #c8900a, inset 3px 3px 0 #fff6a0, 0 0 0 2px #1a1030; animation: ecoin .9s steps(4) infinite; }
+  @keyframes ecoin { 50% { transform: scaleX(.3); } }
+  #end .row { gap: 12px; }
+  #end .row .btn { font: 400 clamp(11px, 1.8vw, 15px) var(--px) !important; padding: 14px 18px 12px !important; border: 0 !important; border-radius: 0 !important; clip-path: var(--notch); color: #1a1030 !important; text-shadow: none !important;
+    background: var(--b) !important; box-shadow: inset 0 0 0 3px #1a1030, inset 0 -7px 0 3px rgba(0,0,0,.28), inset 0 4px 0 3px rgba(255,255,255,.35) !important; transition: transform .06s steps(2); }
+  #end .row .btn:active { transform: translateY(3px); }
+  #again { --b: #5be36e; } #tnext { --b: #ffd21a; } #tmenu { --b: #4aa8ff; }
 </style>
-<script src="./lang.js?v=18"></script>
+<script src="./lang.js?v=19"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }</script>
 <script>
   // music volume for every track (match, locker room, penalties, keepy-uppy): 100 / 60 / 30 / off, remembered
@@ -844,7 +869,7 @@
     <div class="row"><button class="btn" id="play" disabled>WCZYTUJĘ…</button><span class="go k-keys">albo <span class="kc w">ENTER</span></span></div>
   </div>
 </div>
-<div class="ov" id="end" hidden><div class="panel"><h1 id="endT">KONIEC</h1><div id="final">0 : 0</div><div id="reward"></div><div class="row"><button class="btn" id="again">REWANŻ</button><button class="btn" id="tnext" hidden>DALEJ</button><button class="btn" id="tmenu">BOISKA</button></div></div></div>
+<div class="ov" id="end" hidden><div class="panel"><h1 id="endT">KONIEC</h1><div id="final"><b class="fa">0</b><i>:</i><b class="fb">0</b></div><div id="reward"></div><div class="row"><button class="btn" id="again">REWANŻ</button><button class="btn" id="tnext" hidden>DALEJ</button><button class="btn" id="tmenu">BOISKA</button></div></div></div>
 <div id="penHint"></div>
 <div id="bag" class="hud"></div>
 <button id="bhud" hidden aria-label="Bidon"><div class="bbox"><div class="bwin"><div class="bwater"><i></i></div><div class="bpend"></div></div><img src="bidon.png?v=2" alt=""></div><span class="bpts">0/100</span><span class="btip" hidden></span></button>
@@ -964,7 +989,9 @@
       el.innerHTML = kind === 'super' ? `<small>SUPER STRZAŁ · ${p.num}</small>${text}` : kind === 'goal' ? [...text].map((c, i) => `<b class="gc" style="--c:${GC[i % GC.length]};animation-delay:${i * 0.09}s">${c}</b>`).join('') : text;
       void el.offsetWidth; el.classList.add('on'); clearTimeout(bannerT); bannerT = setTimeout(() => el.classList.remove('on'), kind === 'goal' ? 2600 : kind === 'big' ? 1600 : 1300);
     },
-    end(G) { document.body.classList.remove('playing'); const [a, b] = G.score; $('final').textContent = `${a} : ${b}`; $('endT').textContent = a > b ? 'PIXELS WYGRYWA!' : a < b ? 'WYGRALI FIOLETOWI' : 'REMIS'; try { window.REWARD?.(G); } catch (e) { console.error(e); } try { window.MIESZK?.afterMatch(a > b); } catch (e) { console.error(e); } $('end').hidden = false; },
+    end(G) { document.body.classList.remove('playing'); const [a, b] = G.score; $('final').querySelector('.fa').textContent = a; $('final').querySelector('.fb').textContent = b; $('end').className = 'ov ' + (a > b ? 'win' : a < b ? 'lose' : 'draw');
+      { const t = (window.L || String)(a > b ? 'PIXELS WYGRYWA!' : a < b ? 'WYGRALI FIOLETOWI' : 'REMIS'), C = a > b ? ['#ff4a4a', '#ffb21a', '#ffe14a', '#5be36e', '#4aa8ff', '#c070ff', '#ff5aa0'] : a < b ? ['#8a3ad8', '#a45ae8', '#c070ff', '#6a4ae0'] : ['#ffb21a', '#4aa8ff'];
+        let k = 0; $('endT').innerHTML = t.split(' ').map((w) => `<span class="ew">${[...w].map((c) => `<b class="ec" style="--c:${C[k % C.length]};animation-delay:${k++ * 0.06}s">${c}</b>`).join('')}</span>`).join(''); window.SZFX?.end?.(a > b ? 1 : a < b ? -1 : 0); } try { window.REWARD?.(G); } catch (e) { console.error(e); } try { window.MIESZK?.afterMatch(a > b); } catch (e) { console.error(e); } $('end').hidden = false; },
     minimap(players, ball) {
       const cv = $('mini'), g = cv.getContext('2d'), W = cv.width, H = cv.height, M = 9, T = 5, X = (x) => M + (x + 30) / 60 * (W - 2 * M), Z = (z) => T + (z + 18) / 36 * (H - 2 * T);
       // mowed grass to the frame's edge, the lines a few pixels in, the goals in the margin
@@ -1392,7 +1419,8 @@
         else { if (P.ladder <= T.i) { add('Nowy etap', 50); P.ladder = T.i + 1; } stage = `ETAP ${T.i + 1} ZALICZONY!`; $('tnext').hidden = false; } }
       else stage = a === b ? 'REMIS: trzeba wygrać, żeby przejść dalej' : 'Przegrana: spróbuj jeszcze raz'; }
     P.st = P.st || {}; const S = P.st, inc = (k, v = 1) => (S[k] = (S[k] || 0) + v); inc('g', a); inc('sg', G.supGoals || 0); if (a > b) inc('w'); if (b === 0) inc('c'); if (lv === 2 && a > b) { P.master_win = 1; inc('mw'); } P.coins += sum; PROG.save(); markTour(); window.TRAIN('mecz', { goals: a, win: a > b, clean: b === 0 }); if (stage) stage = (window.L || String)(stage);
-    $('reward').innerHTML = (stage ? `<span class="stage">${stage}</span>` : '') + lines.join(' · ') + `<span class="tot">+${sum} MONET · MASZ ${P.coins}</span>`; };
+    const CC = ['#ffe14a', '#6ee05a', '#7ac8ff', '#ff9ad0', '#ffb070'];
+    $('reward').innerHTML = (stage ? `<span class="stage">${stage}</span>` : '') + lines.map((x, i) => `<span class="chip" style="--c:${CC[i % CC.length]}">${x}</span>`).join('') + `<span class="tot"><i class="coin"></i>${(window.L || String)(`+${sum} MONET · MASZ ${P.coins}`)}</span>`; };
   $('tnext').onclick = () => { $('end').hidden = true; const T = window.TOUR, A = tourList(), n = T ? T.i + 1 : 0; if (A[n]) { window.TOUR = { i: n, id: A[n].id, n: A.length }; window.GAME?.arena(A[n].id); go(); } };
   $('tmenu').onclick = () => { $('end').hidden = true; document.body.classList.remove('playing'); arenaPick(); };
   { let l = null; try { l = localStorage.getItem('lang'); } catch (e) {} if (!l) $('langpick').hidden = false;
@@ -1496,12 +1524,15 @@
         () => { [0, 0.13, 0.26].forEach((t, i) => n(260 + i * 40, t, 0.1, 'triangle', 0.12, 520 + i * 60)); n(220, 0.42, 0.16, 'triangle', 0.1, 160); },
         () => { [784, 988, 1175, 1568].forEach((f, i) => n(f, i * 0.11, 0.5, 'triangle', 0.06)); }];
       return { kid: (i) => KID[i](), coin: () => { n(988, 0, 0.08, 'square', 0.07); n(1319, 0.08, 0.32, 'square', 0.07); },
-        shop: () => { n(523, 0, 0.06); n(659, 0.06, 0.06); n(784, 0.12, 0.12); }, drip: () => n(900 + Math.random() * 500, 0, 0.05, 'sine', 0.06, 400), beep: () => { n(880, 0, 0.05, 'square', 0.05); n(1320, 0.03, 0.04, 'square', 0.03); } }; })();
+        shop: () => { n(523, 0, 0.06); n(659, 0.06, 0.06); n(784, 0.12, 0.12); }, drip: () => n(900 + Math.random() * 500, 0, 0.05, 'sine', 0.06, 400), beep: () => { n(880, 0, 0.05, 'square', 0.05); n(1320, 0.03, 0.04, 'square', 0.03); },
+        press: () => { n(660, 0, 0.05, 'square', 0.11); n(990, 0.045, 0.07, 'square', 0.1); n(1320, 0.1, 0.06, 'triangle', 0.08); },
+        end: (r) => { const N = r > 0 ? [523, 659, 784, 1047, 1319] : r < 0 ? [392, 349, 311, 262] : [523, 523, 659]; N.forEach((f, i) => n(f, 0.15 + i * 0.12, r > 0 && i === N.length - 1 ? 0.45 : 0.12, 'square', 0.08)); if (r > 0) n(1568, 0.15 + N.length * 0.12, 0.3, 'triangle', 0.06); } }; })();
     window.SZFX = FX;
     // clicks in the match menus: an arena tile gets the shop's swish, every other button a short beep
     document.addEventListener('pointerdown', (e) => { const t = e.target; if (!t.closest) return;
       if (t.closest('#tourgrid button, #arenagrid button, #tourgrid > *, #arenagrid > *')) FX.drip();
-      else if (t.closest('#arenapick button, #menu button, #end button')) { FX.beep(); } }, true);
+      else if (t.closest('#end button')) FX.press();
+      else if (t.closest('#arenapick button, #menu button')) { FX.beep(); } }, true);
     const KTXT = [['♪ BIP BIP!', '♪ BEEP BEEP!'], ['ZZZIP!', 'ZZZIP!'], ['GUL GUL!', 'GLUG GLUG!'], ['OMMM…', 'OMMM…']];
     const pop = (i) => { const k = kids[i], d = document.createElement('div'); d.className = 'kidpop'; d.textContent = KTXT[SQ[i].face][window.LANG === 'en' ? 1 : 0];
       d.style.left = (parseFloat(k.style.left) + parseFloat(k.style.width) / 2) + '%'; d.style.top = '27%'; k.parentNode.appendChild(d);

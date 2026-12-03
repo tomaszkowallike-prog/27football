@@ -37,7 +37,7 @@
     'świeci, gdy masz piłkę: wtedy wybierasz super strzał. Kolorowe kostki na boisku dają nowe super strzały.': 'lights up when you have the ball: then you pick a super shot. Coloured boxes on the pitch give you new super shots.',
     'zielony ·': 'green ·', 'czerwony ·': 'red ·', '★ ·': '★ ·', 'sprint': 'sprint', 'Wychyl gałkę do końca, żeby biec sprintem. Możesz też dotknąć kolegi na boisku.': 'Push the stick all the way to sprint. You can also tap a teammate on the pitch.',
     '▶ DOTKNIJ ALBO WCIŚNIJ KLAWISZ, ŻEBY GRAĆ': '▶ TAP OR PRESS A KEY TO PLAY', '♪ WYŁ': '♪ OFF', 'DESZCZ': 'RAIN', 'WIATR': 'WIND',
-    'PIXELS WYGRYWA!': 'PIXELS WIN!', 'WYGRALI FIOLETOWI': 'THE PURPLES WIN', 'REMIS': 'DRAW', 'GRAJ': 'PLAY', 'WYŁĄCZONA': 'OFF', 'WŁĄCZONE': 'ON', 'WYŁĄCZONE': 'OFF', 'AUTO': 'AUTO', 'ZAWSZE': 'ALWAYS', 'WYŁĄCZONY': 'OFF',
+    'PIXELS WYGRYWA!': 'PIXELS WIN!', 'WYGRALI FIOLETOWI': 'VIOLET WIN', 'REMIS': 'DRAW', 'GRAJ': 'PLAY', 'WYŁĄCZONA': 'OFF', 'WŁĄCZONE': 'ON', 'WYŁĄCZONE': 'OFF', 'AUTO': 'AUTO', 'ZAWSZE': 'ALWAYS', 'WYŁĄCZONY': 'OFF',
     'Zmiana pada zadziała po ponownym uruchomieniu gry.': 'The pad change works after restarting the game.', 'Nowy czas połowy od następnego meczu.': 'The new half length starts next match.',
     'Wyjść z gry? Wrócisz do ekranu startowego.': 'Quit the game? You will go back to the start screen.', 'WYJŚCIE': 'EXIT', 'Wyczyścić wszystkie rekordy?': 'Clear all records?', 'Wyjść z meczu? Wynik przepadnie.': 'Leave the match? The score will be lost.',
     // shop, rewards
