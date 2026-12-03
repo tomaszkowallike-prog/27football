@@ -244,6 +244,8 @@
   .kres { font-size: 22px; margin: 6px 0; color: #1a3a2a; } .kres b { font-size: 54px; color: #ff8a1f; text-shadow: 3px 3px 0 #1a1030; }
   #kend p { margin: 0 0 10px; color: #1a7a3a; min-height: 1em; font-weight: 700; } #kend .krank { margin-top: 8px; } #kend .krank .btn { font-size: .8em; } #kend [hidden] { display: none; }
   #kend .btn { color: #1a1030; background: var(--b, #5be36e); border: 0; box-shadow: inset 0 0 0 3px #1a1030, inset 0 -5px 0 3px rgba(0,0,0,.22), inset 0 3px 0 3px rgba(255,255,255,.4); text-shadow: none; }
+  #kend .row { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; justify-content: stretch; width: min(78vw, 420px); margin: 0 auto; }
+  #kend .row .btn { width: 100%; box-sizing: border-box; text-align: center; margin: 0; padding-left: 8px; padding-right: 8px; }
   #kend #kmenu { --b: #4aa8ff; } #kend #ksave { --b: #ffd21a; } #kend #krank { --b: #ff8ab8; } #kend .btn:active { transform: translateY(3px); }
   .btn.ghost { background: transparent; border-color: #8a8a8a; color: #fff; }
   #kback { right: max(10px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); }
