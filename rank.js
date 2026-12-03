@@ -12,6 +12,9 @@
   const low = (g) => g.startsWith('bieg'), fmt = (g, v) => (low(g) ? (v / 100).toFixed(2) : String(v));
   const best = (g) => { try { return +localStorage.getItem('rank_best_' + g) || 0; } catch (e) { return 0; } };
   const better = (g, v) => { const b = best(g); return !b || (low(g) ? v < b : v > b); };
+  // the preview inside Claude blocks connections to other servers, so the ranking cannot work there (it works in the app and on the web page)
+  const PREVIEW = (() => { try { return /claude\.ai|claudeusercontent|anthropic/.test(location.hostname + ' ' + document.referrer + ' ' + [...(location.ancestorOrigins || [])].join(' ')); } catch (e) { return false; } })();
+  const NOPE = () => T('Ranking online nie działa w podglądzie gry w Claude. Zadziała w aplikacji na telefonie i na stronie gry.', 'The online ranking does not work in the game preview in Claude. It works in the phone app and on the game web page.');
   const H = { apikey: KEY, 'Content-Type': 'application/json' };
   const api = (path, body, extra = {}) => fetch(URL_ + path, { method: 'POST', headers: { ...H, ...extra }, body: JSON.stringify(body) })
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.status === 201 || r.status === 204 ? null : r.json(); });
@@ -91,7 +94,7 @@
       try { localStorage.setItem('rank_nick', n); } catch (e) {}
       send(n, game, score).then(() => { sent = true; if (better(game, score)) try { localStorage.setItem('rank_best_' + game, score); } catch (e) {} window.SZFX?.coin?.(); show(game, { nick: n, score, game }); })
         .catch(() => { sent = true; queue(n, game, score); if (better(game, score)) try { localStorage.setItem('rank_best_' + game, score); } catch (e) {}
-          m.style.color = '#1a7a2a'; m.textContent = T('Brak internetu. Wynik zapisany w telefonie, wyślę go sam, gdy wróci połączenie.', 'No internet. Score saved on the phone, it will be sent when you are back online.'); }); }; };
+          m.style.color = '#1a7a2a'; m.textContent = PREVIEW ? NOPE() : T('Brak internetu. Wynik zapisany w telefonie, wyślę go sam, gdy wróci połączenie.', 'No internet. Score saved on the phone, it will be sent when you are back online.'); }); }; };
 
   // the top 20, best score per three letters; your own line lights up pink
   const show = (game = 'kapki', me) => { const G = GAMES[game] || GAMES.kapki;
@@ -105,7 +108,7 @@
     top(game).then((rows) => { const ol = box.querySelector('ol'); if (!ol) return; if (!rows || !rows.length) { ol.innerHTML = `<li><span></span><span>${T('Jeszcze nikt. Bądź pierwszy!', 'Nobody yet. Be the first!')}</span><span></span></li>`; return; }
       ol.innerHTML = ''; rows.forEach((r, i) => { const li = document.createElement('li'); if (me && r.nick === me.nick && game === me.game) li.className = 'me';
         ['#' + (i + 1), r.nick, fmt(game, r.score) + (low(game) ? ' s' : '')].forEach((v) => { const s = document.createElement('span'); s.textContent = v; li.appendChild(s); }); ol.appendChild(li); }); })
-      .catch(() => { const ol = box.querySelector('ol'); if (ol) ol.innerHTML = `<li><span></span><span>${T('Brak połączenia z rankingiem.', 'No connection to the ranking.')}</span><span></span></li>`; }); };
+      .catch(() => { const ol = box.querySelector('ol'); if (ol) ol.innerHTML = `<li><span></span><span>${PREVIEW ? NOPE() : T('Brak połączenia z rankingiem. Sprawdź internet.', 'No connection to the ranking. Check the internet.')}</span><span></span></li>`; }); };
 
   // after bieg / karne / paluchy: offer to sign the score when it beats your own best sent so far
   const offer = (game, score) => { if (!(score > 0) || !GAMES[game] || !better(game, score)) return; setTimeout(() => { if (ov.hidden) ask(game, score); }, 1600); };
