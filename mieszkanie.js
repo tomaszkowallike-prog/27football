@@ -151,7 +151,7 @@
   // ---- the console: PIXEL CUP in a frame on top ----
   const BOARDS = 48;   // levels with art in pixelcup/; each real win unlocks the next one
   const pcWins = () => { try { return +localStorage.getItem('pc_wins') || 0; } catch (e) { return 0; } };
-  const openRetro = () => { if ($('retroFrame')) return; const f = document.createElement('iframe'); f.id = 'retroFrame'; f.src = 'pixelcup/index.html?v=11'; document.body.appendChild(f); f.focus(); window.MV?.duck?.(true); };
+  const openRetro = () => { if ($('retroFrame')) return; const f = document.createElement('iframe'); f.id = 'retroFrame'; f.src = 'pixelcup/index.html?v=12'; document.body.appendChild(f); f.focus(); window.MV?.duck?.(true); };
   addEventListener('message', (e) => { const f = $('retroFrame'); if (f && e.source === f.contentWindow && e.data === 'retro-exit') { f.remove(); window.MV?.duck?.(false); } });
 
   // ---- input (only while the flat is open) ----
@@ -216,8 +216,9 @@
   const fit = () => { if (root.hidden) return; const st = root.querySelector('.fstage').getBoundingClientRect(), k = Math.min(st.width / 768, st.height / 512), w = 768 * k, h = 512 * k;
     Object.assign(c.style, { width: w + 'px', height: h + 'px', left: (st.width - w) / 2 + 'px', top: (st.height - h) / 2 + 'px' }); };
   addEventListener('resize', fit);
-  const open = () => { pick.hidden = true; tired.hidden = true; root.hidden = false; hud(); x = 395; y = 455; dir = 'back'; keys.clear(); target = null; $('fmodal').hidden = true; fit(); if (!raf) raf = requestAnimationFrame(draw); };
-  const close = () => { if (busy) return; clearInterval(timer); root.hidden = true; keys.clear(); };
+  const FMUS = window.MV ? MV.reg(new Audio('mieszkanie.mp3?v=1'), 0.5) : new Audio('mieszkanie.mp3?v=1'); FMUS.loop = true; let prevMus = null;
+  const open = () => { if (window.MV && MV.cur !== FMUS) prevMus = MV.cur; try { FMUS.play().catch(() => {}); } catch (e) {} pick.hidden = true; tired.hidden = true; root.hidden = false; hud(); x = 395; y = 455; dir = 'back'; keys.clear(); target = null; $('fmodal').hidden = true; fit(); if (!raf) raf = requestAnimationFrame(draw); };
+  const close = () => { if (busy) return; clearInterval(timer); root.hidden = true; keys.clear(); FMUS.pause(); if (prevMus) { try { prevMus.play().catch(() => {}); } catch (e) {} prevMus = null; } };
 
   // leaving the changing room: the parents' house (the old room) or the club flat
   const choose = () => { pick.innerHTML = `<div class="fp"><h2>${T('DOKĄD IDZIESZ?', 'WHERE TO?')}</h2><button id="fpflat">🏢 ${T('MIESZKANIE KLUBOWE', 'CLUB FLAT')}</button>

@@ -210,6 +210,6 @@
   // the race tune: the user's track, looped
   const MUS = window.MV ? MV.reg(new Audio('bieg.mp3?v=1'), 0.45) : new Audio('bieg.mp3?v=1'); MUS.loop = true;
   const close = () => { MUS.pause(); window.BIDON?.hud(false); S.on = false; cancelAnimationFrame(raf); root.hidden = true; if (S.onExit) S.onExit(); };
-  window.BIEG = { start(onExit) { S.onExit = onExit; root.hidden = false; try { MUS.currentTime = 0; MUS.play().catch(() => {}); } catch (e) {} window.BIDON?.hud(true, 'bieg'); S.bpend = 0; layout(); S.phase = 'intro'; S.runners = []; reset(); S.phase = 'intro'; S.on = true; lastT = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); },
+  window.BIEG = { start(onExit) { S.onExit = onExit; root.hidden = false; try { window.MV?.cur?.pause(); } catch (e) {} /* the race runs without music */ window.BIDON?.hud(true, 'bieg'); S.bpend = 0; layout(); S.phase = 'intro'; S.runners = []; reset(); S.phase = 'intro'; S.on = true; lastT = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); },
     get _S() { return S; } };
 })();
