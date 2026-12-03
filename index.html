@@ -1402,7 +1402,7 @@
       const SI = window.SHOPINFO?.[cat]?.[F(i) - C().off], SKN = EN() ? { st: 'SHOOTING', pa: 'PASSING', dr: 'DRIBBLING', ob: 'DEFENCE', sp: 'SPEED' } : { st: 'STRZAŁ', pa: 'PODANIE', dr: 'DRYBLING', ob: 'OBRONA', sp: 'PRĘDKOŚĆ' };
       if (!SI) { $('jinfo').innerHTML = ''; } else {
         const bon = SI.b ? Object.entries(SI.b).map(([k2, v]) => `<span class="bon">+${v} ${SKN[k2]}</span>`).join('') : '';
-        $('jinfo').innerHTML = (SI.m ? `<span class="mat">${SI.m[EN() ? 1 : 0]}</span>` : '') + bon + `<button id="jhist">${EN() ? 'STORY' : 'HISTORIA'}</button>`;
+        $('jinfo').innerHTML = bon + `<button id="jhist">${EN() ? 'STORY' : 'HISTORIA'}</button>`;
         $('jhist').onclick = () => { window.SZFX?.drip?.(); $('jstory').innerHTML = `<button class="x" id="jsx" aria-label="X">X</button><h4>${name}</h4>${SI.h[EN() ? 1 : 0]}${SI.m ? `<span class="mat">${EN() ? 'Made of' : 'Materiał'}: ${SI.m[EN() ? 1 : 0]}${SI.b ? ' · ' + (EN() ? 'bonus for the captain in matches' : 'premia dla kapitana w meczach') : ''}</span>` : ''}`; $('jstory').hidden = false;
           $('jsx').onclick = () => { window.SZFX?.beep?.(); $('jstory').hidden = true; }; }; }
       };
