@@ -43,7 +43,7 @@
   let view = 0;
   const show = (v) => { view = v; root.querySelectorAll('.pv').forEach((e) => (e.hidden = +e.dataset.v !== v)); const open = v === 2;
     $('pleft').hidden = $('pright').hidden = $('pback').hidden = $('ptitle').hidden = open;
-    $('phint').textContent = v === 1 ? T('Dotknij szafy, żeby ją otworzyć. Drzwi: do szatni albo do mieszkania klubowego.', 'Tap the wardrobe to open it. The door: to the locker room or the club flat.') : v === 0 ? T('Rozejrzyj się: strzałki obracają pokój.', 'Look around: the arrows turn the room.') : '';
+    $('phint').textContent = v === 1 ? T('Dotknij szafy, żeby ją otworzyć. Drzwi: do szatni albo do mieszkania klubowego.', 'Tap the wardrobe to open it. The door: to the locker room or the club flat.') : v === 0 ? T('Rozejrzyj się: strzałki obracają pokój. Kliknij komputer, żeby sprawdzić pocztę.', 'Look around: the arrows turn the room. Click the computer to check your mail.') : '';
     if (open) fill(); };
 
   // the open wardrobe fills up with what was bought in the shop: empty, a few, more, full, overflowing (30+)
@@ -117,9 +117,10 @@
   // the door: back to the changing room or over to the club flat
   $('pdoor').onclick = () => (window.MIESZK ? window.MIESZK.choose('home') : close()); $('pback').onclick = () => close();
   $('pballs').onclick = (e) => { tone(300, 0.08, 'triangle', 0.08, 180); e.currentTarget.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-3%)' }, { transform: 'translateY(0)' }], { duration: 300 }); };
-  $('pmon').onclick = () => { const m = $('pmon'); m.classList.toggle('lit'); tone(m.classList.contains('lit') ? 880 : 440, 0.08); };
+  // the computer: PIXELMAIL (mail.js); without it the screen just switches on and off
+  $('pmon').onclick = () => { if (window.PMAIL) { window.PMAIL.open(); return; } const m = $('pmon'); m.classList.toggle('lit'); tone(m.classList.contains('lit') ? 880 : 440, 0.08); };
   let fromFlat = false;   // opened from the club flat's wardrobe: closing goes straight back there
-  const open = () => { fromFlat = false; root.hidden = false; show(0); }, close = () => { root.hidden = true; fromFlat = false; root.classList.remove('only'); };
+  const open = () => { fromFlat = false; root.hidden = false; show(0); window.PMAIL?.badge(); }, close = () => { root.hidden = true; fromFlat = false; root.classList.remove('only'); };
   const wardrobe = () => { fromFlat = true; root.classList.add('only'); root.hidden = false; show(2); war(); };   // from the club flat: only the clothes window
   window.POKOJ = { open, close, wardrobe };
 })();
