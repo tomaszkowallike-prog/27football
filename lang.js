@@ -7,7 +7,7 @@
   window.setLang = (l) => { try { localStorage.setItem('lang', l); } catch (e) {} location.reload(); };
   const D = {
     // start, menus, settings
-    'Pixels Soccer': 'Pixels Soccer', 'OBRÓĆ TELEFON POZIOMO': 'TURN YOUR PHONE SIDEWAYS', 'Gra działa tylko w poziomie': 'The game only works in landscape',
+    '27 FOOTBALL': '27 FOOTBALL', 'OBRÓĆ TELEFON POZIOMO': 'TURN YOUR PHONE SIDEWAYS', 'Gra działa tylko w poziomie': 'The game only works in landscape',
     'POMIŃ ▶▶': 'SKIP ▶▶', '🔊 WŁĄCZ DŹWIĘK': '🔊 SOUND ON', 'MAPA': 'MAP', 'DŹWIĘK: TAK': 'SOUND: ON', 'DŹWIĘK: NIE': 'SOUND: OFF', '☰ MENU': '☰ MENU',
     'USTAWIENIA': 'SETTINGS', 'Ustawienia': 'Settings', 'Zamknij': 'Close', 'Głośność muzyki': 'Music volume', 'Efekty dźwiękowe (SFX)': 'Sound effects (SFX)',
     'Czas połowy meczu': 'Half length', 'Podziękowania': 'Credits', 'POKAŻ': 'SHOW', 'Poziom rywala': 'Rival level', 'Wibracje (telefon)': 'Vibration (phone)', 'Pad dotykowy': 'Touch pad', 'Język': 'Language',
@@ -141,7 +141,7 @@
     for (const a of ['aria-label', 'title', 'alt']) { const v = n.getAttribute(a); if (v) { const w = tr(v); if (w !== v) n.setAttribute(a, w); } }
     for (const c of n.childNodes) fix(c);
   };
-  const start = () => { document.title = 'Pixels Soccer'; fix(document.body);
+  const start = () => { document.title = '27 FOOTBALL'; fix(document.body);
     new MutationObserver((ms) => { for (const m of ms) { if (m.type === 'characterData') fix(m.target); else for (const n of m.addedNodes) fix(n); } })
       .observe(document.body, { childList: true, subtree: true, characterData: true }); };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);

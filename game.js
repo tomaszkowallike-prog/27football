@@ -1,4 +1,4 @@
-// PIXELS SOCCER: a 5-a-side arcade football game after the old Kunio-kun football games. The pitch and the stadium are
+// 27 FOOTBALL: a 5-a-side arcade football game after the old Kunio-kun football games. The pitch and the stadium are
 // 3D; the players are the user's pixel-art sprites, standing in it as flat figures that always face the camera, seen
 // from high up as in the original. The frame is rendered small and blown up without smoothing (8-bit), then a
 // tilt-shift pass blurs its top and bottom. You steer the Pixels player nearest the ball (a yellow arrow over his head).

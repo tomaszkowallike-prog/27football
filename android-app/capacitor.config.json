@@ -1,0 +1,14 @@
+{
+  "appId": "com.orangebananagames.football27",
+  "appName": "27 FOOTBALL",
+  "webDir": "www",
+  "backgroundColor": "#120a24",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 0 }
+  }
+}

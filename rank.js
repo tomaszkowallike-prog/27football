@@ -17,6 +17,16 @@
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.status === 201 || r.status === 204 ? null : r.json(); });
   const top = (g) => api('/rpc/pixels_top', { g, lim: 20 });
   const send = (nick, game, score) => api('/pixels_scores', { nick, game, score }, { Prefer: 'return=minimal' });
+  // no internet: the score waits in a queue on the phone and goes out by itself once the connection is back
+  const QK = 'rank_queue', qGet = () => { try { return JSON.parse(localStorage.getItem(QK) || '[]'); } catch (e) { return []; } },
+    qSet = (q) => { try { localStorage.setItem(QK, JSON.stringify(q.slice(-30))); } catch (e) {} };
+  const queue = (nick, game, score) => { const q = qGet(); q.push({ nick, game, score }); qSet(q); };
+  let flushing = false;
+  const flush = () => { if (flushing || navigator.onLine === false) return; const q = qGet(); if (!q.length) return; flushing = true;
+    const one = () => { const q2 = qGet(); if (!q2.length) { flushing = false; return; } const it = q2[0];
+      send(it.nick, it.game, it.score).then(() => { qSet(qGet().slice(1)); one(); }).catch(() => { flushing = false; }); };
+    one(); };
+  addEventListener('online', flush); setTimeout(flush, 4000); setInterval(flush, 60000);
 
   const css = document.createElement('style'); css.textContent = `
   #rank { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(6,4,18,.72); font-family: "Press Start 2P", monospace; color: #fff; }
@@ -67,7 +77,8 @@
       if (sent) return; $('rsend').disabled = true; m.style.color = '#b8b0e0'; m.textContent = T('Wysyłam...', 'Sending...');
       try { localStorage.setItem('rank_nick', n); } catch (e) {}
       send(n, game, score).then(() => { sent = true; if (better(game, score)) try { localStorage.setItem('rank_best_' + game, score); } catch (e) {} window.SZFX?.coin?.(); show(game, { nick: n, score, game }); })
-        .catch(() => { $('rsend').disabled = false; m.style.color = ''; m.textContent = T('Nie udało się połączyć. Sprawdź internet i spróbuj jeszcze raz.', 'Could not connect. Check the internet and try again.'); }); }; };
+        .catch(() => { sent = true; queue(n, game, score); if (better(game, score)) try { localStorage.setItem('rank_best_' + game, score); } catch (e) {}
+          m.style.color = '#ffe14a'; m.textContent = T('Brak internetu. Wynik zapisany w telefonie, wyślę go sam, gdy wróci połączenie.', 'No internet. Score saved on the phone, it will be sent when you are back online.'); }); }; };
 
   // the top 20, best score per three letters; your own line lights up pink
   const show = (game = 'kapki', me) => { const G = GAMES[game] || GAMES.kapki;
@@ -92,5 +103,5 @@
     else if (e.key === 'ArrowLeft') { at = Math.max(0, at - 1); slots(); } else if (e.key === 'ArrowRight') { at = Math.min(2, at + 1); slots(); }
     else if (e.key === 'ArrowUp') roll(at, -1); else if (e.key === 'ArrowDown') roll(at, 1); else if (e.key === 'Enter') $('rsend')?.click(); }, true);
 
-  window.RANK = { ask, show, offer };
+  window.RANK = { ask, show, offer, flush };
 })();

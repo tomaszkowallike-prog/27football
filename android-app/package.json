@@ -1,0 +1,19 @@
+{
+  "name": "football27-android",
+  "private": true,
+  "version": "1.0.0",
+  "description": "27 FOOTBALL: Android app (Capacitor) built from the web game in the folder above",
+  "scripts": {
+    "www": "bash scripts/prepare-www.sh"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/app": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.0.0"
+  }
+}
