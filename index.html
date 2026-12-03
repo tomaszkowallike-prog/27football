@@ -662,7 +662,8 @@
   #wtable { position: absolute; left: 38.4%; top: 21.9%; width: 34.2%; height: 57.8%; background: transparent; border: 0; cursor: pointer; }
   #wtable:hover { outline: 3px solid #ffe14a; border-radius: 12px; }
   #warsztat .wbtn { position: absolute; padding: 8px 12px; font: 10px "Press Start 2P", monospace; color: #fff; background: #1a1540; border: 3px solid #7a6ad8; cursor: pointer; }
-  #wback { left: 1.5%; top: 2.5%; } #wgo { left: 50%; bottom: 4%; transform: translateX(-50%); color: #1a1030 !important; background: #ffe14a !important; border-color: #fff6c0 !important; box-shadow: 0 4px 0 #b08a00; animation: tarr 0.9s steps(2) infinite; }
+  #wback { left: 1.5%; top: 2.5%; } #wgo { left: 50%; bottom: 4%; transform: translateX(-50%); color: #1a1030 !important; background: #ffe14a !important; border-color: #fff6c0 !important; box-shadow: 0 4px 0 #b08a00; animation: wgoblink 0.9s steps(2) infinite; }
+  @keyframes wgoblink { 50% { filter: brightness(1.18); box-shadow: 0 4px 0 #b08a00, 0 0 0 3px #fff6c0; } }   /* stays in place: only a light blink, no sliding */
   #wtabs { position: absolute; left: 1.5%; top: 14%; display: flex; flex-direction: column; gap: 6px; } #wtabs .wbtn { position: static; font-size: 8px; } #wtabs .wbtn.on { color: #1a1030; background: #6ee05a; border-color: #d8ffc8; }
   #wpart { position: absolute; left: 1.5%; bottom: 4%; max-width: 13%; font: 9px "Press Start 2P", monospace; line-height: 1.5; color: #ffe14a; text-shadow: 2px 2px 0 #000; }
   #wcoinbox { display: none !important; }
@@ -1715,7 +1716,7 @@
 <script>
   document.getElementById('mvol').addEventListener('click', (e) => { e.stopPropagation(); MV.next(); }); MV.lbl();
 </script>
-<script src="./warsztat.js?v=9"></script>
+<script src="./warsztat.js?v=10"></script>
 <script src="./room.js?v=12"></script><script src="./mail.js?v=2"></script><script src="./mieszkanie.js?v=28"></script>
 <script src="./rank.js?v=2"></script>
 <script src="./pen.js?v=16"></script>

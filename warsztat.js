@@ -2,6 +2,15 @@
 // paint freely with a pixel brush, lay a pattern, pick the upper material, the stud layout, the stud material and
 // colours. Material, layout and studs give skill bonuses in matches (window.BOOT_BONUS); paint is your own style.
 (() => {
+  // ---- sounds: every tool, colour, fill and stroke answers with a short 8-bit sound
+  let AC = null; const tone = (f, d, v = 0.05, type = 'square', f2, delay = 0) => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+    const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0008, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + 0.02); } catch (e) {} };
+  const SND = { tick: () => tone(1300, 0.035, 0.04), pick: () => { tone(880, 0.05, 0.045); tone(1320, 0.06, 0.035, 'square', null, 0.045); },
+    fill: () => tone(300, 0.14, 0.06, 'triangle', 720), pat: () => [784, 988, 1175].forEach((f, i) => tone(f, 0.07, 0.04, 'square', null, i * 0.05)),
+    undo: () => tone(700, 0.12, 0.045, 'square', 300), clear: () => tone(900, 0.3, 0.05, 'sawtooth', 120), buy: () => { tone(988, 0.08, 0.05); tone(1319, 0.25, 0.05, 'square', null, 0.08); },
+    open: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.1, 0.05, 'square', null, i * 0.07)), back: () => tone(500, 0.1, 0.045, 'square', 260),
+    stroke: (() => { let t0 = 0; return () => { const n = performance.now(); if (n - t0 < 70) return; t0 = n; tone(500 + Math.random() * 500, 0.03, 0.022, 'triangle'); }; })() };
   const $ = (id) => document.getElementById(id), EN = window.LANG === 'en', L = (pl, en) => (EN ? en : pl);
   const PROG = () => window.PROG;
   const PARTS = { 1: L('CZUBEK', 'TOE'), 2: L('PRZÓD', 'FOREFOOT'), 3: L('ŚRÓDSTOPIE', 'MIDFOOT'), 4: L('PASKI', 'STRIPES'), 5: L('TYŁ', 'BACK'),
@@ -108,6 +117,7 @@
     $('wstats').innerHTML = `<h5>${L('PREMIE BUTA', 'BOOT BONUSES')}</h5>${SKN.map((n, i) => `<span>${n}</span><b>${bb[i] ? '+' + bb[i] : '-'}</b>`).join('')}`;
   };
   const onTool = (e) => { const b = e.target.closest('button, i'); if (!b) return;
+    if (b.id === 'wundo') SND.undo(); else if (b.id === 'wclear') SND.clear(); else if (b.dataset.k) SND.buy(); else if (b.dataset.c) SND.pick(); else SND.tick();
     if (b.dataset.model) { save(); loadModel(b.dataset.model).then(() => { cfg().model = MOD; PROG().save(); panel(); setView('side'); }); return; }
     if (b.dataset.t) tool = b.dataset.t; else if (b.dataset.c) color = b.dataset.c; else if (b.dataset.s) size = +b.dataset.s; else if (b.dataset.p) pat = b.dataset.p;
     else if (b.dataset.k) { const list = { mat: MATS, lay: LAYS, smat: SMAT }[b.dataset.k]; buy(list.find((x) => x.id === b.dataset.id), b.dataset.k); PROG().save(); if (b.dataset.k !== 'mat') setView('sole'); }
@@ -115,18 +125,18 @@
     else if (b.id === 'wclear') { pushUndo(); pg.clearRect(0, 0, W, H); const B = cfg(); B.sole = '#ffffff'; B.stud = '#d8d8e0'; save(); }
     panel(); draw(); };
   $('wpanel')?.addEventListener('click', onTool); $('wtools')?.addEventListener('click', onTool);
-  $('wpanel')?.addEventListener('input', (e) => { if (e.target.id === 'wpick') { color = e.target.value; e.target.parentElement.style.background = color; } });
+  $('wpanel')?.addEventListener('input', (e) => { if (e.target.id === 'wpick') { color = e.target.value; SND.stroke(); e.target.parentElement.style.background = color; } });
   // ---- painting on the boot
   const pos = (e) => { const cv = $('wcv'), r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * cv.width, (e.clientY - r.top) / r.height * cv.height]; };
   let down = false, last = null;
   const act = (e, first) => { const [x, y] = pos(e);
     if (view === 'sole') { if (!first) return; const c0 = color; if (tool === 'erase') color = '#ffffff'; pushUndo();
-      if (studXY.some(([sx, sy, r]) => Math.hypot(sx - x, sy - y) <= r)) { fillPart(11, false); $('wpart').textContent = PARTS[11]; }
+      SND.fill(); if (studXY.some(([sx, sy, r]) => Math.hypot(sx - x, sy - y) <= r)) { fillPart(11, false); $('wpart').textContent = PARTS[11]; }
       else if (soleMask[(y | 0) * SW + (x | 0)]) { fillPart(10, false); $('wpart').textContent = PARTS[10]; }
       color = c0; save(); draw(); return; }
     const k = partsData[(y | 0) * W + (x | 0)];
-    if (tool === 'part' || tool === 'pat') { if (!first || !k) return; pushUndo(); fillPart(k, tool === 'pat'); $('wpart').textContent = PARTS[k] || ''; save(); draw(); return; }
-    if (first) pushUndo();
+    if (tool === 'part' || tool === 'pat') { if (!first || !k) return; (tool === 'pat' ? SND.pat : SND.fill)(); pushUndo(); fillPart(k, tool === 'pat'); $('wpart').textContent = PARTS[k] || ''; save(); draw(); return; }
+    if (first) pushUndo(); SND.stroke();
     if (last) { const [lx, ly] = last, n = Math.ceil(Math.hypot(x - lx, y - ly) / 2); for (let s = 1; s <= n; s++) stamp(lx + (x - lx) * s / n, ly + (y - ly) * s / n, tool === 'erase'); } else stamp(x, y, tool === 'erase');
     last = [x, y]; draw(); };
   const cvEl = () => $('wcv');
@@ -138,10 +148,10 @@
   // ---- views
   const setView = (v) => { view = v; const sideV = v === 'side'; $('wbg').src = sideV ? MODELS[MOD].bg : 'warsztat_sole.jpg?v=1';
     $('wcv').className = sideV ? 'side' : 'sole'; panel(); $('wtabS').classList.toggle('on', sideV); $('wtabP').classList.toggle('on', !sideV); $('wpart').textContent = ''; draw(); };
-  const openEditor = async () => { await (ready || (ready = prep())); dirty = false; $('wroom').hidden = true; $('wedit').hidden = false; panel(); setView('side'); };
+  const openEditor = async () => { SND.open(); await (ready || (ready = prep())); dirty = false; $('wroom').hidden = true; $('wedit').hidden = false; panel(); setView('side'); };
   window.WARSZTAT = { open() { $('warsztat').hidden = false; $('wroom').hidden = false; $('wedit').hidden = true; ready = ready || prep(); } };
   $('wtable').onclick = openEditor; $('wgo').onclick = openEditor;
-  $('wtabS').onclick = () => setView('side'); $('wtabP').onclick = () => setView('sole');
+  $('wtabS').onclick = () => { SND.tick(); setView('side'); }; $('wtabP').onclick = () => { SND.tick(); setView('sole'); };
   // the finished boot as a picture on white, trimmed to the boot, for the wardrobe
   const snapshot = () => { const v = view; view = 'side'; draw(); view = v; const src = $('wcv'), c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.drawImage(src, 0, 0); const d = src.getContext('2d').getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = 0, y1 = 0;
@@ -150,9 +160,9 @@
     const og = o.getContext('2d'); og.fillStyle = '#fff'; og.fillRect(0, 0, o.width, o.height); og.imageSmoothingEnabled = false; og.drawImage(c, x0 - p, y0 - p, bw, bh, 0, 0, o.width, o.height);
     if (v !== 'side') draw(); return o.toDataURL('image/jpeg', 0.88); };
   const keep = () => { const url = snapshot(); if (!url) return; try { localStorage.setItem('boot_mine', url); } catch (e) { window.TOAST?.(L('Nie udało się zapisać', 'Could not save')); return; }
-    const P = PROG().get(); P.myboot = Date.now(); PROG().save(); window.TOAST?.(L('Twój but jest w szafie!', 'Your boot is in the wardrobe!')); };
+    const P = PROG().get(); P.myboot = Date.now(); PROG().save(); window.TOAST?.(L('Twój but jest w szafie!', 'Your boot is in the wardrobe!')); SND.buy(); };
   const leaveEditor = () => { $('wedit').hidden = true; $('wroom').hidden = false; };
-  $('wback').onclick = () => { if ($('wedit').hidden) { $('warsztat').hidden = true; return; }
+  $('wback').onclick = () => { SND.back(); if ($('wedit').hidden) { $('warsztat').hidden = true; return; }
     if (!dirty || !window.ASK) { leaveEditor(); return; } dirty = false;
     window.ASK(L('Chcesz zachować tego buta? Będzie w twojej szafie w pokoju.', 'Keep this boot? It will be in the wardrobe in your room.'), () => { keep(); leaveEditor(); }, L('TWÓJ BUT', 'YOUR BOOT'), leaveEditor); };
   // load the saved paint early so the bonus is known
