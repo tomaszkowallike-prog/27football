@@ -34,7 +34,9 @@
   #flat .fhint { position: absolute; top: 6px; left: 50%; translate: -50% 0; color: #ffe36a; background: #000a; padding: 3px 10px; white-space: nowrap; pointer-events: none; }
   #flat .fjoy { position: absolute; left: 12px; bottom: 12px; width: 120px; height: 120px; background: url(joy_base.png) center / 100% 100% no-repeat; image-rendering: pixelated; touch-action: none; z-index: 1; }
   #flat .fjoy i { position: absolute; left: 50%; top: 50%; width: 46%; height: 46%; margin: -23% 0 0 -23%; background: url(joy_knob.png) center / 100% 100% no-repeat; image-rendering: pixelated; }
-  #flat .fact { z-index: 1; position: absolute; right: 12px; bottom: 14px; width: 74px; height: 74px; border-radius: 50%; font-size: 22px; opacity: .9; }
+  #flat .fact { z-index: 1; position: absolute; right: 16px; bottom: 18px; width: 96px; height: 96px; border-radius: 50%; padding: 0; background: radial-gradient(circle at 38% 32%, #ffe98a 0 18%, #ffb21a 19% 62%, #d8780a 63%); border: 5px solid #111; box-shadow: 0 6px 0 #111, inset 0 -5px 0 #b0560a; font: 11px "Press Start 2P", monospace; color: #fff; text-shadow: 2px 2px 0 #111, -1px -1px 0 #111; image-rendering: pixelated; }
+  #flat .fact:active, #flat .fact.down { transform: translateY(5px); box-shadow: 0 1px 0 #111, inset 0 -2px 0 #b0560a; }
+  #flat .fact.near { animation: actpulse .6s steps(2) infinite; } @keyframes actpulse { 50% { filter: brightness(1.25) drop-shadow(0 0 6px #ffe14a); } }
   #flat .fmodal { position: absolute; inset: 0; background: #090d19d9; display: grid; place-items: center; padding: 10px; z-index: 2; }
   #flat .fpanel { background: #17182c; border: 4px solid #e8c66a; box-shadow: 0 6px #000; width: min(94%, 480px); max-height: 94%; overflow: auto; padding: 12px; text-align: center; }
   #flat .fpanel h2 { color: #ffe36a; margin: 2px 0 8px; font-size: 20px; }
@@ -62,7 +64,7 @@
   root.innerHTML = `<div class="fh"><button class="fback" id="fback"></button><div class="fhud" id="fhud"><i id="fben"></i><i id="fbhy"></i><i id="fbhu"></i><i id="fbstr"></i></div></div>
     <div class="fstage"><canvas width="768" height="512"></canvas><div class="fhint" id="fhint"></div>
     <div class="fjoy" id="fjoy"><i id="fknob"></i></div>
-    <button class="fact" id="fact">E</button><div class="fmodal" id="fmodal" hidden><div class="fpanel" id="fpanel"></div></div></div>`;
+    <button class="fact" id="fact">ACTION</button><div class="fmodal" id="fmodal" hidden><div class="fpanel" id="fpanel"></div></div></div>`;
   document.body.appendChild(root);
   const pick = document.createElement('div'); pick.id = 'flatpick'; pick.hidden = true; document.body.appendChild(pick);
   const tired = document.createElement('div'); tired.id = 'flattired'; tired.hidden = true; document.body.appendChild(tired);
@@ -145,7 +147,7 @@
   // ---- the console: PIXEL CUP in a frame on top ----
   const BOARDS = 48;   // levels with art in pixelcup/; each real win unlocks the next one
   const pcWins = () => { try { return +localStorage.getItem('pc_wins') || 0; } catch (e) { return 0; } };
-  const openRetro = () => { if ($('retroFrame')) return; const f = document.createElement('iframe'); f.id = 'retroFrame'; f.src = 'pixelcup/index.html?v=8'; document.body.appendChild(f); f.focus(); window.MV?.duck?.(true); };
+  const openRetro = () => { if ($('retroFrame')) return; const f = document.createElement('iframe'); f.id = 'retroFrame'; f.src = 'pixelcup/index.html?v=9'; document.body.appendChild(f); f.focus(); window.MV?.duck?.(true); };
   addEventListener('message', (e) => { const f = $('retroFrame'); if (f && e.source === f.contentWindow && e.data === 'retro-exit') { f.remove(); window.MV?.duck?.(false); } });
 
   // ---- input (only while the flat is open) ----
@@ -200,7 +202,10 @@
     if (f.naturalWidth) g.drawImage(f, -36, -68, 72, 72); else if (hero.naturalWidth) g.drawImage(hero, -23, -67, 46, 67); g.restore();
     if (bg.naturalWidth) { if (y < 230 && x > 400 && x < 535 && tvLayer.naturalWidth) g.drawImage(tvLayer, 0, 0); if (y < 275 && x > 85 && x < 295 && sofaLayer.naturalWidth) g.drawImage(sofaLayer, 0, 0);
       for (const p of occl) if (y < p.base && y > p.base - 65) { g.save(); g.beginPath(); p.poly.forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b))); g.closePath(); g.clip(); g.drawImage(bg, 0, 0); g.restore(); } }
-    const [s, dist] = nearest(); $('fhint').textContent = dist < 50 ? `E — ${T(...s[0])}` : T('Podejdź do przedmiotu', 'Walk up to something');
+    const [s, dist] = nearest(); $('fhint').textContent = dist < 50 ? T(...s[0]) : T('Podejdź do przedmiotu', 'Walk up to something'); $('fact').classList.toggle('near', dist < 50);
+    if (dist < 50 && $('fmodal').hidden) { const ax = Math.round(s[1]), ay = Math.round(s[2] - 62 + Math.sin(t / 160) * 4);   // a bouncing pixel arrow over the thing you can use
+      g.fillStyle = '#111'; g.fillRect(ax - 10, ay - 4, 20, 8); g.fillRect(ax - 8, ay + 4, 16, 4); g.fillRect(ax - 6, ay + 8, 12, 4); g.fillRect(ax - 4, ay + 12, 8, 4); g.fillRect(ax - 2, ay + 16, 4, 3);
+      g.fillStyle = '#ffe14a'; g.fillRect(ax - 8, ay - 2, 16, 5); g.fillRect(ax - 6, ay + 3, 12, 4); g.fillRect(ax - 4, ay + 7, 8, 4); g.fillRect(ax - 2, ay + 11, 4, 4); g.fillStyle = '#fff6b0'; g.fillRect(ax - 6, ay - 2, 5, 2); }
     raf = requestAnimationFrame(draw); };
 
   // ---- open / close ----

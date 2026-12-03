@@ -730,6 +730,7 @@
         Object.defineProperty(el, 'paused', { get: () => cur !== el || B.paused });
         Object.defineProperty(el, 'currentTime', { get: () => (cur === el ? B.currentTime : 0), set: () => {} });
         el.preload = 'none'; return el; },
+      duck(on) { if (on) { B._wasOn = !B.paused; B.pause(); } else if (B._wasOn && cur) { B.play().catch(() => {}); } },   // the console game plays its own music
       next() { v = v >= 1 ? 0.6 : v >= 0.6 ? 0.3 : v > 0 ? 0 : 1; try { localStorage.setItem('musvol', v); } catch (e) {} if (cur) B.volume = cur._base * v; lbl(); }, lbl }; })();
 </script>
 </head>
@@ -1602,7 +1603,7 @@
   document.getElementById('mvol').addEventListener('click', (e) => { e.stopPropagation(); MV.next(); }); MV.lbl();
 </script>
 <script src="./warsztat.js?v=9"></script>
-<script src="./room.js?v=9"></script><script src="./mieszkanie.js?v=10"></script>
+<script src="./room.js?v=9"></script><script src="./mieszkanie.js?v=11"></script>
 <script src="./rank.js?v=2"></script>
 <script src="./pen.js?v=14"></script>
 <script src="./lace.js"></script>
