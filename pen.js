@@ -428,10 +428,13 @@
         g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(x + 3, yy + 3, cw - 6, 4);
         g.fillStyle = sel ? 'rgba(0,0,0,.25)' : 'rgba(255,255,255,.08)'; g.fillRect(x + cw / 2 - 26, yy + 10, 52, 52);
         icon(Pw.fx, Math.round(x + cw / 2 - 20), yy + 16, 4);
-        g.fillStyle = '#000'; g.fillRect(x + 3, yy + chh - 30, cw - 6, 27);
-        const nm = Pw.name, fs = Math.max(6, Math.min(9, Math.floor((cw - 14) / nm.length))); g.font = PS(fs); g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillStyle = sel ? '#ffe14a' : Pw.col; g.fillText(nm, x + cw / 2, yy + chh - 16); }); }
-    if (S.phase === 'power' && S.t >= 0.5 || S.phase === 'powerfly') { const Pw = POWERS[S.power]; cards(Pw.name + '!', (W + 212) / 2, 40, S.phase === 'power' ? S.t - 0.5 : 9, Pw); }
+        g.fillStyle = '#000'; g.fillRect(x + 3, yy + chh - 34, cw - 6, 31);
+        // the name: one line if it fits, else two; the font shrinks until every line fits inside the card
+        const words = Pw.name.split(' '), lines = words.length > 1 && Pw.name.length > 10 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : [Pw.name];
+        let fs = 9; g.font = PS(fs); while (fs > 5 && Math.max(...lines.map((l) => g.measureText(l).width)) > cw - 14) { fs--; g.font = PS(fs); }
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = sel ? '#ffe14a' : Pw.col; const yc = yy + chh - 18;
+        lines.forEach((l, j) => g.fillText(l, x + cw / 2, lines.length === 1 ? yc : yc - 6 + j * 12)); }); }
+    // after the draw only the big face is shown, no name
     if (S.bannerT > 0) { if (S.banner === 'GOOOL!') cards('GOOOL!', W / 2, 80, 1.8 - S.bannerT, 'goal'); else { const k = Math.min(1, (1.8 - S.bannerT) * 6); txt(S.banner, W / 2, 72, Math.round(40 * (0.6 + 0.4 * k)), S.bannerCol); } }
     if (S.phase === 'cpu') { g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(0, 0, W, H); txt('FIOLETOWI STRZELAJĄ…', W / 2, 140, 22, '#c9a2ff');
       if (S.t > 0.8) txt(S.cpuGoal ? 'GOL' : 'PUDŁO!', W / 2, 186, 40, S.cpuGoal ? '#c9a2ff' : '#3fe060'); if (S.t > 1.7) { S.phase = 'intro'; S.t = 0; SND.whistle(); } }
