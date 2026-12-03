@@ -348,7 +348,7 @@
       const row = (name, col, arr, y) => { txt(name, x0 + 24, y, 13, col); const n = Math.max(KICKS, arr.length);
         for (let i = 0; i < Math.min(n, 8); i++) { const x = x0 + 54 + i * 16; g.fillStyle = '#000'; g.fillRect(x - 6, y - 6, 12, 12);
           g.fillStyle = i >= arr.length ? '#3a3d44' : arr[i] ? '#3fe060' : '#e8361f'; g.fillRect(x - 5, y - 5, 10, 10); } };
-      row('CUI', '#3fe060', S.us, y0 + 14); row('FIO', '#c9a2ff', S.them, y0 + 32);
+      row('PIX', '#3fe060', S.us, y0 + 14); row('FIO', '#c9a2ff', S.them, y0 + 32);
     }
     const hint = { intro: '', cross1: 'ZATRZYMAJ CZERWONĄ KROPKĘ NA ŚRODKU', cross2: 'TERAZ NIEBIESKĄ', judge: '', aim: 'DOTKNIJ BRAMKI I PRZECIĄGNIJ CELOWNIK', force: 'ZATRZYMAJ SIŁĘ', roll: 'LOSOWANIE MOCY!' }[S.phase];
     if (hint) txt(hint, W / 2, H - 16, 16, '#ffe14a');
