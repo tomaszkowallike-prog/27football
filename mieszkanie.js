@@ -50,6 +50,10 @@
   #flatpick h2, #flattired h2 { color: #ffe36a; margin: 0 0 12px; }
   #flatpick button, #flattired button { display: block; width: 100%; margin: 8px 0; background: #294b35; color: #fff; border: 3px solid #b5c77a; box-shadow: 0 3px #101510; padding: 12px; font: inherit; cursor: pointer; }
   #flatpick button.alt, #flattired button.alt { background: #3a2b50; border-color: #9a86d0; }
+  #pcnew { margin: 10px auto 4px; text-align: center; font: 13px "Press Start 2P", monospace; line-height: 1.7; }
+  #pcnew b { display: inline-block; animation: pcj .9s steps(2) infinite; text-shadow: 2px 2px 0 #000; }
+  #pcnew .pn { display: inline-block; margin-top: 6px; padding: 4px 10px; background: #ffe14a; color: #1a1030; border: 3px solid #000; box-shadow: 3px 3px 0 #000; font-size: 11px; }
+  @keyframes pcj { 50% { transform: translateY(-4px); } }
   #pcwin { position: fixed; inset: 0; z-index: 60; background: #000c; display: grid; place-items: center; }
   #pcwin .pw { position: relative; width: min(100vw, 177.7vh); aspect-ratio: 1670 / 941; background: url(mieszkanie/pc_unlock.webp?v=1) center / 100% 100%; animation: pcin .35s ease-out; }
   @keyframes pcin { from { transform: scale(.85); opacity: 0; } }
@@ -128,11 +132,11 @@
       case 'sleep': night = true; task(T('DOBRANOC', 'GOOD NIGHT'), scene(PIC.sleep) + T('Dominik śpi...', 'Dominik is sleeping...'), 3500, () => { S.en = 100; S.hu = clamp(S.hu - 10); night = false; }); break;
       case 'shower': panel(T('ŁAZIENKA', 'BATHROOM'), scene(PIC.shower) + btn('fwash', T('UMYJ SIĘ', 'TAKE A SHOWER')) + btn('fteeth', T('UMYJ ZĘBY', 'BRUSH TEETH')));
         $('fwash').onclick = () => task(T('PRYSZNIC', 'SHOWER'), scene(PIC.shower) + T('Szszsz...', 'Shhhh...'), 2500, () => { S.hy = 100; S.en = clamp(S.en + 5); });
-        $('fteeth').onclick = () => task(T('MYCIE ZĘBÓW', 'BRUSHING'), scene('🪥'), 1500, () => { S.hy = clamp(S.hy + 15); }); break;
+        $('fteeth').onclick = () => task(T('MYCIE ZĘBÓW', 'BRUSHING'), scene('mieszkanie/szczoteczka.webp?v=1'), 1500, () => { S.hy = clamp(S.hy + 15); }); break;
       case 'food': panel(T('LODÓWKA', 'FRIDGE'), scene(PIC.fridge) + btn('feat', T('ZJEDZ KANAPKĘ', 'EAT A SANDWICH')) + btn('fmilk', T('WYPIJ MLEKO', 'DRINK MILK')) + btn('fpasta', T('UGOTUJ MAKARON', 'COOK PASTA')));
-        $('feat').onclick = () => task(T('SMACZNEGO', 'ENJOY'), scene('🥪'), 1000, () => { S.hu = clamp(S.hu + 35); S.en = clamp(S.en + 5); });
-        $('fmilk').onclick = () => task(T('MLEKO', 'MILK'), scene('🥛'), 1000, () => { S.hu = clamp(S.hu + 15); });
-        $('fpasta').onclick = () => task(T('MAKARON', 'PASTA'), scene('🍝'), 2200, () => { S.hu = 100; S.en = clamp(S.en + 10); }); break;
+        $('feat').onclick = () => task(T('SMACZNEGO', 'ENJOY'), scene('mieszkanie/kanapka.webp?v=1'), 1000, () => { S.hu = clamp(S.hu + 35); S.en = clamp(S.en + 5); });
+        $('fmilk').onclick = () => task(T('MLEKO', 'MILK'), scene('mieszkanie/mleko.webp?v=1'), 1000, () => { S.hu = clamp(S.hu + 15); });
+        $('fpasta').onclick = () => task(T('MAKARON', 'PASTA'), scene('mieszkanie/makaron.webp?v=1'), 2200, () => { S.hu = 100; S.en = clamp(S.en + 10); }); break;
       case 'pc': S.pc = true; save(); panel(T('KOMPUTER', 'COMPUTER'), btn('fshop', T('SKLEP', 'SHOP')) + btn('fstats', T('STATYSTYKI', 'STATS')));
         $('fshop').onclick = () => { closeP(); window.SFRONT?.open(); away(document.getElementById('sfront')); }; $('fstats').onclick = statsPanel; break;
       case 'tv': S.tv = true; save(); panel(T('TELEWIZOR', 'TV'), scene(PIC.tv) + btn('fplay', T('🎮 ZAGRAJ W PIXEL CUP', '🎮 PLAY PIXEL CUP')) + btn('frest', T('🛋 OGLĄDAJ I ODPOCZYWAJ', '🛋 WATCH AND REST')));
@@ -147,7 +151,7 @@
   // ---- the console: PIXEL CUP in a frame on top ----
   const BOARDS = 48;   // levels with art in pixelcup/; each real win unlocks the next one
   const pcWins = () => { try { return +localStorage.getItem('pc_wins') || 0; } catch (e) { return 0; } };
-  const openRetro = () => { if ($('retroFrame')) return; const f = document.createElement('iframe'); f.id = 'retroFrame'; f.src = 'pixelcup/index.html?v=9'; document.body.appendChild(f); f.focus(); window.MV?.duck?.(true); };
+  const openRetro = () => { if ($('retroFrame')) return; const f = document.createElement('iframe'); f.id = 'retroFrame'; f.src = 'pixelcup/index.html?v=10'; document.body.appendChild(f); f.focus(); window.MV?.duck?.(true); };
   addEventListener('message', (e) => { const f = $('retroFrame'); if (f && e.source === f.contentWindow && e.data === 'retro-exit') { f.remove(); window.MV?.duck?.(false); } });
 
   // ---- input (only while the flat is open) ----
@@ -221,9 +225,13 @@
     pick.hidden = false; $('fpflat').onclick = open; $('fphome').onclick = () => { pick.hidden = true; window.POKOJ?.open(); }; $('fpx2').onclick = () => { pick.hidden = true; }; };
 
   // after every real match: tired, sweaty, hungry; a win unlocks the next PIXEL CUP level
-  const afterMatch = (won) => { S.en = clamp(S.en - 30); S.hy = clamp(S.hy - 45); S.hu = clamp(S.hu - 20); save();
+  const afterMatch = (won) => { document.getElementById('pcnew')?.remove(); S.en = clamp(S.en - 30); S.hy = clamp(S.hy - 45); S.hu = clamp(S.hu - 20); save();
     if (!won) return; const w = pcWins() + 1; try { localStorage.setItem('pc_wins', w); } catch (e) {}
-    if (w <= BOARDS) setTimeout(showWin, 1500); };
+    if (w > BOARDS) return; const p = document.querySelector('#end .panel'), old = document.getElementById('pcnew'); if (old) old.remove(); if (!p) return;
+    const cols = ['#ff4a4a', '#ffb21a', '#ffe14a', '#5be36e', '#3ce6c8', '#4aa8ff', '#c070ff', '#ff5aa0'], txt = T('ODKRYTA PLANSZA', 'NEW LEVEL UNLOCKED');
+    const d = document.createElement('div'); d.id = 'pcnew';
+    d.innerHTML = [...txt].map((ch, i) => ch === ' ' ? ' ' : `<b style="color:${cols[i % cols.length]};animation-delay:${i * 0.06}s">${ch}</b>`).join('') + `<br><span class="pn">🎮 ${T('W GRZE W MIESZKANIU KLUBOWYM', 'IN THE CONSOLE GAME AT THE CLUB FLAT')}</span>`;
+    const r = p.querySelector('.row'); p.insertBefore(d, r); tone(880, 0.15); };
   const showWin = () => { win.innerHTML = `<div class="pw">${EN() ? '<div class="en1">MATCH WON!</div><div class="en2">You unlocked a new level<br>in the video game!</div>' : ''}<button class="ok" id="pcok" aria-label="OK"></button></div>`;
     win.hidden = false; tone(880, 0.15); $('pcok').onclick = () => { win.hidden = true; }; win.onclick = (e) => { if (e.target === win) win.hidden = true; }; };
   const isTired = () => S.en < TIRED;
