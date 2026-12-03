@@ -146,7 +146,7 @@
   document.addEventListener('pointerup', () => { if (down && (tool === 'brush' || tool === 'erase')) save(); down = false; last = null; });
   document.addEventListener('mousemove', (e) => { if (down || e.target !== cvEl() || view !== 'side') return; const [x, y] = pos(e); $('wpart').textContent = PARTS[partsData[(y | 0) * W + (x | 0)]] || ''; });
   // ---- views
-  const setView = (v) => { view = v; const sideV = v === 'side'; $('wbg').src = sideV ? MODELS[MOD].bg : 'warsztat_sole.jpg?v=1';
+  const setView = (v) => { view = v; const sideV = v === 'side'; $('wedit').classList.toggle('vside', sideV); $('wedit').classList.toggle('vsole', !sideV); $('wpanel').dataset.t = sideV ? L('BOK BUTA', 'BOOT SIDE') : L('PODESZWA', 'SOLE'); $('wbg').src = sideV ? MODELS[MOD].bg : 'warsztat_sole.jpg?v=1';
     $('wcv').className = sideV ? 'side' : 'sole'; panel(); $('wtabS').classList.toggle('on', sideV); $('wtabP').classList.toggle('on', !sideV); $('wpart').textContent = ''; draw(); };
   const openEditor = async () => { SND.open(); await (ready || (ready = prep())); dirty = false; $('wroom').hidden = true; $('wedit').hidden = false; panel(); setView('side'); };
   window.WARSZTAT = { open() { $('warsztat').hidden = false; $('wroom').hidden = false; $('wedit').hidden = true; ready = ready || prep(); } };

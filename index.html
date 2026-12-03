@@ -797,6 +797,20 @@
   #coin .cbtns button:first-child { background: #5be36e; } #coin .cbtns button:last-child { background: #4aa8ff; }
   #coin #coinside button:first-child { background: #ffd21a; } #coin #coinside button:last-child { background: #ff8ab8; }
   #coin .cbtns button:active { transform: translateY(3px); box-shadow: inset 0 0 0 3px #1a1030; }
+  /* boot workshop: the side panels take the colour of the view: orange for the side of the boot, pink for the sole, with stripes drifting left */
+  #wedit.vside { --wa: #ffd9ad; --wb: #ffc78a; --wc: #ff8a1a; --wd: #8a3a00; } #wedit.vsole { --wa: #ffe0f0; --wb: #ffcae6; --wc: #ff5aa0; --wd: #8a1a5a; }
+  #wedit #wpanel, #wedit #wstats { background: repeating-linear-gradient(135deg, var(--wa) 0 12px, var(--wb) 12px 24px); background-size: 33.9px 33.9px; animation: wslide 3s linear infinite;
+    border: 0; box-shadow: inset 0 0 0 3px var(--wc), inset 0 0 0 6px #2a1050; color: #2a1050; }
+  @keyframes wslide { to { background-position: -33.9px 0; } }
+  #wedit #wpanel { padding: 10px 9px; } #wedit #wpanel::before { content: attr(data-t); display: block; margin: 0 0 4px; padding: 6px 4px 5px; text-align: center; font: 9px "Press Start 2P", monospace; color: #fff; background: var(--wc); box-shadow: inset 0 0 0 2px #2a1050; text-shadow: 1px 1px 0 var(--wd); }
+  #wedit #wpanel h5, #wedit #wstats h5 { color: var(--wd); } #wedit #wpanel .whint { color: #4a2a6a; } #wedit #wstats b, #wedit #wpanel .wstat b { color: #1a7a2a; }
+  #wedit #wpanel .wt, #wedit #wpanel .wopt { color: #2a1050; background: #fff; border: 0; box-shadow: inset 0 0 0 2px #2a1050, inset 0 -3px 0 2px rgba(0,0,0,.12); padding: 5px 6px; }
+  #wedit #wpanel .wt.on, #wedit #wpanel .wopt.on { color: #fff; background: var(--wc); text-shadow: 1px 1px 0 var(--wd); }
+  #wedit #wpanel .wpal i, #wedit #wpanel .wcust { box-shadow: 0 0 0 1px #fff; } #wedit #wpanel .wpal i.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #2a1050; }
+  #wedit #wtabs .wbtn, #wedit #wtools .wbtn { color: #2a1050; background: #fff; border: 0; box-shadow: inset 0 0 0 3px #2a1050, 0 3px 0 rgba(0,0,0,.35); }
+  #wedit #wtabs #wtabS.on { color: #fff; background: #ff8a1a; text-shadow: 1px 1px 0 #8a3a00; } #wedit #wtabs #wtabP.on { color: #fff; background: #ff5aa0; text-shadow: 1px 1px 0 #8a1a5a; }
+  #wedit #wtools #wundo { background: #ffd21a; } #wedit #wtools #wclear { background: #ff8a8a; }
+  #wedit #wpart { color: #fff; text-shadow: 2px 2px 0 var(--wd), -1px -1px 0 var(--wd); }
 </style>
 <script src="./lang.js?v=20"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }</script>
@@ -1746,7 +1760,7 @@
 <script>
   document.getElementById('mvol').addEventListener('click', (e) => { e.stopPropagation(); MV.next(); }); MV.lbl();
 </script>
-<script src="./warsztat.js?v=10"></script>
+<script src="./warsztat.js?v=11"></script>
 <script src="./room.js?v=12"></script><script src="./mail.js?v=2"></script><script src="./mieszkanie.js?v=32"></script>
 <script src="./rank.js?v=2"></script>
 <script src="./pen.js?v=16"></script>
