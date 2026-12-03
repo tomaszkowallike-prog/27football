@@ -82,8 +82,8 @@
     $('fhud').title = `${T('Energia', 'Energy')} ${S.en} · ${T('Świeżość', 'Freshness')} ${S.hy} · ${T('Najedzenie', 'Food')} ${S.hu} · ${T('Siła', 'Strength')} ${S.str}`; $('fback').textContent = T('◀ WYJDŹ', '◀ LEAVE'); };
 
   // ---- sound: soft square-wave blips ----
-  let ac = null; const tone = (f = 220, d = 0.06) => { try { ac = ac || new AudioContext(); ac.resume(); const o = ac.createOscillator(), v = ac.createGain(); o.type = 'square'; o.frequency.value = f;
-    v.gain.setValueAtTime(0.035, ac.currentTime); v.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + d); o.connect(v); v.connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch (e) {} };
+  let ac = null; const tone = (f = 220, d = 0.06, vol = 0.035) => { try { ac = ac || new AudioContext(); ac.resume(); const o = ac.createOscillator(), v = ac.createGain(); o.type = 'square'; o.frequency.value = f;
+    v.gain.setValueAtTime(vol, ac.currentTime); v.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + d); o.connect(v); v.connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch (e) {} };
 
   // ---- art ----
   const bg = img(A(0)), hero = img(A(1)), tvLayer = img(A(34)), sofaLayer = img(A(35));
@@ -151,7 +151,7 @@
   // ---- the console: PIXEL CUP in a frame on top ----
   const BOARDS = 48;   // levels with art in pixelcup/; each real win unlocks the next one
   const pcWins = () => { try { return +localStorage.getItem('pc_wins') || 0; } catch (e) { return 0; } };
-  const openRetro = () => { if ($('retroFrame')) return; const f = document.createElement('iframe'); f.id = 'retroFrame'; f.src = 'pixelcup/index.html?v=12'; document.body.appendChild(f); f.focus(); window.MV?.duck?.(true); };
+  const openRetro = () => { if ($('retroFrame')) return; const f = document.createElement('iframe'); f.id = 'retroFrame'; f.src = 'pixelcup/index.html?v=13'; document.body.appendChild(f); f.focus(); window.MV?.duck?.(true); };
   addEventListener('message', (e) => { const f = $('retroFrame'); if (f && e.source === f.contentWindow && e.data === 'retro-exit') { f.remove(); window.MV?.duck?.(false); } });
 
   // ---- input (only while the flat is open) ----
@@ -186,7 +186,7 @@
     if (d && $('fmodal').hidden) { const sp = Math.min(1, d); dx = dx / d * sp; dy = dy / d * sp; const a = x + dx * dt * 105, b = y + dy * dt * 105;
       if (ok(a, y) && Math.abs(a - x) > 0.001) { x = a; moving = true; } if (ok(x, b) && Math.abs(b - y) > 0.001) { y = b; moving = true; }
       if (Math.abs(dx) > Math.abs(dy)) { dir = 'side'; flip = dx > 0 ? 1 : -1; } else dir = dy > 0 ? 'front' : 'back';
-      if (moving && t - step > 230) { step = t; tone([523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46][melody++ % 8], 0.13); } }
+      if (moving && t - step > 230) { step = t; tone([523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46][melody++ % 8], 0.1, 0.012); } }
     g.clearRect(0, 0, 768, 512); if (bg.naturalWidth) g.drawImage(bg, 0, 0);
     if (!S.tv) { g.fillStyle = '#18202d'; g.beginPath(); g.moveTo(449, 160); g.lineTo(486, 187); g.lineTo(486, 219); g.lineTo(449, 192); g.closePath(); g.fill(); }
     if (!S.pc) { g.fillStyle = '#101727'; g.fillRect(290, 49, 71, 35); }
@@ -216,7 +216,7 @@
   const fit = () => { if (root.hidden) return; const st = root.querySelector('.fstage').getBoundingClientRect(), k = Math.min(st.width / 768, st.height / 512), w = 768 * k, h = 512 * k;
     Object.assign(c.style, { width: w + 'px', height: h + 'px', left: (st.width - w) / 2 + 'px', top: (st.height - h) / 2 + 'px' }); };
   addEventListener('resize', fit);
-  const FMUS = window.MV ? MV.reg(new Audio('mieszkanie.mp3?v=1'), 0.5) : new Audio('mieszkanie.mp3?v=1'); FMUS.loop = true; let prevMus = null;
+  const FMUS = window.MV ? MV.reg(new Audio('mieszkanie.mp3?v=1'), 1) : new Audio('mieszkanie.mp3?v=1'); FMUS.loop = true; let prevMus = null;
   const open = () => { if (window.MV && MV.cur !== FMUS) prevMus = MV.cur; try { FMUS.play().catch(() => {}); } catch (e) {} pick.hidden = true; tired.hidden = true; root.hidden = false; hud(); x = 395; y = 455; dir = 'back'; keys.clear(); target = null; $('fmodal').hidden = true; fit(); if (!raf) raf = requestAnimationFrame(draw); };
   const close = () => { if (busy) return; clearInterval(timer); root.hidden = true; keys.clear(); FMUS.pause(); if (prevMus) { try { prevMus.play().catch(() => {}); } catch (e) {} prevMus = null; } };
 
