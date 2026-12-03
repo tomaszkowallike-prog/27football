@@ -752,8 +752,24 @@
     background: var(--b) !important; box-shadow: inset 0 0 0 3px #1a1030, inset 0 -7px 0 3px rgba(0,0,0,.28), inset 0 4px 0 3px rgba(255,255,255,.35) !important; transition: transform .06s steps(2); }
   #end .row .btn:active { transform: translateY(3px); }
   #again { --b: #5be36e; } #tnext { --b: #ffd21a; } #tmenu { --b: #4aa8ff; }
+  /* credits: a yellow pixel window over a blue field of colourful pixel shapes drifting diagonally */
+  #credov { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; overflow: hidden; background: #1c3c8a; padding: 12px; }
+  #credov[hidden] { display: none; }
+  #credov .crpat { position: absolute; inset: -64px; image-rendering: pixelated; animation: crmv 6s linear infinite; background-size: 64px 64px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' shape-rendering='crispEdges'%3E%3Crect x='6' y='6' width='8' height='8' fill='%23ffd21a'/%3E%3Crect x='38' y='8' width='4' height='12' fill='%23ff5aa0'/%3E%3Crect x='34' y='12' width='12' height='4' fill='%23ff5aa0'/%3E%3Crect x='10' y='40' width='4' height='4' fill='%235be36e'/%3E%3Crect x='14' y='44' width='4' height='4' fill='%235be36e'/%3E%3Crect x='18' y='40' width='4' height='4' fill='%235be36e'/%3E%3Crect x='22' y='44' width='4' height='4' fill='%235be36e'/%3E%3Crect x='44' y='42' width='10' height='10' fill='none' stroke='%234adcff' stroke-width='3'/%3E%3C/svg%3E"); }
+  @keyframes crmv { to { transform: translate(64px, 64px); } }
+  #credov .crwin { position: relative; width: min(460px, 100%); max-height: 100%; overflow: auto; background: #ffd21a; color: #4a1a8a; text-align: center; padding: 22px 22px 18px; clip-path: var(--notch);
+    box-shadow: inset 0 0 0 4px #4a1a8a, inset 0 0 0 7px #fff3a0, inset 0 -8px 0 7px #e0a800; animation: crin .35s steps(5) both; }
+  @keyframes crin { from { transform: scale(.2); } }
+  #credov .crt { font: clamp(13px, 2.6vw, 20px) var(--px); letter-spacing: 1px; margin: 4px 24px 14px; text-shadow: 2px 2px 0 #fff3a0; line-height: 1.3; }
+  #credov .crh { font: clamp(8px, 1.4vw, 10px) var(--px); color: #8a3ad8; margin: 14px 0 6px; line-height: 1.5; }
+  #credov .crn { font: 400 clamp(14px, 2.2vw, 18px) 'Pixelify Sans', monospace; line-height: 1.35; }
+  #credov .crs { font: 16px var(--px); color: #ff5aa0; letter-spacing: 6px; margin-top: 12px; text-shadow: 2px 2px 0 #4a1a8a; }
+  #credov .crx { position: absolute; right: 14px; top: 14px; width: 28px; height: 28px; padding: 0; border: 0; background: #ff4a4a; color: #fff; font: 11px var(--px); box-shadow: inset 0 0 0 3px #4a1a8a; cursor: pointer; }
+  #credov .crok { margin-top: 14px; font: 11px var(--px); border: 0; background: #8a3ad8; color: #fff; padding: 11px 20px 9px; box-shadow: inset 0 0 0 3px #4a1a8a, inset 0 -5px 0 3px #5a1f9a; cursor: pointer; }
+  #credov .crok:active, #credov .crx:active { transform: translateY(3px); }
+  @media (max-height: 440px) { #credov .crwin { padding: 14px 18px 12px; } #credov .crt { margin: 2px 24px 6px; } #credov .crh { margin: 7px 0 3px; } #credov .crs { margin-top: 6px; } #credov .crok { margin-top: 8px; padding: 8px 18px 6px; } }
 </style>
-<script src="./lang.js?v=19"></script>
+<script src="./lang.js?v=20"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }</script>
 <script>
   // music volume for every track (match, locker room, penalties, keepy-uppy): 100 / 60 / 30 / off, remembered
@@ -805,8 +821,10 @@
   <div class="row"><span>Język</span><button class="v" id="langbtn">POLSKI</button></div>
   <div class="row"><span>Wibracje (telefon)</span><button class="v" data-k="vib"></button></div>
   <div class="row"><span>Pad dotykowy</span><button class="v" data-k="pad"></button></div>
+  <div class="row"><span>Podziękowania</span><button class="v" id="credbtn">POKAŻ</button></div>
   <div class="note" id="setnote"></div>
   <div class="foot"><button class="red" id="setclr">WYCZYŚĆ REKORDY</button><button class="red" id="setexit">WYJDŹ Z GRY</button><button class="ok" id="setok">ZAMKNIJ</button></div></div></div>
+<div id="credov" hidden><div class="crpat"></div><div class="crwin" role="dialog"><button class="crx" id="credx" aria-label="X">X</button><div id="credbody"></div><button class="crok" id="credok">OK</button></div></div>
 <div class="setov" id="askov" hidden><div class="setp" role="alertdialog" aria-label="Pytanie"><h2 id="askh">NA PEWNO?</h2>
   <p class="q" id="askq"></p>
   <div class="yn"><button class="big grn" id="askyes">TAK</button><button class="big red2" id="askno">NIE</button></div></div></div>
@@ -1130,6 +1148,13 @@
   const openSet = (back) => { setBack = back || null; setDraw(); $('setnote').textContent = ''; $('setov').hidden = false; };
   const closeSet = () => { $('setov').hidden = true; if (setBack) setBack(); };
   $('setok').onclick = closeSet; $('setx').onclick = closeSet;
+  // credits ("PODZIĘKOWANIA" in Polish): the text is set on open, in the current language
+  { const CR = { pl: ['PODZIĘKOWANIA', [['POMYSŁ I GRA', 'JACEK I DOMINIK'], ['INSPIRACJA', 'DOMINIK I JEGO PRZYGODA Z PIŁKĄ'], ['TESTOWANIE', 'CAŁA RODZINA'], ['SPECJALNE PODZIĘKOWANIA', 'Dla wszystkich, którzy okazali cierpliwość, wyrozumiałość i odrobinę wiary']]],
+      en: ['CREDITS', [['IDEA AND GAME', 'JACEK AND DOMINIK'], ['INSPIRATION', 'DOMINIK AND HIS FOOTBALL ADVENTURE'], ['TESTING', 'THE WHOLE FAMILY'], ['SPECIAL THANKS', 'To everyone who showed patience, understanding and a little faith']]] };
+    const sfx = (k) => { try { window.SZFX?.[k]?.(); } catch (e) {} };
+    const openCr = () => { const [t, rows] = CR[window.LANG === 'en' ? 'en' : 'pl']; $('credbody').innerHTML = `<div class="crt">${t}</div>` + rows.map(([h, n]) => `<div class="crh">${h}</div><div class="crn">${n}</div>`).join('') + '<div class="crs">★★★</div>'; $('credov').hidden = false; sfx('shop'); };
+    const closeCr = () => { $('credov').hidden = true; sfx('press'); };
+    $('credbtn').onclick = openCr; $('credx').onclick = $('credok').onclick = closeCr; }
   // our own pixel yes/no question: the browser's confirm() is blocked in fullscreen and in app browsers
   const ask = (q, yes, head = 'NA PEWNO?', no) => { $('askh').textContent = head; $('askq').textContent = q; $('askov').hidden = false;
     $('askyes').onclick = () => { $('askov').hidden = true; yes(); }; $('askno').onclick = () => { $('askov').hidden = true; no?.(); }; };

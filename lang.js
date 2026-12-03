@@ -10,7 +10,7 @@
     'Pixels Soccer': 'Pixels Soccer', 'OBRÓĆ TELEFON POZIOMO': 'TURN YOUR PHONE SIDEWAYS', 'Gra działa tylko w poziomie': 'The game only works in landscape',
     'POMIŃ ▶▶': 'SKIP ▶▶', '🔊 WŁĄCZ DŹWIĘK': '🔊 SOUND ON', 'MAPA': 'MAP', 'DŹWIĘK: TAK': 'SOUND: ON', 'DŹWIĘK: NIE': 'SOUND: OFF', '☰ MENU': '☰ MENU',
     'USTAWIENIA': 'SETTINGS', 'Ustawienia': 'Settings', 'Zamknij': 'Close', 'Głośność muzyki': 'Music volume', 'Efekty dźwiękowe (SFX)': 'Sound effects (SFX)',
-    'Czas połowy meczu': 'Half length', 'Poziom rywala': 'Rival level', 'Wibracje (telefon)': 'Vibration (phone)', 'Pad dotykowy': 'Touch pad', 'Język': 'Language',
+    'Czas połowy meczu': 'Half length', 'Podziękowania': 'Credits', 'POKAŻ': 'SHOW', 'Poziom rywala': 'Rival level', 'Wibracje (telefon)': 'Vibration (phone)', 'Pad dotykowy': 'Touch pad', 'Język': 'Language',
     'WYCZYŚĆ REKORDY': 'CLEAR RECORDS', 'WYJDŹ Z GRY': 'QUIT GAME', 'ZAMKNIJ': 'CLOSE', 'NA PEWNO?': 'ARE YOU SURE?', 'TAK': 'YES', 'NIE': 'NO',
     'BUTELKA?': 'BOTTLE?', 'Znalazłeś ukrytą grę! Chcesz rzucać butelką?': 'You found a hidden game! Want to flip a bottle?', 'WYBIERZ BUTELKĘ': 'PICK A BOTTLE',
     'WYBIERZ BOISKO': 'PICK A PITCH', 'TURNIEJ': 'TOURNAMENT', 'DOWOLNY MECZ': 'FREE MATCH', 'ŁATWY': 'EASY', 'NORMALNY': 'NORMAL', 'MISTRZ': 'MASTER', 'TRUDNY': 'HARD', 'SKLEP': 'SHOP',
