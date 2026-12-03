@@ -826,7 +826,7 @@
   #jshop .jstory .mat { display: block; margin-top: 10px; font-size: .85em; color: #6a4a9a; }
   #jshop .jstory .x { position: absolute; right: 14px; top: 14px; width: 30px; height: 30px; padding: 0; border: 0; background: #ff4a4a; color: #fff; font: 11px "Press Start 2P", monospace; box-shadow: inset 0 0 0 3px #1a1030; cursor: pointer; }
 </style>
-<script src="./lang.js?v=21"></script>
+<script src="./lang.js?v=22"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }</script>
 <script>
   // music volume for every track (match, locker room, penalties, keepy-uppy): 100 / 60 / 30 / off, remembered
@@ -881,6 +881,8 @@
   <div class="row"><span>Język</span><button class="v" id="langbtn">POLSKI</button></div>
   <div class="row"><span>Wibracje (telefon)</span><button class="v" data-k="vib"></button></div>
   <div class="row"><span>Pad dotykowy</span><button class="v" data-k="pad"></button></div>
+  <div class="row" id="fullrow" hidden><span>Pełna wersja</span><button class="v" id="fullbtn">ZOBACZ</button></div>
+  <div class="row" id="adprivrow" hidden><span>Prywatność reklam</span><button class="v" id="adprivbtn">ZMIEŃ</button></div>
   <div class="row"><span>Podziękowania</span><button class="v" id="credbtn">POKAŻ</button></div>
   <div class="note" id="setnote"></div>
   <div class="foot"><button class="red" id="setclr">WYCZYŚĆ REKORDY</button><button class="red" id="setexit">WYJDŹ Z GRY</button><button class="ok" id="setok">ZAMKNIJ</button></div></div></div>
@@ -1524,6 +1526,7 @@
   const setTab = (t) => { tab = t; $('tabTour').classList.toggle('on', t === 'tour'); $('tabFree').classList.toggle('on', t === 'free');
     $('tourgrid').hidden = $('tourhint').hidden = t !== 'tour'; $('arenagrid').hidden = $('freehint').hidden = t !== 'free'; };
   $('tabTour').onclick = () => { setTab('tour'); markTour(); }; $('tabFree').onclick = () => setTab('free');
+  window.TOURLIST = () => tourList();
   const tourList = () => { const A = (window.GAME?.arenas || []).slice(), i = A.findIndex((a) => a.id === 'mroczny'); if (i >= 0) A.push(A.splice(i, 1)[0]); return A; };
   const buildTour = () => { const g = $('tourgrid'); if (g.children.length) return; tourList().forEach((a, i) => { const b = document.createElement('button'); b.dataset.i = i;
       b.innerHTML = `<img src="arena_${a.id}.png" alt="" width="120" height="84"><b>${i + 1}</b><span>${a.id === 'mroczny' ? 'FINAŁ: ' : ''}${a.name}</span>`; if (a.id === 'mroczny') b.classList.add('boss');
@@ -1809,8 +1812,9 @@
   document.getElementById('mvol').addEventListener('click', (e) => { e.stopPropagation(); MV.next(); }); MV.lbl();
 </script>
 <script src="./shopinfo.js?v=1"></script><script src="./warsztat.js?v=12"></script>
-<script src="./room.js?v=12"></script><script src="./mail.js?v=2"></script><script src="./mieszkanie.js?v=35"></script>
+<script src="./room.js?v=12"></script><script src="./mail.js?v=2"></script><script src="./mieszkanie.js?v=36"></script>
 <script src="./rank.js?v=3"></script>
+<script src="./monet.js?v=1"></script>
 <script src="./pen.js?v=16"></script>
 <script src="./lace.js"></script>
 <script src="./caps.js?v=3"></script>
