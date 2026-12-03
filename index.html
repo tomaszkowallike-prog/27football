@@ -149,6 +149,9 @@
   /* the intro: one film (skippable), then a seamless loop of the two boys in the wind with 27FOOTBALL and PRESS START baked in */
   #intro { position: fixed; inset: 0; z-index: 20; background: #000; overflow: hidden; cursor: pointer; }
   #intro[hidden] { display: none; }
+  #obg { position: fixed; inset: 0; z-index: 25; background: #fff; overflow: hidden; } #obg[hidden] { display: none; }
+  #obg .f169 { position: absolute; left: 50%; top: 50%; width: min(100vw, 177.78vh); height: min(56.25vw, 100vh); transform: translate(-50%, -50%); } #obg video { width: 100%; height: 100%; object-fit: contain; display: block; background: #fff; }
+  #obskip { left: 1.2%; bottom: 2.2%; font-size: 10px; padding: 3px 7px; border-width: 1px; opacity: .7; } #obskip:hover { opacity: 1; }
   #intro .f169 { position: absolute; left: 50%; top: 50%; width: min(100vw, 177.78vh); height: min(56.25vw, 100vh); transform: translate(-50%, -50%); } /* whole film visible: the title must not be cut on wide phones */
   #intro video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
   #v2 { visibility: hidden; } #intro.two #v2 { visibility: visible; } #intro.two #v1 { visibility: hidden; }
@@ -805,6 +808,7 @@
 <div id="toast"></div>
 <div id="stage"></div>
 <div id="rot"><div class="ph">📱</div><b>OBRÓĆ TELEFON POZIOMO</b><span>Gra działa tylko w poziomie</span></div>
+<div id="obg"><div class="f169"><video id="vob" src="obg_intro.mp4?v=1" playsinline preload="auto"></video><button class="ibtn" id="obskip">POMIŃ ▶▶</button></div></div>
 <div id="intro"><div class="side90 l mono"></div><div class="side90 r mono"></div><div class="f169"><video id="v1" src="intro.mp4?v=4" muted playsinline preload="auto" poster="intro_first.jpg"></video><video id="v2" src="intro_loop.mp4" muted loop playsinline preload="auto" poster="intro_loop.jpg"></video>
   <div id="pressStart"><span><b>▶</b> PRESS START <b>◀</b></span></div>
   <button class="ibtn" id="skip">POMIŃ ▶▶</button><button class="ibtn" id="snd">🔊 WŁĄCZ DŹWIĘK</button></div></div>
@@ -1639,7 +1643,8 @@
   // intro.mp4 plays once (muted: the tune is intro.mp3 on the shared music player), then intro_loop.mp4 loops for ever:
   // the two boys in the wind under 27FOOTBALL, PRESS | START blinking (both baked into the film). POMIŃ jumps straight
   // to the loop. The tune starts from the beginning with the intro, and again from the beginning on POMIŃ.
-  { const I = $('intro'), v1 = $('v1'), v2 = $('v2');
+  { const I = $('intro'), v1 = $('v1'), v2 = $('v2'), O = $('obg'), vo = $('vob'); let od = false;
+    const obDone = () => { if (od) return; od = true; try { vo.pause(); } catch (e) {} O.hidden = true; startIntro(); };
     const IMUS = MV.reg(new Audio('intro.mp3?v=1'), 0.7); IMUS.loop = true;
     let stage = 1, AC = null;
     const blip = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime;
@@ -1656,6 +1661,7 @@
     I.addEventListener('click', () => { if (stage === 3) { blip(); afterIntro(); } else if (I.classList.contains('muted')) tune(); });
     // keys belong to the intro and the controls screen while they are up, not to the game behind them
     document.addEventListener('keydown', (e) => {
+      if (O && !O.hidden) { e.preventDefault(); e.stopPropagation(); if (!e.repeat && ['Enter', 'Escape', 'Space'].includes(e.code)) obDone(); return; }
       if (!I.hidden) { e.preventDefault(); e.stopPropagation(); if (e.repeat) return; if (stage === 3) { blip(); afterIntro(); } else if (['Enter', 'Escape', 'Space'].includes(e.code)) skip(); else if (I.classList.contains('muted')) tune(); return; }
       if (!$('modes').hidden) { e.preventDefault(); e.stopPropagation(); if (e.repeat) return; if (e.code === 'ArrowLeft' || e.code === 'ArrowRight' || e.code === 'KeyA' || e.code === 'KeyD') { modeSel = (modeSel + (e.code === 'ArrowLeft' || e.code === 'KeyA' ? 4 : 1)) % 5; markMode(); } else if (e.code === 'Digit1') pickMode('match'); else if (e.code === 'Digit2') pickMode('karne'); else if (e.code === 'Digit3') pickMode('kapki'); else if (e.code === 'Digit4') pickMode('but'); else if (e.code === 'Digit5') pickMode('kapsle'); else if (e.code === 'Escape' || e.code === 'Backspace') pickMode('back'); else if (e.code === 'Enter' || e.code === 'Space') pickMode(['match', 'karne', 'kapki', 'but', 'kapsle'][modeSel]); return; }
       if (!$('pprof').hidden) return;
@@ -1664,7 +1670,13 @@
       if (!$('kapki').hidden) { e.preventDefault(); e.stopPropagation(); if (e.code === 'Escape') K.stop(); else if (!$('kend').hidden && (e.code === 'Enter' || e.code === 'Space') && !e.repeat) K.start(); return; }
       if (!$('tip').hidden) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) unTip(); return; }
       if (!$('menu').hidden && !$('play').disabled && (e.code === 'Enter' || e.code === 'Space')) { e.preventDefault(); e.stopPropagation(); go(); } }, true);
-    vplay(v1); tune(); }
+    // first the studio logo (ORANGE BANANA GAMES, with its own sound); POMIŃ, Enter or the end of the film goes on to the intro
+    const startIntro = () => { vplay(v1); tune(); };
+    if (!O || !$('langpick').hidden) { if (O) O.hidden = true; startIntro(); }
+    else { vo.addEventListener('ended', obDone); vo.addEventListener('error', obDone);
+      vo.play().catch(() => { vo.muted = true; vo.play().catch(obDone); });
+      $('obskip').addEventListener('click', (e) => { e.stopPropagation(); obDone(); }); O.addEventListener('click', () => { if (vo.muted) { vo.muted = false; } });
+      setTimeout(() => { if (!od && vo.paused && vo.currentTime === 0) obDone(); }, 4000); } }
   $('mute').addEventListener('click', () => { $('mute').textContent = window.GAME.mute() ? 'DŹWIĘK: NIE' : 'DŹWIĘK: TAK'; });
   // the 8-bit pad: a cross (8 ways; the same way twice quickly = sprint) and four buttons
   // the analog stick: the knob follows the thumb inside the well; how far it goes is how fast you run (sprint is its own button)
