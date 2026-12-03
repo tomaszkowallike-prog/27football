@@ -586,6 +586,10 @@
   @keyframes pfade { from { opacity: 0; } }
   #pokoj .phot { position: absolute; background: none; border: 0; padding: 0; cursor: pointer; }
   #pokoj .phot:active { background: rgba(255,240,180,.12); }
+  #pokoj .pzzz { position: absolute; left: 22%; top: -18%; display: flex; gap: 2px; align-items: flex-end; pointer-events: none; }
+  #pokoj .pzzz i { font: normal clamp(12px, 2.4vw, 26px) "Press Start 2P", monospace; color: #7ad0ff; text-shadow: 2px 2px 0 #0a1a5a, -1px -1px 0 #fff; animation: pzz 2.4s steps(6) infinite; }
+  #pokoj .pzzz i:nth-child(2) { font-size: clamp(10px, 1.9vw, 21px); animation-delay: .4s; margin-bottom: .6em; } #pokoj .pzzz i:nth-child(3) { font-size: clamp(8px, 1.5vw, 16px); animation-delay: .8s; margin-bottom: 1.2em; }
+  @keyframes pzz { 0% { opacity: 0; transform: translate(0, 6px); } 25%, 70% { opacity: 1; transform: translate(2px, -2px); } 100% { opacity: 0; transform: translate(4px, -10px); } }
   #pokoj .side90.purple { background-color: #5a2aa8; } #pokoj .side90.purple::after { background-image: url(side_b_white.png); }
   @media (min-aspect-ratio: 17/9) { #pokoj { background: #0a0614; } #pokoj .pbg { display: none; } #pokoj .pv { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%); } }
   #pokoj .ptv { position: absolute; left: 58.8%; top: 29.2%; width: 20.4%; height: 17.8%; pointer-events: none; background: radial-gradient(ellipse at 40% 45%, #6ab8ff, #1a4ad8 60%, #0a1a6a); animation: ptvflick 2.4s steps(1) infinite; }
@@ -1658,7 +1662,7 @@
       if (t.closest('#tourgrid button, #arenagrid button, #tourgrid > *, #arenagrid > *')) FX.drip();
       else if (t.closest('#end button, #flatpick button, #pbtn, #pmenu button, #setov button, #askov button')) FX.press();
       // the changing room and the parents' room: everything you can tap answers with a soft tick (things with their own sound keep it)
-      else if (t.closest('#szatnia .kid, #pballs, #pmon, #pwardrobe, #pclose, #sshop')) {}
+      else if (t.closest('#szatnia .kid, #pballs, #pmon, #pbed, #pwardrobe, #pclose, #sshop')) {}
       else if (t.closest('#szatnia button, #szatnia [role=button], #szatnia a, #dog, #coinHit, #hbottle, #hsocks, #scup, #strophy, #sbidon, #sface, #srank, #sworks, #pokoj button, #pwar .pwit, #pwar .pwtab')) FX.tick();
       else if (t.closest('#arenapick button, #menu button')) { FX.beep(); } }, true);
     const KTXT = [['♪ BIP BIP!', '♪ BEEP BEEP!'], ['ZZZIP!', 'ZZZIP!'], ['GUL GUL!', 'GLUG GLUG!'], ['OMMM…', 'OMMM…']];
@@ -1809,7 +1813,7 @@
   document.getElementById('mvol').addEventListener('click', (e) => { e.stopPropagation(); MV.next(); }); MV.lbl();
 </script>
 <script src="./shopinfo.js?v=1"></script><script src="./warsztat.js?v=12"></script>
-<script src="./room.js?v=13"></script><script src="./mail.js?v=3"></script><script src="./mieszkanie.js?v=39"></script>
+<script src="./room.js?v=14"></script><script src="./mail.js?v=3"></script><script src="./mieszkanie.js?v=40"></script>
 <script src="./rank.js?v=4"></script>
 <script src="./pen.js?v=20"></script>
 <script src="./lace.js"></script>

@@ -116,7 +116,7 @@
   document.head.appendChild(css);
   // the coin window also opens from the locker room: the same pink panel, outside the flat (#coinov)
   { const want = /\.(fpanel|fcoin|fcoinbig|fstat|fchart|fcd|fcb|fleg)\b/, out = [];
-    css.textContent.replace(/#flat [^{}@]*\{[^}]*\}/g, (r) => { const sel = r.slice(0, r.indexOf('{')); if (want.test(sel) && !/\.side|fscene/.test(sel)) out.push(r.replaceAll('#flat ', '#coinov ')); return r; });
+    css.textContent.replace(/#flat [^{}@]*\{[^}]*\}/g, (r) => { const sel = r.slice(0, r.indexOf('{')); if ((want.test(sel) || /\.fscene/.test(sel)) && !/\.side/.test(sel)) out.push(r.replaceAll('#flat ', '#coinov ')); return r; });
     const c2 = document.createElement('style'); c2.textContent = out.join('\n') + `
     #coinov { position: fixed; inset: 0; z-index: 60; background: #090d19d9; display: grid; place-items: center; padding: 10px; font: 700 14px "Pixelify Sans", monospace; } #coinov[hidden] { display: none; }`; document.head.appendChild(c2); }
 
@@ -173,8 +173,14 @@
     const rd = document.getElementById('fiReady'), tiredNow = S.en < TIRED; rd.className = 'fready' + (tiredNow ? ' no' : ''); rd.textContent = tiredNow ? T('ODPOCZNIJ!', 'REST!') : T('MECZ ✓', 'MATCH ✓'); };
 
   // the coin chip only shows the balance; a tap opens what was earned and spent (the shop itself is on the computer)
-  const coinOv = (title, body) => { let o = document.getElementById('coinov'); if (!o) { o = document.createElement('div'); o.id = 'coinov'; document.body.appendChild(o); o.addEventListener('pointerdown', (e) => { if (e.target === o) o.hidden = true; }); }
+  const coinOv = (title, body) => { let o = document.getElementById('coinov'); if (!o) { o = document.createElement('div'); o.id = 'coinov'; document.body.appendChild(o); o.addEventListener('pointerdown', (e) => { if (e.target === o && !o.dataset.busy) o.hidden = true; }); }
     o.innerHTML = `<div class="fpanel"><button class="fpx" aria-label="X">X</button><h2>${title}</h2>${body}</div>`; o.hidden = false; o.querySelector('.fpx').onclick = () => { tone(660, 0.05); o.hidden = true; }; };
+  // sleeping in his own room: a question first, then the same "Dominik is sleeping" window as at his uncle's, with its own picture
+  const askSleep = (pic) => { coinOv(T('PRZESPAĆ SIĘ?', 'TAKE A NAP?'), `<p>${T('Dominik ma teraz', 'Dominik has')} ${S.en}/100 ${T('energii. Położyć go spać?', 'energy. Put him to bed?')}</p><button id="slyes">${T('TAK, ŚPIMY', 'YES, SLEEP')}</button><button id="slno" class="alt">${T('NIE', 'NO')}</button>`);
+    const o = document.getElementById('coinov'); o.querySelector('#slno').onclick = () => { tone(440, 0.06); o.hidden = true; };
+    o.querySelector('#slyes').onclick = () => { tone(660, 0.08); coinOv(T('DOBRANOC', 'GOOD NIGHT'), `<div class="fscene"><img src="${pic}" alt=""></div>${T('Dominik śpi...', 'Dominik is sleeping...')}`);
+      o.querySelector('.fpx').remove(); o.dataset.busy = '1';
+      setTimeout(() => { S.en = 100; S.hu = clamp(S.hu - 10); mark('sleep'); save(); o.dataset.busy = ''; o.hidden = true; tone(660, 0.2); }, 3500); }; };
   const coinPanel = (where) => { const P = window.PROG?.get?.() || { coins: 0 }, L = P.led || { e: 0, s: 0, d: {} }, today = dayNo(), r = L.d[today] || [0, 0];
     const days = Array.from({ length: 7 }, (_, i) => { const k = today - 6 + i; return [k, L.d[k] || [0, 0]]; }), mx = Math.max(10, ...days.map(([, v]) => Math.max(v[0], v[1])));
     const WD = [['ND', 'SU'], ['PN', 'MO'], ['WT', 'TU'], ['ŚR', 'WE'], ['CZ', 'TH'], ['PT', 'FR'], ['SB', 'SA']];
@@ -364,10 +370,10 @@
     win.hidden = false; tone(880, 0.15); $('pcok').onclick = () => { win.hidden = true; }; win.onclick = (e) => { if (e.target === win) win.hidden = true; }; };
   const isTired = () => S.en < TIRED;
   const tiredMsg = () => { tired.innerHTML = `<div class="fp"><h2>${T('DOMINIK JEST ZMĘCZONY', 'DOMINIK IS TIRED')}</h2>
-      <p>${T(`Energia: ${S.en}/100. Przed kolejnym meczem musi odpocząć. Idź do domu wujka i się wyśpij.`, `Energy: ${S.en}/100. He needs a rest before the next match. Go to your uncle's house and get some sleep.`)}</p>
-      <button id="ftgo">${T('DO WUJKA', "TO UNCLE'S")}</button><button id="ftx" class="alt">OK</button></div>`;
-    tired.hidden = false; $('ftgo').onclick = open; $('ftx').onclick = () => { tired.hidden = true; }; };
+      <p>${T(`Energia: ${S.en}/100. Przed kolejnym meczem musi odpocząć. Musi się wyspać.`, `Energy: ${S.en}/100. He needs a rest before the next match. He has to get some sleep.`)}</p>
+      <button id="ftgo">${T('IDŹ SPAĆ', 'GO TO SLEEP')}</button><button id="ftx" class="alt">OK</button></div>`;
+    tired.hidden = false; $('ftgo').onclick = () => { tired.hidden = true; choose('szatnia'); };   /* where to sleep: his uncle's house or his own room */ $('ftx').onclick = () => { tired.hidden = true; }; };
 
   hud();
-  window.MIESZK = { coins: () => coinPanel('szatnia'), open, close, choose, afterMatch, isTired, tiredMsg, showWin, get stats() { return { ...S }; } };
+  window.MIESZK = { askSleep, coins: () => coinPanel('szatnia'), open, close, choose, afterMatch, isTired, tiredMsg, showWin, get stats() { return { ...S }; } };
 })();

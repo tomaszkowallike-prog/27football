@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id), EN = window.LANG === 'en', T = (pl, en) => (EN ? en : pl);
   const root = document.createElement('div'); root.id = 'pokoj'; root.hidden = true;
   root.innerHTML = `<div class="pbg"></div><div class="side90 l purple"></div><div class="side90 r purple"></div><div class="pbox">
-    <div class="pv" data-v="0"><img src="pokoj_a.jpg?v=2" alt=""><div class="psun"></div><div class="ptv"></div><div class="plamp"></div><button class="phot" id="pmon" style="left:58.6%;top:29%;width:22%;height:18%" aria-label="Monitor"></button></div>
+    <div class="pv" data-v="0"><img src="pokoj_a.jpg?v=2" alt=""><div class="psun"></div><div class="ptv"></div><div class="plamp"></div><button class="phot" id="pmon" style="left:58.6%;top:29%;width:22%;height:18%" aria-label="Monitor"></button><button class="phot" id="pbed" style="left:0;top:52%;width:41%;height:46%" aria-label="${T('Łóżko', 'Bed')}"><span class="pzzz"><i>Z</i><i>z</i><i>z</i></span></button></div>
     <div class="pv" data-v="1" hidden><img src="pokoj_b.jpg?v=1" alt=""><button class="phot" id="pwardrobe" style="left:17.2%;top:17%;width:31.4%;height:78%" aria-label="${T('Szafa', 'Wardrobe')}"></button>
       <button class="phot" id="pdoor" style="left:56.7%;top:17.4%;width:19.7%;height:63%" aria-label="${T('Drzwi', 'Door')}"></button><button class="phot" id="pballs" style="left:79.6%;top:57.6%;width:13%;height:42%" aria-label="Piłki"></button></div>
     <div class="pv" data-v="2" hidden><img id="pszimg" src="pokoj_szafa.jpg?v=1" alt=""><button class="phot" id="pszhot" style="left:16%;top:12%;width:64%;height:82%" aria-label="${T('Moje rzeczy', 'My stuff')}"></button><div class="pinfo" id="pinfo"></div>
@@ -118,6 +118,8 @@
   $('pdoor').onclick = () => (window.MIESZK ? window.MIESZK.choose('home') : close()); $('pback').onclick = () => close();
   $('pballs').onclick = (e) => { tone(300, 0.08, 'triangle', 0.08, 180); e.currentTarget.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-3%)' }, { transform: 'translateY(0)' }], { duration: 300 }); };
   // the computer: PIXELMAIL (mail.js); without it the screen just switches on and off
+  // the bed: Dominik can sleep in his own room too (same as at his uncle's)
+  $('pbed').onclick = () => { tone(520, 0.08); window.MIESZK?.askSleep?.('pokoj_sen.jpg?v=1'); };
   $('pmon').onclick = () => { if (window.PMAIL) { window.PMAIL.open(); return; } const m = $('pmon'); m.classList.toggle('lit'); tone(m.classList.contains('lit') ? 880 : 440, 0.08); };
   let fromFlat = false;   // opened from the club flat's wardrobe: closing goes straight back there
   const open = () => { fromFlat = false; root.hidden = false; show(0); window.PMAIL?.badge(); }, close = () => { root.hidden = true; fromFlat = false; root.classList.remove('only'); };
