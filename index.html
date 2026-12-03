@@ -1314,7 +1314,7 @@
       d.appendChild(b); gr.appendChild(d); }); };
   // the shop is closed for now: a COMING SOON sign instead
   const openShop = () => { $('soon').hidden = false; }; $('soonx').onclick = $('soon').onclick = () => { $('soon').hidden = true; }; window.OPENSHOP = openShop; window.ITEMS = ITEMS;
-  // ---- the jersey shop (37 shirts; picture n+2 for entry n, the pink one was taken out); for now it opens only with the test code 4545
+  // ---- the jersey shop (37 shirts; picture n+2 for entry n, the pink one was taken out)
   // shop items per category; prices are high on purpose (a training pays ~3-10 coins), so the wardrobe fills slowly
   const CATS = {
     shirt: { list: [['AQUA KNIGHTS', 800], ['SUN JAGUARS', 1300], ['CYBER STRIKERS', 1800], ['ROYAL GRIFFINS', 1300], ['IRON FOREST', 1050], ['ETERNAL SAKURA', 1550], ['MAYAN JAGUARS', 1800], ['MAROON LIONS', 800], ['EMERALD GRIFFINS', 800], ['BLUE DIAMONDS', 1050], ['FOREST LIONS', 800], ['ROYAL GRIFFINS II', 1050], ['SKY LIONS', 500], ['PEACOCK PALACE', 1550], ['BADGER WORKS', 1300], ['AURORA FC', 1050], ['SUNRISE STRIKERS', 800], ['RED DRAGONS', 1050], ['FOREST GRIFFINS', 800], ['BEAR VALLEY', 800], ['UNICORN CITY', 1050], ['ROYAL CITY', 1050], ['TRI-COLOR FC', 800], ['BLUE ZAG', 1050], ['RED ZAG', 1300], ['TRI-COLOR UNITED', 800], ['TRI-COLOR ASCENT', 800], ['NEON UNITY', 1300], ['TRI-COLOR DYNAMICS', 1550], ['TRI-COLOR LEAGUE', 800], ['UNITY CROSS', 1050], ['TIGER TRIBE', 1800], ['PALM CITY', 1300], ['CHECK CITY', 800], ['BLACK STARS', 1550], ['WHITE LIONS', 1050], ['BLACK STARS II', 1550]],
@@ -1399,7 +1399,7 @@
     const NAMES_F = { boots: ['BUTY', 'SNEAKERS'], ball: ['PIŁKA', 'FOOTBALL'], shirts: ['KOSZULKA', 'JERSEY'] };
     const labels = () => { $('facct').textContent = EN() ? 'MY ACCOUNT' : 'MOJE KONTO'; showQ(); kbd(false); F.querySelectorAll('.fname').forEach((b) => (b.textContent = NAMES_F[b.dataset.n][EN() ? 1 : 0])); F.querySelectorAll('.fgo').forEach((b) => (b.textContent = EN() ? 'ENTER' : 'WEJDŹ')); };
     return { badges, open() { labels(); badges(); window.JSHOP.preload(); $('coinF').textContent = PROG.get().coins; F.querySelectorAll('.fcard').forEach((c) => c.classList.remove('sel')); F.hidden = false; } }; })();
-  // the player's room is not finished yet: it opens only with the code
+  // the room and the shop used to sit behind test codes (2708, 4545); they now open straight away
   { let code = '', target = 'room'; const disp = $('rcdisp'), msg = $('rcmsg'), Lc = (pl, en) => (window.LANG === 'en' ? en : pl);
     // one keypad for the room (2708) and the shop (4545)
     const TARGETS = { room: { code: '2708', title: ['POKÓJ GRACZA', 'PLAYER ROOM'], open: () => (window.MIESZK ? window.MIESZK.choose() : window.POKOJ?.open()) }, shop: { code: '4545', title: ['SKLEP', 'SHOP'], open: () => window.SFRONT.open() } };
@@ -1413,7 +1413,8 @@
       if (k === '◀') code = code.slice(0, -1); else if (k === 'OK') { if (code.length === 4) check(); return; } else if (code.length < 4) code += k;
       show(); if (code.length === 4) setTimeout(check, 150); }));
     $('rcx').onclick = () => { $('roomcode').hidden = true; };
-    const ask = (t) => { target = t; $('roomcode').querySelector('h2').firstChild.textContent = Lc(...TARGETS[t].title) + ' '; reset(); $('roomcode').hidden = false; };
+    // the codes are gone: the room and the shop simply open
+    const ask = (t) => { target = t; TARGETS[t].open(); };
     $('sroom').onclick = (e) => { e.stopPropagation(); ask('room'); };
     window.ASKCODE = ask; }
   $('sshop').onclick = (e) => { e.stopPropagation(); window.SZFX?.shop(); window.JSHOP.preload(); window.ASKCODE('shop'); }; $('shopx').onclick = () => { $('shop').hidden = true; };
@@ -1698,7 +1699,7 @@
   document.getElementById('mvol').addEventListener('click', (e) => { e.stopPropagation(); MV.next(); }); MV.lbl();
 </script>
 <script src="./warsztat.js?v=9"></script>
-<script src="./room.js?v=10"></script><script src="./mieszkanie.js?v=26"></script>
+<script src="./room.js?v=10"></script><script src="./mieszkanie.js?v=27"></script>
 <script src="./rank.js?v=2"></script>
 <script src="./pen.js?v=16"></script>
 <script src="./lace.js"></script>

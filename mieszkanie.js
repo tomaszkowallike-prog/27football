@@ -159,7 +159,7 @@
   // ---- the console: PIXEL CUP in a frame on top ----
   const BOARDS = 48;   // levels with art in pixelcup/; each real win unlocks the next one
   const pcWins = () => { try { return +localStorage.getItem('pc_wins') || 0; } catch (e) { return 0; } };
-  const openRetro = () => { if ($('retroFrame')) return; const f = document.createElement('iframe'); f.id = 'retroFrame'; f.src = 'pixelcup/index.html?v=23'; document.body.appendChild(f); f.focus(); window.MV?.duck?.(true); };
+  const openRetro = () => { if ($('retroFrame')) return; const f = document.createElement('iframe'); f.id = 'retroFrame'; f.src = 'pixelcup/index.html?v=24'; document.body.appendChild(f); f.focus(); window.MV?.duck?.(true); };
   addEventListener('message', (e) => { const f = $('retroFrame'); if (f && e.source === f.contentWindow && e.data === 'retro-exit') { f.remove(); window.MV?.duck?.(false); } });
 
   // ---- input (only while the flat is open) ----
@@ -234,8 +234,8 @@
     pick.hidden = false; $('fpflat').onclick = open; $('fphome').onclick = () => { pick.hidden = true; window.POKOJ?.open(); }; $('fpx2').onclick = () => { pick.hidden = true; }; };
 
   // after every real match: tired, sweaty, hungry; a win unlocks the next PIXEL CUP level
-  // the 1111 test code used to write pc_wins: move that into its own flag once, so real wins count again
-  try { if (!localStorage.getItem('pc_mig') ) { if ((+localStorage.getItem('pc_wins') || 0) >= BOARDS) { localStorage.setItem('pc_all', '1'); localStorage.setItem('pc_wins', '0'); } localStorage.setItem('pc_mig', '1'); } } catch (e) {}
+  // the test unlock codes are gone: any all-boards flag left over from them is dropped, boards open only by winning matches
+  try { localStorage.removeItem('pc_all'); } catch (e) {}
   const afterMatch = (won) => { S.en = clamp(S.en - 30); S.hy = clamp(S.hy - 45); S.hu = clamp(S.hu - 20); save();
     if (!won) return; const w = pcWins() + 1; try { localStorage.setItem('pc_wins', w); } catch (e) {}
     if (w > BOARDS) return; setTimeout(() => unlockPop(w), 700); };
