@@ -1241,8 +1241,10 @@
   const CATS = {
     shirt: { list: [['AQUA KNIGHTS', 800], ['SUN JAGUARS', 1300], ['CYBER STRIKERS', 1800], ['ROYAL GRIFFINS', 1300], ['IRON FOREST', 1050], ['ETERNAL SAKURA', 1550], ['MAYAN JAGUARS', 1800], ['MAROON LIONS', 800], ['EMERALD GRIFFINS', 800], ['BLUE DIAMONDS', 1050], ['FOREST LIONS', 800], ['ROYAL GRIFFINS II', 1050], ['SKY LIONS', 500], ['PEACOCK PALACE', 1550], ['BADGER WORKS', 1300], ['AURORA FC', 1050], ['SUNRISE STRIKERS', 800], ['RED DRAGONS', 1050], ['FOREST GRIFFINS', 800], ['BEAR VALLEY', 800], ['UNICORN CITY', 1050], ['ROYAL CITY', 1050], ['TRI-COLOR FC', 800], ['BLUE ZAG', 1050], ['RED ZAG', 1300], ['TRI-COLOR UNITED', 800], ['TRI-COLOR ASCENT', 800], ['NEON UNITY', 1300], ['TRI-COLOR DYNAMICS', 1550], ['TRI-COLOR LEAGUE', 800], ['UNITY CROSS', 1050], ['TIGER TRIBE', 1800], ['PALM CITY', 1300], ['CHECK CITY', 800], ['BLACK STARS', 1550], ['WHITE LIONS', 1050], ['BLACK STARS II', 1550]],
       order: [4, 18, 7, 26, 33, 2, 29, 22, 16, 25, 3, 35, 20, 15, 37, 12, 30, 13, 36, 34, 8, 23, 28, 9, 11, 31, 19, 6, 14, 32, 21, 5, 27, 17, 24, 10, 38], pre: 'shirt', img: (n) => `koszulka_${String(n).padStart(2, '0')}.jpg?v=5`, off: 2, wear: 'shirt', t: ['SKLEP · KOSZULKI', 'SHOP · JERSEYS'], w: ['ZAŁOŻONA', 'WEARING'] },
-    boot: { list: [['JUNGLE GOLD', 3200], ['SWEET CANDY', 2400], ['SUNSET STRIPES', 2200], ['RED ZIGZAG', 2600], ['RAINBOW BLOCK', 2800], ['BLACK LION', 3600], ['GREEN GOTHIC', 3000], ['NAVY GRIFFIN', 3400], ['PHOENIX FIRE', 4500], ['OCEAN FADE', 1800], ['RUBY COMET', 2000], ['DOT STORM', 1600], ['PINK SUNRISE', 1800], ['GOLD WAVE', 2400], ['STAR DUST', 2600], ['ROYAL LEMON', 1900], ['FOREST FLAME', 2100], ['RED RAZOR', 2200], ['INFERNO', 4200], ['DEEP OCEAN', 2000], ['JADE DRAGON', 4800], ['RED STAR', 2700], ['ICE BLUE', 1500], ['FLOWER GARDEN', 2300], ['CHEESE BLAST', 1700], ['LAVA RUSH', 2500], ['PALM BEACH', 2900], ['CRIMSON SCRIPT', 3300], ['MANGO STRIPES', 2100], ['AUTUMN PIXEL', 1900], ['PINK SKULL', 3800]],
-      order: [24, 5, 20, 17, 1, 14, 22, 26, 19, 27, 31, 2, 30, 4, 15, 8, 6, 13, 12, 29, 11, 18, 28, 25, 3, 7, 10, 9, 23, 16, 21], pre: 'boot', img: (n) => `buty_${String(n).padStart(2, '0')}.jpg?v=1`, off: 1, wear: 'kboots', t: ['SKLEP · BUTY', 'SHOP · BOOTS'], w: ['ZAŁOŻONE', 'WEARING'] } };
+    boot: { list: [['JUNGLE GOLD', 3200], ['SWEET CANDY', 2400], ['SUNSET STRIPES', 2200], ['RED ZIGZAG', 2600], ['RAINBOW BLOCK', 2800], ['BLACK LION', 3600], ['GREEN GOTHIC', 3000], ['NAVY GRIFFIN', 3400], ['PHOENIX FIRE', 4500], ['OCEAN FADE', 1800], ['RUBY COMET', 2000], ['DOT STORM', 1600], ['PINK SUNRISE', 1800], ['GOLD WAVE', 2400], ['STAR DUST', 2600], ['ROYAL LEMON', 1900], ['FOREST FLAME', 2100], ['RED RAZOR', 2200], ['INFERNO', 4200], ['DEEP OCEAN', 2000], ['JADE DRAGON', 4800], ['RED STAR', 2700], ['ICE BLUE', 1500], ['FLOWER GARDEN', 2300], ['CHEESE BLAST', 1700], ['LAVA RUSH', 2500], ['PALM BEACH', 2900], ['CRIMSON SCRIPT', 3300], ['MANGO STRIPES', 2100], ['AUTUMN PIXEL', 1900], ['PINK SKULL', 3800], ['GOLD DOLLAR', 3400], ['SHARK BITE', 2800], ['GEAR WORKS', 2200], ['STAR CANDY', 2000], ['SUNSET BLAZE', 2400], ['GREEN CROSS', 1700], ['RAINBOW RUN', 3000], ['CIRCUIT', 2600], ['NIGHT FLAME', 3200], ['LEMON DOTS', 1800], ['GOLD STARS', 3600], ['TIGER STRIPE', 2300], ['VIOLET LINES', 1900], ['FOREST M', 2100], ['PIXEL STORM', 2700], ['PURPLE RAIN', 1900], ['BIG WAVE', 2500], ['SEA GLASS', 2000], ['JUNGLE WINGS', 3100]],
+      order: [24, 5, 44, 20, 48, 50, 41, 45, 35, 36, 17, 38, 1, 14, 22, 26, 49, 19, 43, 33, 27, 31, 2, 30, 4, 15, 8, 6, 13, 47, 12, 46, 39, 29, 32, 11, 18, 28, 34, 25, 42, 3, 7, 10, 9, 23, 37, 40, 16, 21], pre: 'boot', img: (n) => `buty_${String(n).padStart(2, '0')}.jpg?v=1`, off: 1, wear: 'kboots', t: ['SKLEP · BUTY', 'SHOP · BOOTS'], w: ['ZAŁOŻONE', 'WEARING'] },
+    ball: { list: [['RAINBOW PATCH', 1500], ['FOLK NIGHT', 2200], ['PINK FOLK', 2000], ['RED GREEN', 1200], ['BLUE CUBES', 1800], ['HUMMINGBIRD', 2600], ['EMERALD FOLK', 2400]],
+      order: [6, 1, 4, 2, 7, 5, 3], pre: 'ball', img: (n) => `pilka_${String(n).padStart(2, '0')}.jpg?v=1`, off: 1, wear: 'kball', t: ['SKLEP · PIŁKI', 'SHOP · BALLS'], w: ['WYBRANA', 'IN USE'] } };
   window.JSHOP = (() => { let i = 0, cat = 'shirt'; const EN = () => window.LANG === 'en', C = () => CATS[cat], F = (k) => C().order[k];
     const id = (k) => C().pre + F(k), img = (k) => C().img(F(k)), item = (k) => C().list[F(k) - C().off];
     // all pictures of a category are fetched and decoded once, so flipping through is instant
@@ -1251,7 +1253,7 @@
       $('jimg').src = img(i); $('jname').textContent = name; $('jnum').textContent = `${i + 1}/${C().order.length}`; $('coinJ').textContent = P.coins;
       const inCart = (P.cart || []).includes(id(i)), fav = (P.fav || []).includes(id(i));
       b.className = 'jbuy' + (on || inCart ? ' eq' : '');
-      b.textContent = on ? C().w[EN() ? 1 : 0] : own ? (EN() ? 'WEAR' : 'ZAŁÓŻ') : inCart ? (EN() ? 'IN CART ✓' : 'W KOSZYKU ✓') : (EN() ? 'ADD TO CART ' : 'DO KOSZYKA ') + price;
+      b.textContent = on ? C().w[EN() ? 1 : 0] : own ? (cat === 'ball' ? (EN() ? 'USE' : 'WYBIERZ') : EN() ? 'WEAR' : 'ZAŁÓŻ') : inCart ? (EN() ? 'IN CART ✓' : 'W KOSZYKU ✓') : (EN() ? 'ADD TO CART ' : 'DO KOSZYKA ') + price;
       $('jheart').classList.toggle('on', fav);
       };
     const go = (d) => { const N = C().order.length; i = (i + d + N) % N; window.SZFX?.drip?.(); draw(); $('jimg').animate([{ transform: `translateX(${d * 24}px)`, opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 180, easing: 'steps(4)' }); };
@@ -1273,7 +1275,7 @@
   window.SFRONT = (() => { const F = $('sfront'), EN = () => window.LANG === 'en';
     const soon = () => { $('soont').textContent = EN() ? 'COMING SOON' : 'WKRÓTCE'; $('soons').textContent = EN() ? 'This part of the shop is still being built.' : 'Ta część sklepu jeszcze się buduje.'; $('soon').hidden = false; };
     F.querySelectorAll('.fcard').forEach((b) => (b.onclick = () => { F.querySelectorAll('.fcard').forEach((c) => c.classList.toggle('sel', c === b)); window.SZFX?.drip?.();
-      setTimeout(() => { if (b.dataset.k === 'shirts') window.JSHOP.open('shirt'); else if (b.dataset.k === 'boots') window.JSHOP.open('boot'); else soon(); }, 260); }));
+      setTimeout(() => { if (b.dataset.k === 'shirts') window.JSHOP.open('shirt'); else if (b.dataset.k === 'boots') window.JSHOP.open('boot'); else if (b.dataset.k === 'ball') window.JSHOP.open('ball'); else soon(); }, 260); }));
     $('fx').onclick = () => { F.hidden = true; window.SZ_REFRESH?.(); };
     const L2 = (pl, en) => (EN() ? en : pl), J = () => window.JSHOP;
     const badges = () => { const P = PROG.get(), c = (P.cart || []).length; $('fcartn').hidden = !c; $('fcartn').textContent = c; $('ffavdot').hidden = !(P.fav || []).length; $('coinF').textContent = P.coins; };
@@ -1614,7 +1616,7 @@
   document.getElementById('mvol').addEventListener('click', (e) => { e.stopPropagation(); MV.next(); }); MV.lbl();
 </script>
 <script src="./warsztat.js?v=9"></script>
-<script src="./room.js?v=9"></script><script src="./mieszkanie.js?v=25"></script>
+<script src="./room.js?v=10"></script><script src="./mieszkanie.js?v=25"></script>
 <script src="./rank.js?v=2"></script>
 <script src="./pen.js?v=16"></script>
 <script src="./lace.js"></script>

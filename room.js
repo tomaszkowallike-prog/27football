@@ -13,7 +13,7 @@
     <button class="parrow l" id="pleft" aria-label="${T('W lewo', 'Left')}"></button><button class="parrow r" id="pright" aria-label="${T('W prawo', 'Right')}"></button>
     <div class="ptitle" id="ptitle">${T('MÓJ POKÓJ', 'MY ROOM')}</div>
     <button class="pbtn" id="pback" style="left:2%;top:3%">${T('◀ SZATNIA', '◀ LOCKER ROOM')}</button><div class="phint" id="phint"></div></div>
-    <div id="pwar" hidden><div class="pwbox"><div class="pwtop"><b>${T('MOJA SZAFA', 'MY WARDROBE')}</b><button class="pwtab on" data-t="shirt">${T('KOSZULKI', 'JERSEYS')}</button><button class="pwtab" data-t="boots">${T('BUTY', 'BOOTS')}</button><button class="pwx" id="pwx">✕</button></div>
+    <div id="pwar" hidden><div class="pwbox"><div class="pwtop"><b>${T('MOJA SZAFA', 'MY WARDROBE')}</b><button class="pwtab on" data-t="shirt">${T('KOSZULKI', 'JERSEYS')}</button><button class="pwtab" data-t="boots">${T('BUTY', 'BOOTS')}</button><button class="pwtab" data-t="balls">${T('PIŁKI', 'BALLS')}</button><button class="pwx" id="pwx">✕</button></div>
       <div class="pwgrid" id="pwgrid"></div><p class="pwnote" id="pwnote"></p></div></div>`;
   document.body.appendChild(root);
 
@@ -88,6 +88,11 @@
         b.innerHTML = `<img src="${it.img}" alt=""><span>${it.name}</span><em>${on ? T('ZAŁOŻONA', 'WEARING') : T('ZAŁÓŻ', 'WEAR')}</em>`;
         b.onclick = () => { const P2 = window.PROG.get(); P2.shirt = P2.shirt === k ? null : k; window.PROG.save(); pick(); war(); }; grid.appendChild(b); });
       $('pwnote').textContent = list.length ? '' : T('Nie masz jeszcze koszulek. Kup je w sklepie.', 'No jerseys yet. Buy some in the shop.'); }
+    else if (tab === 'balls') { const list = (P.owned || []).filter((k) => /^ball\d+$/.test(k));
+      list.forEach((k) => { const it = window.JSHOP?.info(k); if (!it) return; const on = P.kball === k, b = document.createElement('button'); b.className = 'pwit' + (on ? ' on' : '');
+        b.innerHTML = `<img src="${it.img}" alt=""><span>${it.name}</span><em>${on ? T('WYBRANA', 'IN USE') : T('WYBIERZ', 'USE')}</em>`;
+        b.onclick = () => { const P2 = window.PROG.get(); P2.kball = P2.kball === k ? null : k; window.PROG.save(); pick(); war(); }; grid.appendChild(b); });
+      $('pwnote').textContent = list.length ? '' : T('Nie masz jeszcze piłek. Kup je w sklepie.', 'No balls yet. Buy some in the shop.'); }
     else { const list = (P.owned || []).filter((k) => /^boot\d+$/.test(k)); grid.className = 'pwgrid bt';
       // left: a small doodle icon; tapping it shows the boot you made in the workshop in the middle
       let mine = null; try { mine = P.myboot && localStorage.getItem('boot_mine'); } catch (e) {}
