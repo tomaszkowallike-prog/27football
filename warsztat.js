@@ -33,7 +33,12 @@
   const cfg = () => { const P = PROG().get(); P.boot = P.boot || { mat: 'skora', lay: 'fg', smat: 'plast', stud: '#d8d8e0', sole: '#ffffff', own: ['skora', 'fg', 'plast'], style: 0 }; return P.boot; };
   window.BOOT_BONUS = () => { if (!window.PROG) return [0, 0, 0, 0, 0]; const B = cfg(), o = { st: 0, pa: 0, dr: 0, ob: 0, sp: 0 };
     for (const x of [MATS.find((m) => m.id === B.mat), LAYS.find((m) => m.id === B.lay), SMAT.find((m) => m.id === B.smat)]) if (x) for (const k in x.b) o[k] += x.b[k];
-    if (B.style) o.dr += 0.5; return SK.map((k) => o[k]); };
+    if (B.style) o.dr += 0.5;
+    // boots from the shop replace the workshop boot's bonus; a ball from the shop adds its own
+    const P = PROG().get(), SI = window.SHOPINFO, m = /^boot(\d+)$/.exec(P.kboots || ''), mb = /^ball(\d+)$/.exec(P.kball || '');
+    if (m && SI?.boot?.[+m[1] - 1]) { for (const k of SK) o[k] = 0; for (const k in SI.boot[+m[1] - 1].b) o[k] += SI.boot[+m[1] - 1].b[k]; }
+    if (mb && SI?.ball?.[+mb[1] - 1]) for (const k in SI.ball[+mb[1] - 1].b) o[k] += SI.ball[+mb[1] - 1].b[k];
+    return SK.map((k) => o[k]); };
 
   // ---- canvases
   const load = (src) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = src; });

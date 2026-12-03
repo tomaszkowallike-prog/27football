@@ -813,6 +813,18 @@
   #wedit #wstats { top: auto; bottom: 10%; width: 23%; gap: 3px 10px; padding: 9px 10px; font-size: clamp(7px, .9vw, 10px); line-height: 1.35; }
   #wedit #wstats h5 { font-size: clamp(8px, 1vw, 11px); margin-bottom: 5px; }
   #wedit #wpart { color: #fff; text-shadow: 2px 2px 0 var(--wd), -1px -1px 0 var(--wd); }
+  /* shop item card: material and bonus under the picture, and a story window on a button */
+  #jshop .jinfo { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; padding: .4% 3% 0; min-height: 1.6em; font: 500 clamp(11px, 1.4vw, 16px) "Pixelify Sans", monospace; color: #3a2a6a; }
+  #jshop .jinfo .mat { color: #6a4a9a; } #jshop .jinfo .bon { font: clamp(7px, .9vw, 11px) "Press Start 2P", monospace; color: #fff; background: #2fbf4a; padding: .45em .6em .35em; box-shadow: inset 0 0 0 2px #1a1030; }
+  #jshop .jinfo .bon.none { background: #b8b4c8; }
+  #jshop .jinfo button { font: clamp(7px, .9vw, 11px) "Press Start 2P", monospace; padding: .55em .8em .45em; color: #1a1030; background: #ffd21a; border: 0; box-shadow: inset 0 0 0 2px #1a1030, 0 3px 0 #1a1030; cursor: pointer; }
+  #jshop .jinfo button:active { transform: translateY(2px); box-shadow: inset 0 0 0 2px #1a1030; }
+  #jshop .jstory { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(80%, 620px); z-index: 3; padding: 20px 22px 18px; text-align: center; color: #3a1270; clip-path: var(--notch);
+    background: repeating-linear-gradient(135deg, #fff2c8 0 14px, #ffe6a0 14px 28px); background-size: 39.6px 39.6px; animation: grslide 3s linear infinite;
+    box-shadow: inset 0 0 0 4px #ff8a1a, inset 0 0 0 8px #3a1270, inset 0 0 0 11px #ff5aa0; font: 500 clamp(13px, 1.7vw, 18px) "Pixelify Sans", monospace; line-height: 1.45; }
+  #jshop .jstory[hidden] { display: none; } #jshop .jstory h4 { margin: 4px 30px 10px; font: 400 clamp(10px, 1.4vw, 15px) "Press Start 2P", monospace; color: #8a2ad8; text-shadow: 2px 2px 0 #fff; }
+  #jshop .jstory .mat { display: block; margin-top: 10px; font-size: .85em; color: #6a4a9a; }
+  #jshop .jstory .x { position: absolute; right: 14px; top: 14px; width: 30px; height: 30px; padding: 0; border: 0; background: #ff4a4a; color: #fff; font: 11px "Press Start 2P", monospace; box-shadow: inset 0 0 0 3px #1a1030; cursor: pointer; }
 </style>
 <script src="./lang.js?v=20"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }</script>
@@ -950,6 +962,7 @@
 <div id="jshop" hidden><div class="side90 l dark"></div><div class="side90 r dark"></div><div class="jbox">
   <div class="jtop"><button class="jback" id="jback" aria-label="Wróć do sklepu"></button><b class="jtitle" id="jtitle">SKLEP · KOSZULKI</b><span class="coin" id="coinJ">0</span><button class="jexit" id="jx" aria-label="Wyjdź ze sklepu">⏻ <span id="jxt">WYJDŹ</span></button></div>
   <div class="jstage"><button class="jarrow l" id="jprev" aria-label="Poprzednia"></button><img id="jimg" alt="Koszulka"><button class="jarrow r" id="jnext" aria-label="Następna"></button></div>
+  <div class="jinfo" id="jinfo"></div><div class="jstory" id="jstory" hidden></div>
   <div class="jbar"><span class="jnum" id="jnum">1/37</span><b class="jname" id="jname"></b><button class="jheart" id="jheart" aria-label="Ulubione"></button><button class="jbuy" id="jbuy">KUP</button></div></div></div>
 <div id="pprof" hidden><div class="ppb"><button class="ppx" id="ppx">✕</button><h3 id="pph"></h3>
   <div class="pprow"><small id="ppnl">IMIE</small><button class="ppname" id="ppname"></button><button class="g" id="ppdef">DOMYSLNE</button></div>
@@ -1384,7 +1397,14 @@
       const inCart = (P.cart || []).includes(id(i)), fav = (P.fav || []).includes(id(i));
       b.className = 'jbuy' + (on || inCart ? ' eq' : '');
       b.textContent = on ? C().w[EN() ? 1 : 0] : own ? (cat === 'ball' ? (EN() ? 'USE' : 'WYBIERZ') : EN() ? 'WEAR' : 'ZAŁÓŻ') : inCart ? (EN() ? 'IN CART ✓' : 'W KOSZYKU ✓') : (EN() ? 'ADD TO CART ' : 'DO KOSZYKA ') + price;
-      $('jheart').classList.toggle('on', fav);
+      $('jheart').classList.toggle('on', fav); $('jstory').hidden = true;
+      // the card: material and bonus (boots and balls), and the story button
+      const SI = window.SHOPINFO?.[cat]?.[F(i) - C().off], SKN = EN() ? { st: 'SHOOTING', pa: 'PASSING', dr: 'DRIBBLING', ob: 'DEFENCE', sp: 'SPEED' } : { st: 'STRZAŁ', pa: 'PODANIE', dr: 'DRYBLING', ob: 'OBRONA', sp: 'PRĘDKOŚĆ' };
+      if (!SI) { $('jinfo').innerHTML = ''; } else {
+        const bon = SI.b ? Object.entries(SI.b).map(([k2, v]) => `<span class="bon">+${v} ${SKN[k2]}</span>`).join('') : '';
+        $('jinfo').innerHTML = (SI.m ? `<span class="mat">${SI.m[EN() ? 1 : 0]}</span>` : '') + bon + `<button id="jhist">${EN() ? 'STORY' : 'HISTORIA'}</button>`;
+        $('jhist').onclick = () => { window.SZFX?.drip?.(); $('jstory').innerHTML = `<button class="x" id="jsx" aria-label="X">X</button><h4>${name}</h4>${SI.h[EN() ? 1 : 0]}${SI.m ? `<span class="mat">${EN() ? 'Made of' : 'Materiał'}: ${SI.m[EN() ? 1 : 0]}${SI.b ? ' · ' + (EN() ? 'bonus for the captain in matches' : 'premia dla kapitana w meczach') : ''}</span>` : ''}`; $('jstory').hidden = false;
+          $('jsx').onclick = () => { window.SZFX?.beep?.(); $('jstory').hidden = true; }; }; }
       };
     const go = (d) => { const N = C().order.length; i = (i + d + N) % N; window.SZFX?.drip?.(); draw(); $('jimg').animate([{ transform: `translateX(${d * 24}px)`, opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 180, easing: 'steps(4)' }); };
     $('jprev').onclick = () => go(-1); $('jnext').onclick = () => go(1);
@@ -1762,7 +1782,7 @@
 <script>
   document.getElementById('mvol').addEventListener('click', (e) => { e.stopPropagation(); MV.next(); }); MV.lbl();
 </script>
-<script src="./warsztat.js?v=11"></script>
+<script src="./shopinfo.js?v=1"></script><script src="./warsztat.js?v=12"></script>
 <script src="./room.js?v=12"></script><script src="./mail.js?v=2"></script><script src="./mieszkanie.js?v=32"></script>
 <script src="./rank.js?v=2"></script>
 <script src="./pen.js?v=16"></script>
