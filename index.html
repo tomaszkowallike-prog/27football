@@ -1677,7 +1677,7 @@
     $('coinHit').addEventListener('click', (e) => { e.stopPropagation(); FX.coin(); const box = $('coinL').parentNode;
       for (let j = 0; j < 4; j++) { const c = document.createElement('div'); c.className = 'coinfly'; c.style.left = '79.5%'; c.style.top = '4.4%'; box.appendChild(c); const dx = (j - 1.5) * 18, h = 40 + j % 2 * 18;
         c.animate([{ transform: 'translate(0,0) scaleX(1)' }, { transform: `translate(${dx * .5}px, -${h}px) scaleX(.2)`, offset: .45 }, { transform: `translate(${dx}px, -${h * .6}px) scaleX(1)`, offset: .7 }, { transform: `translate(${dx * 1.2}px, 30px) scaleX(.3)`, opacity: 0 }], { duration: 700 + j * 60, delay: j * 50, easing: 'steps(12)', fill: 'backwards' }).onfinish = () => c.remove(); }
-      $('coinL').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'steps(4)' }); });
+      $('coinL').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'steps(4)' }); setTimeout(() => window.MIESZK?.coins?.(), 420); });
     // the team dog: sits by the ball, scratches, yawns, lies down for a nap; a tap makes it hop with its tongue out
     { const dog = $('dog'); let t = 0, i = 0;
       const SEQ = [[0, 1800], [3, 900], [0, 700], [1, 1700, 'scr'], [0, 600], [2, 1200], [6, 1100], [5, 800], [4, 4200], [0, 900], [7, 1400], [1, 1200, 'scr'], [4, 3000]];
@@ -1809,8 +1809,8 @@
   document.getElementById('mvol').addEventListener('click', (e) => { e.stopPropagation(); MV.next(); }); MV.lbl();
 </script>
 <script src="./shopinfo.js?v=1"></script><script src="./warsztat.js?v=12"></script>
-<script src="./room.js?v=12"></script><script src="./mail.js?v=3"></script><script src="./mieszkanie.js?v=35"></script>
-<script src="./rank.js?v=3"></script>
+<script src="./room.js?v=12"></script><script src="./mail.js?v=3"></script><script src="./mieszkanie.js?v=36"></script>
+<script src="./rank.js?v=4"></script>
 <script src="./pen.js?v=16"></script>
 <script src="./lace.js"></script>
 <script src="./caps.js?v=3"></script>

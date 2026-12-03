@@ -17,7 +17,7 @@
   css.textContent = `
   #flat { position: fixed; inset: 0; z-index: 30; background: #111522; color: #fff; font: 700 14px "Pixelify Sans", monospace; display: flex; flex-direction: column; align-items: center; overflow: hidden; user-select: none; }
   #flat[hidden], #flat [hidden] { display: none !important; }
-  #flat .fh { width: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 4px 10px 4px 8px; min-height: 40px; background: #2a1858; box-shadow: inset 0 -3px 0 #1a0f3a; flex-wrap: wrap; }
+  #flat .fh { width: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 4px 10px 4px 8px; min-height: 40px; background: repeating-linear-gradient(135deg, #2f1c64 0 14px, #26164f 14px 28px) 0 0 / 39.6px 39.6px; animation: fpstr 3s linear infinite; box-shadow: inset 0 -3px 0 #1a0f3a; flex-wrap: wrap; }
   #flat .fhud { position: relative; width: 460px; aspect-ratio: 2172 / 275; max-width: calc(100vw - 130px); height: auto; background: url(mieszkanie/hud_empty.webp?v=1) 0 0 / 100% 100%; image-rendering: pixelated; }
   #flat .fhud i { position: absolute; inset: 0; background: url(mieszkanie/hud_full.webp?v=1) 0 0 / 100% 100%; image-rendering: pixelated; transition: clip-path .4s steps(3); }
   @media (max-height: 420px) { #flat .fhud { width: 400px; } }
@@ -82,8 +82,9 @@
   #flatpick, #flattired { position: fixed; inset: 0; z-index: 45; background: #090d19e0; display: grid; place-items: center; font: 700 16px "Pixelify Sans", monospace; color: #fff; }
   #flatpick[hidden], #flattired[hidden], #pcwin[hidden] { display: none; }
   #flatpick .fp, #flattired .fp { position: relative; width: min(92%, 440px); padding: 22px 22px 18px; text-align: center; clip-path: var(--notch, none);
-    background: repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 10px, transparent 10px 20px), linear-gradient(#3a1f7a, #1c1450 60%, #120d36);
-    box-shadow: inset 0 0 0 4px #ffd21a, inset 0 0 0 8px #1a1030, inset 0 0 0 11px #ff5aa0, inset 0 -14px 0 11px rgba(0,0,0,.25); animation: fpin .3s steps(5) both; }
+    background: repeating-linear-gradient(135deg, rgba(255,255,255,.09) 0 14px, transparent 14px 28px) 0 0 / 39.6px 39.6px, linear-gradient(#3a1f7a, #1c1450 60%, #120d36);
+    box-shadow: inset 0 0 0 4px #ffd21a, inset 0 0 0 8px #1a1030, inset 0 0 0 11px #ff5aa0, inset 0 -14px 0 11px rgba(0,0,0,.25); animation: fpin .3s steps(5) both, fpstr 3s linear infinite; }
+  @keyframes fpstr { to { background-position: -39.6px 0, 0 0; } }
   @keyframes fpin { from { transform: scale(.3); } }
   #flattired p { font: 400 15px 'Pixelify Sans', monospace; color: #f4ecff; line-height: 1.4; margin: 0 0 6px; }
   #flatpick h2, #flattired h2 { margin: 4px 0 16px; font: 400 clamp(14px, 2.6vw, 20px) "Press Start 2P", monospace; color: #ffd21a; text-shadow: 3px 3px 0 #1a1030; letter-spacing: 1px; }
@@ -112,6 +113,11 @@
   #pcwin .en2 { left: 25%; top: 34%; width: 50%; height: 12%; background: #142a6e; color: #fff; }
   #retroFrame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 70; background: #111; }`;
   document.head.appendChild(css);
+  // the coin window also opens from the locker room: the same pink panel, outside the flat (#coinov)
+  { const want = /\.(fpanel|fcoin|fcoinbig|fstat|fchart|fcd|fcb)\b/, out = [];
+    css.textContent.replace(/#flat [^{}@]*\{[^}]*\}/g, (r) => { const sel = r.slice(0, r.indexOf('{')); if (want.test(sel) && !/\.side|fscene/.test(sel)) out.push(r.replaceAll('#flat ', '#coinov ')); return r; });
+    const c2 = document.createElement('style'); c2.textContent = out.join('\n') + `
+    #coinov { position: fixed; inset: 0; z-index: 60; background: #090d19d9; display: grid; place-items: center; padding: 10px; font: 700 14px "Pixelify Sans", monospace; } #coinov[hidden] { display: none; }`; document.head.appendChild(c2); }
 
   const root = document.createElement('div'); root.id = 'flat'; root.hidden = true;
   root.innerHTML = `<div class="fh"><button class="fback" id="fback"></button><div class="finfo" id="finfo"></div><div class="fhud" id="fhud"><i id="fben"></i><i id="fbhy"></i><i id="fbhu"></i><i id="fbstr"></i></div></div>
@@ -166,16 +172,18 @@
     const rd = document.getElementById('fiReady'), tiredNow = S.en < TIRED; rd.className = 'fready' + (tiredNow ? ' no' : ''); rd.textContent = tiredNow ? T('ODPOCZNIJ!', 'REST!') : T('MECZ ✓', 'MATCH ✓'); };
 
   // the coin chip only shows the balance; a tap opens what was earned and spent (the shop itself is on the computer)
-  const coinPanel = () => { const P = window.PROG?.get?.() || { coins: 0 }, L = P.led || { e: 0, s: 0, d: {} }, today = dayNo(), r = L.d[today] || [0, 0];
+  const coinOv = (title, body) => { let o = document.getElementById('coinov'); if (!o) { o = document.createElement('div'); o.id = 'coinov'; document.body.appendChild(o); o.addEventListener('pointerdown', (e) => { if (e.target === o) o.hidden = true; }); }
+    o.innerHTML = `<div class="fpanel"><button class="fpx" aria-label="X">X</button><h2>${title}</h2>${body}</div>`; o.hidden = false; o.querySelector('.fpx').onclick = () => { tone(660, 0.05); o.hidden = true; }; };
+  const coinPanel = (where) => { const P = window.PROG?.get?.() || { coins: 0 }, L = P.led || { e: 0, s: 0, d: {} }, today = dayNo(), r = L.d[today] || [0, 0];
     const days = Array.from({ length: 7 }, (_, i) => { const k = today - 6 + i; return [k, L.d[k] || [0, 0]]; }), mx = Math.max(10, ...days.map(([, v]) => Math.max(v[0], v[1])));
     const WD = [['ND', 'SU'], ['PN', 'MO'], ['WT', 'TU'], ['ŚR', 'WE'], ['CZ', 'TH'], ['PT', 'FR'], ['SB', 'SA']];
     const bars = days.map(([k, v]) => { const wd = WD[new Date(k * 864e5).getUTCDay()][EN() ? 1 : 0];
       return `<div class="fcd"><div class="fcb"><i style="height:${Math.round(v[0] / mx * 100)}%"></i><i class="sp" style="height:${Math.round(v[1] / mx * 100)}%"></i></div><b>${wd}</b></div>`; }).join('');
     const row = (n, v, c) => `<span></span><span>${n}</span><span style="color:${c}">${v}</span>`;
-    panel(T('MONETY', 'COINS'), `<div class="fcoinbig"><i class="fcoin"></i>${P.coins}</div>
+    (where === 'szatnia' ? coinOv : panel)(T('MONETY', 'COINS'), `<div class="fcoinbig"><i class="fcoin"></i>${P.coins}</div>
       <div class="fstat">${row(T('Zarobione dziś', 'Earned today'), '+' + r[0], '#1a8a3a')}${row(T('Wydane dziś', 'Spent today'), '-' + r[1], '#d82a5a')}${row(T('Zarobione razem', 'Earned in total'), '+' + L.e, '#1a8a3a')}${row(T('Wydane razem', 'Spent in total'), '-' + L.s, '#d82a5a')}</div>
       <div class="fchart">${bars}</div><small><span style="color:#1a8a3a">■</span> ${T('zarobione', 'earned')} · <span style="color:#d82a5a">■</span> ${T('wydane', 'spent')} · ${T('ostatnie 7 dni', 'last 7 days')}</small>
-      <p>${T('Monety zdobywasz w meczach, treningach i zadaniach dnia. Sklep jest w komputerze.', 'You earn coins in matches, trainings and tasks of the day. The shop is on the computer.')}</p>`); };
+      <p>${T('Monety zdobywasz w meczach, treningach i zadaniach dnia. ' + (where === 'szatnia' ? 'Wydasz je w SKLEPIE obok.' : 'Sklep jest w komputerze.'), 'You earn coins in matches, trainings and tasks of the day. ' + (where === 'szatnia' ? 'Spend them in the SHOP next door.' : 'The shop is on the computer.'))}</p>`); };
   setInterval(() => { if (!document.getElementById('flat')?.hidden) info(); }, 15000);
 
   // ---- sound: soft square-wave blips ----
@@ -200,6 +208,10 @@
     { base: 473, poly: [[427, 450], [429, 441], [434, 443], [435, 433], [442, 428], [448, 434], [448, 442], [454, 437], [458, 445], [454, 453], [450, 458], [451, 469], [447, 475], [437, 475], [433, 469], [433, 457]] },
     { base: 131, poly: [[202, 83], [205, 70], [215, 72], [217, 58], [229, 54], [239, 62], [240, 72], [249, 69], [255, 82], [248, 94], [237, 101], [239, 120], [235, 130], [219, 130], [214, 120], [215, 102], [205, 95]] },
     { base: 246, poly: [[25, 201], [28, 189], [37, 192], [42, 180], [53, 177], [62, 186], [64, 193], [74, 190], [79, 202], [70, 215], [64, 221], [65, 237], [59, 246], [43, 246], [38, 237], [39, 222], [29, 215]] }];
+  const DKC = new Map(); let shadeNow = null;
+  const dk = (img) => { if (!shadeNow) return img; const k = img.src + shadeNow; let c = DKC.get(k); if (c) return c;
+    c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const q = c.getContext('2d'); q.drawImage(img, 0, 0);
+    q.globalCompositeOperation = 'source-atop'; q.fillStyle = shadeNow; q.fillRect(0, 0, c.width, c.height); DKC.set(k, c); return c; };
   let x = 395, y = 455, dir = 'back', flip = 1, keys = new Set(), target = null, night = false, busy = false, step = 0, last = 0, mode = '', timer = null, melody = 0, raf = 0;
   const nearest = () => spots.map((s) => [s, Math.hypot(x - s[1], y - s[2])]).sort((a, b) => a[1] - b[1])[0];
 
@@ -301,6 +313,7 @@
     { const flick = Math.random() < 0.06 ? 0.15 : 0.55 + Math.sin(t / 90) * 0.08 + Math.random() * 0.12, gl = g.createRadialGradient(104, 58, 2, 104, 58, 46);
       gl.addColorStop(0, `rgba(255,220,120,${flick})`); gl.addColorStop(0.5, `rgba(255,190,80,${flick * 0.35})`); gl.addColorStop(1, 'rgba(255,190,80,0)');
       g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = gl; g.fillRect(58, 12, 92, 92); g.restore(); }
+    shadeNow = night ? '#081333b9' : isNight() ? '#0813335a' : null;
     if (!night && isNight()) { g.fillStyle = '#0813335a'; g.fillRect(0, 0, 768, 512); }
     if (night) { g.fillStyle = '#081333b9'; g.fillRect(0, 0, 768, 512); g.fillStyle = '#f9e9a1'; g.beginPath(); g.arc(174, 35, 7, 0, 7); g.fill(); }
     for (const [a, b, w, h] of doors) if (Math.hypot(x - a, y - b) < 55) { g.fillStyle = '#95633e'; g.fillRect(a - w / 2, b - h / 2, w, h); g.fillStyle = '#dca96c'; g.fillRect(a - w / 2, b - h / 2, 3, h); g.fillStyle = '#40271e'; g.fillRect(a - w / 2 + 3, b - h / 2, 4, h); }
@@ -308,8 +321,9 @@
     const bob = moving ? Math.round(Math.sin(t / 65) * 2) : 0; g.save(); g.translate(Math.round(x), Math.round(y + bob));
     const arr = dir === 'side' ? (flip === 1 ? sprites.side : sprites.left) : sprites[dir], f = arr[moving ? Math.floor(t / 125) % arr.length : 0];
     if (f.naturalWidth) g.drawImage(f, -36, -68, 72, 72); else if (hero.naturalWidth) g.drawImage(hero, -23, -67, 46, 67); g.restore();
-    if (bg.naturalWidth) { if (y < 230 && x > 400 && x < 535 && tvLayer.naturalWidth) g.drawImage(tvLayer, 0, 0); if (y < 275 && x > 85 && x < 295 && sofaLayer.naturalWidth) g.drawImage(sofaLayer, 0, 0);
-      for (const p of occl) if (y < p.base && y > p.base - 65) { g.save(); g.beginPath(); p.poly.forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b))); g.closePath(); g.clip(); g.drawImage(bg, 0, 0); g.restore(); } }
+    // the pieces drawn over the boy (sofa, TV, plants) get the same night shade as the rest of the room
+    if (bg.naturalWidth) { if (y < 230 && x > 400 && x < 535 && tvLayer.naturalWidth) g.drawImage(dk(tvLayer), 0, 0); if (y < 275 && x > 85 && x < 295 && sofaLayer.naturalWidth) g.drawImage(dk(sofaLayer), 0, 0);
+      for (const p of occl) if (y < p.base && y > p.base - 65) { g.save(); g.beginPath(); p.poly.forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b))); g.closePath(); g.clip(); g.drawImage(dk(bg), 0, 0); g.restore(); } }
     const [s, dist] = nearest(); $('fhint').textContent = dist < 50 ? T(...s[0]) : T('Podejdź do przedmiotu', 'Walk up to something'); $('fact').classList.toggle('near', dist < 50);
     if (dist < 50 && $('fmodal').hidden) { const ax = Math.round(s[1]), ay = Math.round(s[2] - 62 + Math.sin(t / 160) * 4);   // a bouncing pixel arrow over the thing you can use
       g.fillStyle = '#111'; g.fillRect(ax - 10, ay - 4, 20, 8); g.fillRect(ax - 8, ay + 4, 16, 4); g.fillRect(ax - 6, ay + 8, 12, 4); g.fillRect(ax - 4, ay + 12, 8, 4); g.fillRect(ax - 2, ay + 16, 4, 3);
@@ -352,5 +366,5 @@
     tired.hidden = false; $('ftgo').onclick = open; $('ftx').onclick = () => { tired.hidden = true; }; };
 
   hud();
-  window.MIESZK = { open, close, choose, afterMatch, isTired, tiredMsg, showWin, get stats() { return { ...S }; } };
+  window.MIESZK = { coins: () => coinPanel('szatnia'), open, close, choose, afterMatch, isTired, tiredMsg, showWin, get stats() { return { ...S }; } };
 })();
