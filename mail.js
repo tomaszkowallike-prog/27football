@@ -98,18 +98,18 @@
   document.body.appendChild(root);
   // the game's own colourful keyboard (the same as in the shop), instead of the phone's keyboard
   let field = null, upper = false;
-  const KROWS = () => [['1','2','3','4','5','6','7','8','9','0','BS'], ['Q','W','E','R','T','Y','U','I','O','P'], ['A','S','D','F','G','H','J','K','L','RET'], ['Z','X','C','V','B','N','M',',','.','!','?'],
-    ...(EN() ? [] : [['Ą','Ć','Ę','Ł','Ń','Ó','Ś','Ź','Ż']]), ['SH','SP',':)']];
+  // the same keyboard as in the shop: capitals, five rows
+  const KROWS = () => [['1','2','3','4','5','6','7','8','9','0','BS'], ['Q','W','E','R','T','Y','U','I','O','P'], ['A','S','D','F','G','H','J','K','L','RET'], ['Z','X','C','V','B','N','M','!','?'], ['CLR','SP','.']];
   const KCOL = ['#ff4fb8', '#3ce6c8', '#ffe14a', '#a46ef0', '#7ad0ff', '#ff8a3a', '#b4f04a'];
-  const klab = (k) => ({ BS: '←', RET: 'ENTER', SP: T('SPACJA', 'SPACE'), SH: upper ? 'ABC' : 'abc' }[k] || (k.length === 1 && !upper ? k.toLowerCase() : k));
-  const keys = () => { $('pmkeys').innerHTML = KROWS().map((r, ri) => `<div class="pmrow">${r.map((k, ci) => `<button class="pmkey${k === 'SP' ? ' sp' : k === 'RET' ? ' w3' : k === 'BS' || k === 'SH' ? ' w2' : ''}${k === 'SH' && upper ? ' on' : ''}" data-k="${k}" style="--k:${KCOL[(ri * 3 + ci * 5) % KCOL.length]}">${klab(k)}</button>`).join('')}</div>`).join('');
+  const klab = (k) => ({ BS: '←', RET: 'ENTER', SP: T('SPACJA', 'SPACE'), CLR: T('CZYŚĆ', 'CLEAR') }[k] || k);
+  const keys = () => { $('pmkeys').innerHTML = KROWS().map((r, ri) => `<div class="pmrow">${r.map((k, ci) => `<button class="pmkey${k === 'SP' ? ' sp' : k === 'RET' || k === 'CLR' ? ' w3' : k === 'BS' ? ' w2' : ''}" data-k="${k}" style="--k:${KCOL[(ri * 3 + ci * 5) % KCOL.length]}">${klab(k)}</button>`).join('')}</div>`).join('');
     $('pmkeys').querySelectorAll('.pmkey').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.add('dn'); setTimeout(() => b.classList.remove('dn'), 110); kpress(b.dataset.k); })); };
   const ins = (s) => { const f = field; if (!f) return; const a = f.selectionStart ?? f.value.length, b = f.selectionEnd ?? a; if (f.maxLength > 0 && f.value.length - (b - a) + s.length > f.maxLength) return; f.setRangeText(s, a, b, 'end'); f.dispatchEvent(new Event('input')); };
-  const kpress = (k) => { (window.KCLICK || key)(['SP', 'RET', 'BS', 'SH'].includes(k)); const f = field; if (!f) return;
+  const kpress = (k) => { (window.KCLICK || key)(['SP', 'RET', 'BS', 'CLR'].includes(k)); const f = field; if (!f) return;
     if (k === 'BS') { const a = f.selectionStart, b = f.selectionEnd; if (a !== b) f.setRangeText('', a, b, 'end'); else if (a > 0) f.setRangeText('', a - 1, a, 'end'); f.dispatchEvent(new Event('input')); }
     else if (k === 'RET') { if (f.tagName === 'TEXTAREA') ins('\n'); else { const ta = $('pmtxt'); if (ta) useField(ta); } }
-    else if (k === 'SP') ins(' '); else if (k === 'SH') { upper = !upper; keys(); }
-    else ins(k.length === 1 && !upper ? k.toLowerCase() : k); };
+    else if (k === 'SP') ins(' '); else if (k === 'CLR') { f.value = ''; f.dispatchEvent(new Event('input')); }
+    else ins(k); };
   const showKbd = (on) => { $('pmkbd').hidden = !on; root.classList.toggle('kb', on); $('pmkhide').textContent = T('▼ SCHOWAJ KLAWIATURĘ', '▼ HIDE KEYBOARD'); };
   const useField = (f) => { field = f; f.setAttribute('inputmode', 'none'); showKbd(true); try { f.focus({ preventScroll: true }); } catch (e) {} };
   $('pmkhide').onclick = () => { click(); showKbd(false); };
