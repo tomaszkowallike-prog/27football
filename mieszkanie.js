@@ -67,7 +67,11 @@
   #flat .fpanel button:active { transform: translateY(3px); }
   #flat .fpanel .fpx { position: absolute; right: 16px; top: 16px; margin: 0; width: 30px; height: 30px; padding: 0; --b: #ff4a4a; color: #fff; font-size: 12px; text-shadow: 1px 1px 0 #7a0a0a; z-index: 2; }
   #flat .fpanel p, #flat .fpanel small { color: #4a1a7a; } #flat .fpanel #fcount { font: 400 13px "Press Start 2P", monospace; color: #8a2ad8; }
-  #flat .fscene { position: relative; display: grid; place-items: center; background: #fff; min-height: 90px; font-size: 40px; margin: 0 0 8px; box-shadow: inset 0 0 0 3px #3a1270, 0 4px 0 rgba(58,18,112,.25); }
+  #flat .fscene { position: relative; display: grid; place-items: center; background: #fff; min-height: 60px; font-size: 40px; margin: 0 0 8px; box-shadow: inset 0 0 0 3px #3a1270, 0 4px 0 rgba(58,18,112,.25); }
+  #flat .fpanel.side { width: min(96%, 820px); display: grid; grid-template-columns: 1.2fr 1fr; column-gap: 16px; align-items: center; align-content: center; }
+  #flat .fpanel.side > * { grid-column: 2; } #flat .fpanel.side > .fscene { grid-column: 1; grid-row: 1 / span 30; margin: 0; align-self: stretch; }
+  #flat .fpanel.side > h2 { margin: 6px 30px 10px; } #flat .fpanel.side > button:not(.fpx) { justify-self: center; }
+  #flat .fpanel.side .fscene img { max-height: 70vh; } #flat .fpanel.side .fscene { background: #0e0a26; }
   #flat .fscene img { max-width: 100%; max-height: 42vh; image-rendering: pixelated; display: block; }
   #flat .fstat { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; align-items: center; text-align: left; margin: 6px 0; padding: 10px 12px; background: #fff8; box-shadow: inset 0 0 0 2px #ff9ac8; }
   #flat .fcoinbig { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 0 0 8px; font: 400 22px "Press Start 2P", monospace; color: #b07800; text-shadow: 2px 2px 0 #fff; } #flat .fcoinbig .fcoin { width: 18px; height: 18px; }
@@ -201,7 +205,13 @@
 
   // ---- the panel for every action ----
   const closeP = () => { if (busy) return; clearInterval(timer); $('fmodal').hidden = true; mode = ''; keys.clear(); };
-  const panel = (title, body, noClose) => { keys.clear(); target = null; $('fpanel').innerHTML = `${noClose ? '' : '<button class="fpx" id="fpx" aria-label="X">X</button>'}<h2>${title}</h2>${body}`; $('fmodal').hidden = false; if (!noClose) $('fpx').onclick = closeP; };
+  const panel = (title, body, noClose) => { keys.clear(); target = null; $('fpanel').innerHTML = `${noClose ? '' : '<button class="fpx" id="fpx" aria-label="X">X</button>'}<h2>${title}</h2>${body}`; $('fmodal').hidden = false; if (!noClose) $('fpx').onclick = closeP; fitP(); };
+  // a low phone screen: the picture gets smaller until the whole window fits, so nothing has to be scrolled
+  const fitP = () => { const P = $('fpanel'), im = P.querySelector('.fscene img');
+    P.classList.toggle('side', !!P.querySelector('.fscene') && innerWidth > innerHeight * 1.3 && innerHeight < 620); if (!im) return;
+    const go = () => { im.style.maxHeight = ''; const over = P.scrollHeight - P.clientHeight; if (over > 0) im.style.maxHeight = Math.max(60, im.getBoundingClientRect().height - over - 2) + 'px'; };
+    if (im.complete) go(); else im.addEventListener('load', go, { once: true }); };
+  addEventListener('resize', () => { if (!$('fmodal')?.hidden) fitP(); });
   const btn = (id, label) => `<button id="${id}">${label}</button>`;
   const scene = (src) => `<div class="fscene">${src.length < 4 ? src : `<img src="${src}" alt="">`}</div>`;
   const task = (title, body, ms, done) => { busy = true; panel(title, body, true); setTimeout(() => { done(); busy = false; save(); closeP(); tone(660, 0.2); }, ms); };
