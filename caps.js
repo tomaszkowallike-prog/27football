@@ -24,7 +24,7 @@
   const TRACK = [[450, 1200], [800, 1210], [1000, 1080], [1050, 880], [1200, 710], [1450, 690], [1600, 850], [1650, 1050], [1850, 1185],
     [2050, 1110], [2110, 960], [2160, 885]];
   const HALF = 62, CAP = 26, FIN = TRACK[TRACK.length - 1];
-  const OUT = HALF - CAP * 0.6;   // a cap may touch the line and stand a little on it (its middle stays inside the lane); further out is out
+  const OUT = HALF - CAP * 0.6 + 3;   // the dark rim of a cap may lie on the line or past it, but its light inner circle (radius 0.6 of the cap) may only touch the line
   const cum = [0]; for (let i = 1; i < TRACK.length; i++) cum.push(cum[i - 1] + Math.hypot(TRACK[i][0] - TRACK[i - 1][0], TRACK[i][1] - TRACK[i - 1][1]));
   const TOTAL = cum[cum.length - 1];
   const nearestOn = (x, y) => { let bd = 1e9, bs = 0, bp = null;
