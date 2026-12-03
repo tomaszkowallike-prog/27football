@@ -343,13 +343,54 @@
   };
   const txt = (s, x, y, size, col = '#fff', align = 'center') => { g.font = `700 ${size}px "Pixelify Sans", monospace`; g.textAlign = align; g.textBaseline = 'middle';
     g.fillStyle = '#000'; for (const [a, b] of [[2, 2], [-2, 2], [2, -2], [-2, -2], [0, 3]]) g.fillText(s, x + a, y + b); g.fillStyle = col; g.fillText(s, x, y); };
+
+  // ---- pixel cards (like the GOOOL letters in a match), power icons, team crests ----
+  const GC = ['#ff4a4a', '#ffb21a', '#ffe14a', '#5be36e', '#4aa8ff', '#c070ff', '#ff5aa0'];
+  const PS = (px) => `400 ${px}px "Press Start 2P", monospace`;
+  // a row of flipping letter cards; age = seconds since it appeared; style: 'goal' (rainbow) or a power {col, ink}
+  const cards = (str, cx, cy, age, style) => { const ch = [...str], n = ch.length, gap = 4;
+    const cw = Math.min(style === 'goal' ? 46 : 28, Math.floor((style === 'goal' ? W - 40 : W - 240) / n) - gap), chh = Math.round(cw * 1.3), tot = n * (cw + gap) - gap; let x = Math.round(cx - tot / 2);
+    g.save(); g.imageSmoothingEnabled = false;
+    ch.forEach((c, i) => { const t = age - i * 0.07; if (t < 0) { x += cw + gap; return; } const k = Math.min(1, t / 0.24), sx = k < 0.5 ? 1 - k * 2 : (k - 0.5) * 2;
+      const bob = t > 0.6 && Math.floor(age * 4 + i) % 2 ? -3 : 0, y = Math.round(cy - chh / 2 + bob), w = Math.max(2, Math.round(cw * sx)), xx = x + Math.round((cw - w) / 2);
+      if (c !== ' ') { const face = k >= 0.5, fill = style === 'goal' ? GC[i % GC.length] : style.col;
+        g.fillStyle = '#000'; g.fillRect(xx + 4, y + 4, w, chh); g.fillRect(xx - 3, y - 3, w + 6, chh + 6);
+        g.fillStyle = face ? (style === 'goal' ? '#fff' : style.ink || '#1a1030') : '#1c3c8a'; g.fillRect(xx - 1, y - 1, w + 2, chh + 2);
+        g.fillStyle = face ? fill : '#2a54b8'; g.fillRect(xx + 2, y + 2, w - 4, chh - 4);
+        if (face) { g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(xx + 2, y + 2, w - 4, Math.round(chh * 0.12)); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(xx + 2, y + chh - 2 - Math.round(chh * 0.1), w - 4, Math.round(chh * 0.1));
+          if (sx > 0.6) { g.font = PS(Math.round(cw * 0.6)); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(c, x + cw / 2 + 2, y + chh / 2 + 3);
+            g.fillStyle = style === 'goal' ? '#fff' : '#fff'; g.fillText(c, x + cw / 2, y + chh / 2 + 1); } } }
+      x += cw + gap; });
+    g.restore(); };
+  // 10x10 pixel icons for the kinds of power: 1 = outline, 2/3/4 = fills
+  const ICO = {
+    fire: ['....1.....', '...12.....', '...121....', '..1221.1..', '..12221.1.', '.1223221..', '.12233221.', '.12333321.', '..123321..', '...1111...'],
+    zap: ['.....111..', '....1221..', '...1221...', '..1221....', '.12222221.', '.1111221..', '....1221..', '...1221...', '..121.....', '..11......'],
+    star: ['....11....', '....11....', '...1221...', '1111221111', '.12222221.', '..122221..', '..122221..', '.12211221.', '.121..121.', '.11....11.'],
+    void: ['...1111...', '..122221..', '.12222221.', '1222332221', '1223443221', '1223443221', '1222332221', '.12222221.', '..122221..', '...1111...'],
+    code: ['1111111111', '1232332321', '1222222221', '1323232231', '1222222221', '1233223321', '1222222221', '1111111111', '...1111...', '..111111..'],
+    chi: ['...1111...', '..133331..', '.13322331.', '1332222331', '1322222231', '1322222231', '1332222331', '.13322331.', '..133331..', '...1111...'],
+    gold: ['..........', '1...11...1', '12.1221.21', '1221221221', '1222222221', '1232232321', '1222222221', '1111111111', '1333333331', '1111111111'],
+    goo: ['....11....', '...1221...', '..122221..', '.12322221.', '.12222221.', '1223222221', '1222222221', '1222222221', '.12211221.', '..11..11..'],
+  };
+  const ICOL = { fire: ['#8a1a0a', '#ff7a1a', '#ffe14a'], zap: ['#0a2a8a', '#ffe14a', '#ffffff'], star: ['#7a4a00', '#ffe14a', '#fff'], void: ['#3a0a7a', '#a03aff', '#e08aff', '#fff'],
+    code: ['#04300a', '#0a5a1a', '#3aff5a'], chi: ['#1a3a08', '#e8ffb0', '#8adc3a'], gold: ['#6a3a00', '#ffc83a', '#ff4a4a'], goo: ['#2a3a08', '#a8e03a', '#f0ffc0'] };
+  const icon = (fx, x, y, sc) => { const m = ICO[fx] || ICO.star, c = ICOL[fx] || ICOL.star;
+    m.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; g.fillStyle = c[+ch - 1] || c[0]; g.fillRect(x + i * sc, y + j * sc, sc, sc); })); };
+  // the team crests in the score box
+  const SHIELD = ['11111111', '12222221', '12222221', '12222221', '12222221', '.122221.', '.122221.', '..1221..', '...11...'];
+  const crest = (x, y, col, letter) => { const sc = 2; SHIELD.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; g.fillStyle = ch === '1' ? '#000' : col; g.fillRect(x + i * sc, y + j * sc, sc, sc); }));
+    g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x + 2, y + 2, 12, 2); g.font = PS(8); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(letter, x + 9, y + 8); g.fillStyle = '#fff'; g.fillText(letter, x + 8, y + 7); };
   const drawHud = () => {
-    if (S.mode === 'shootout') {   // two rows of five dots, like a TV score bug
-      const x0 = 12, y0 = 12; g.fillStyle = 'rgba(0,0,0,.72)'; g.fillRect(x0, y0, 186, 46); g.strokeStyle = '#3a3d44'; g.lineWidth = 2; g.strokeRect(x0, y0, 186, 46);
-      const row = (name, col, arr, y) => { txt(name, x0 + 24, y, 13, col); const n = Math.max(KICKS, arr.length);
-        for (let i = 0; i < Math.min(n, 8); i++) { const x = x0 + 54 + i * 16; g.fillStyle = '#000'; g.fillRect(x - 6, y - 6, 12, 12);
-          g.fillStyle = i >= arr.length ? '#3a3d44' : arr[i] ? '#3fe060' : '#e8361f'; g.fillRect(x - 5, y - 5, 10, 10); } };
-      row('PIX', '#3fe060', S.us, y0 + 14); row('FIO', '#c9a2ff', S.them, y0 + 32);
+    if (S.mode === 'shootout') {   // the score box: a pixel panel, a crest for each team and a row of square lamps
+      const n = Math.min(8, Math.max(KICKS, S.us.length, S.them.length)), x0 = 12, y0 = 12, bw = 92 + n * 18, bh = 58;
+      g.fillStyle = '#000'; g.fillRect(x0 + 4, y0 + 4, bw, bh); g.fillRect(x0 - 3, y0 - 3, bw + 6, bh + 6); g.fillStyle = '#ffe14a'; g.fillRect(x0 - 1, y0 - 1, bw + 2, bh + 2);
+      g.fillStyle = '#2a1458'; g.fillRect(x0 + 2, y0 + 2, bw - 4, bh - 4); g.fillStyle = '#331a6a'; for (let i = 0; i < bw - 4; i += 12) g.fillRect(x0 + 2 + i, y0 + 2, 6, bh - 4);
+      g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x0 + 2, y0 + 2, bw - 4, 3);
+      const row = (name, col, arr, y) => { crest(x0 + 8, y - 9, col, name[0]); g.font = PS(9); g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(name, x0 + 30, y + 1); g.fillStyle = col; g.fillText(name, x0 + 29, y);
+        for (let i = 0; i < n; i++) { const x = x0 + 66 + i * 18, s2 = i >= arr.length ? '#4a3a7a' : arr[i] ? '#3fe060' : '#e8361f';
+          g.fillStyle = '#000'; g.fillRect(x - 7, y - 7, 14, 14); g.fillStyle = s2; g.fillRect(x - 5, y - 5, 10, 10); if (i < arr.length) { g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x - 5, y - 5, 10, 2); } } };
+      row('PIX', '#5be36e', S.us, y0 + 19); row('FIO', '#c9a2ff', S.them, y0 + 41);
     }
     const hint = { intro: '', cross1: 'ZATRZYMAJ CZERWONĄ KROPKĘ NA ŚRODKU', cross2: 'TERAZ NIEBIESKĄ', judge: '', aim: 'DOTKNIJ BRAMKI I PRZECIĄGNIJ CELOWNIK', force: 'ZATRZYMAJ SIŁĘ', roll: 'LOSOWANIE MOCY!' }[S.phase];
     if (hint) txt(hint, W / 2, H - 16, 16, '#ffe14a');
@@ -377,12 +418,21 @@
       const ym = y0 + H0 - Math.round(N * 0.86) * (sh + gap) - 1; g.fillStyle = '#fff'; for (let x = xr - 50; x < xr + 6; x += 6) g.fillRect(x, ym, 4, 3);
       const yp = y0 + H0 - lit * (sh + gap) + 2, xa = xr - (8 + Math.round(Math.max(0, lit - 1) * 2.2) * 2) - 14; g.fillStyle = '#000'; g.fillRect(xa - 2, yp - 2, 12, 11); g.fillStyle = '#ffe14a'; g.fillRect(xa, yp, 4, 7); g.fillRect(xa + 4, yp + 2, 4, 3);
       txt('SIŁA', xr - 26, y0 - 16, 12, '#fff'); }
-    if (S.phase === 'roll' || ((S.phase === 'power') && S.t < 0.5)) { const cw = 150, gap = 10, tot = cw * 3 + gap * 2, x0 = W / 2 - tot / 2, y = 60;
-      (S.cands || ORDER).forEach((k, i) => { const Pw = POWERS[k], sel = S.roll === i || (S.phase === 'power' && S.power === k), x = x0 + i * (cw + gap);
-        g.fillStyle = sel ? Pw.col : 'rgba(0,0,0,.75)'; g.fillRect(x, y, cw, 50); g.strokeStyle = sel ? '#fff' : Pw.col; g.lineWidth = 3; g.strokeRect(x, y, cw, 50);
-        txt(Pw.name, x + cw / 2, y + 25, Math.min(20, Math.floor(138 / (Pw.name.length * 0.62))), sel ? '#fff' : Pw.col); }); }
-    if (S.phase === 'power' || S.phase === 'powerfly') txt(POWERS[S.power].name + '!', W / 2, 48, 28, POWERS[S.power].col);
-    if (S.bannerT > 0) { const k = Math.min(1, (1.8 - S.bannerT) * 6), s = S.banner === 'GOOOL!' ? 64 : 40; txt(S.banner, W / 2, 72, Math.round(s * (0.6 + 0.4 * k)), S.bannerCol); }
+    if (S.phase === 'roll' || ((S.phase === 'power') && S.t < 0.5)) { const cw = 124, chh = 100, gap = 14, tot = cw * 3 + gap * 2, x0 = Math.round(W / 2 - tot / 2), y = 46;
+      (S.cands || ORDER).forEach((k, i) => { const Pw = POWERS[k], sel = S.roll === i || (S.phase === 'power' && S.power === k), x = x0 + i * (cw + gap), yy = y + (sel ? -4 : 0);
+        // a pixel card: black edge, white (picked) or coloured frame, the power's colour inside, its icon and its name
+        g.fillStyle = '#000'; g.fillRect(x + 5, yy + 5, cw, chh); g.fillRect(x - 3, yy - 3, cw + 6, chh + 6);
+        g.fillStyle = sel ? '#fff' : Pw.col; g.fillRect(x - 1, yy - 1, cw + 2, chh + 2);
+        g.fillStyle = sel ? Pw.col : '#1a1030'; g.fillRect(x + 3, yy + 3, cw - 6, chh - 6);
+        if (!sel) { g.fillStyle = 'rgba(255,255,255,.06)'; for (let j = 0; j < cw - 6; j += 10) g.fillRect(x + 3 + j, yy + 3, 5, chh - 6); }
+        g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(x + 3, yy + 3, cw - 6, 4);
+        g.fillStyle = sel ? 'rgba(0,0,0,.25)' : 'rgba(255,255,255,.08)'; g.fillRect(x + cw / 2 - 26, yy + 10, 52, 52);
+        icon(Pw.fx, Math.round(x + cw / 2 - 20), yy + 16, 4);
+        g.fillStyle = '#000'; g.fillRect(x + 3, yy + chh - 30, cw - 6, 27);
+        const nm = Pw.name, fs = Math.max(6, Math.min(9, Math.floor((cw - 14) / nm.length))); g.font = PS(fs); g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = sel ? '#ffe14a' : Pw.col; g.fillText(nm, x + cw / 2, yy + chh - 16); }); }
+    if (S.phase === 'power' && S.t >= 0.5 || S.phase === 'powerfly') { const Pw = POWERS[S.power]; cards(Pw.name + '!', (W + 212) / 2, 40, S.phase === 'power' ? S.t - 0.5 : 9, Pw); }
+    if (S.bannerT > 0) { if (S.banner === 'GOOOL!') cards('GOOOL!', W / 2, 80, 1.8 - S.bannerT, 'goal'); else { const k = Math.min(1, (1.8 - S.bannerT) * 6); txt(S.banner, W / 2, 72, Math.round(40 * (0.6 + 0.4 * k)), S.bannerCol); } }
     if (S.phase === 'cpu') { g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(0, 0, W, H); txt('FIOLETOWI STRZELAJĄ…', W / 2, 140, 22, '#c9a2ff');
       if (S.t > 0.8) txt(S.cpuGoal ? 'GOL' : 'PUDŁO!', W / 2, 186, 40, S.cpuGoal ? '#c9a2ff' : '#3fe060'); if (S.t > 1.7) { S.phase = 'intro'; S.t = 0; SND.whistle(); } }
     if (S.phase === 'end') { g.fillStyle = 'rgba(0,0,0,.75)'; g.fillRect(0, 0, W, H); const a = S.us.filter(Boolean).length, b = S.them.filter(Boolean).length;
