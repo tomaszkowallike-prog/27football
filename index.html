@@ -717,10 +717,10 @@
   #score #sc { top: 40%; font-size: 3.3cqw; font-weight: 400; word-spacing: -.35em; }
   #score #half { top: 84%; font-size: 1.7cqw; color: #ffd21a; background: #0c0f18; padding: .35em .6em .3em; box-shadow: 0 0 0 .2cqw #c8cde0; text-shadow: 0 .2cqw 0 #6a4a00; }
   #score #wx { top: 122%; font-size: 1.2cqw; opacity: .9; text-shadow: 0 .2cqw 0 #000; }
-  #score .hslot { position: absolute; top: 40%; height: 28%; display: flex; align-items: center; gap: .55cqw; font-family: var(--px, "Press Start 2P", monospace); font-size: 1.75cqw; }
+  #score .hslot { position: absolute; top: 37%; height: 34%; display: flex; align-items: center; gap: .9cqw; font-family: var(--px, "Press Start 2P", monospace); font-size: 1.75cqw; }
   #score .hslot.l { left: 19.5%; width: 18%; justify-content: flex-start; padding-left: 1cqw; color: #165c1e; }
-  #score .hslot.r { left: 62.5%; width: 19%; justify-content: center; color: #5a1f9a; }
-  #score .hslot svg { height: 2.7cqw; width: auto; flex: none; image-rendering: pixelated; }
+  #score .hslot.r { left: 62.5%; width: 18%; justify-content: flex-start; padding-right: 1.6cqw; color: #5a1f9a; flex-direction: row-reverse; }
+  #score .hslot svg { height: 3.4cqw; width: auto; flex: none; image-rendering: pixelated; }
   #score .hslot svg.off { opacity: .4; filter: grayscale(1) brightness(.8); }
   #score .hslot b { font-weight: 400; margin-left: .3cqw; }
   #score .hslot svg.new { animation: hpwNew .5s steps(4); }
@@ -766,7 +766,7 @@
 <div id="intro"><div class="side90 l mono"></div><div class="side90 r mono"></div><div class="f169"><video id="v1" src="intro.mp4?v=4" muted playsinline preload="auto" poster="intro_first.jpg"></video><video id="v2" src="intro_loop.mp4" muted loop playsinline preload="auto" poster="intro_loop.jpg"></video>
   <div id="pressStart"><span><b>▶</b> PRESS START <b>◀</b></span></div>
   <button class="ibtn" id="skip">POMIŃ ▶▶</button><button class="ibtn" id="snd">🔊 WŁĄCZ DŹWIĘK</button></div></div>
-<div id="score" class="hud"><img id="hbar" src="hudbar_pl.webp?v=1" alt=""><span id="clock">2:00</span><span class="num" id="sc">0 - 0</span><span id="half">X</span><span id="wx"></span><div id="hpw" class="hslot l"></div><div id="hname" class="hslot r">FIOLETOWI</div></div>
+<div id="score" class="hud"><img id="hbar" src="hudbar_pl.webp?v=1" alt=""><span id="clock">2:00</span><span class="num" id="sc">0 - 0</span><span id="half">X</span><span id="wx"></span><div id="hpw" class="hslot l"></div><div id="hpw2" class="hslot r"></div></div>
 <div id="me" class="hud card"><canvas class="px" id="fMe" width="40" height="40"></canvas><div class="info"><div class="row1"><span class="n" id="nMe">10</span><span class="lbl" id="lMe">FW · TY</span></div><div class="meter"><i id="mMe"></i></div><div class="say" id="sayMe"></div></div></div>
 <div id="them" class="hud card"><canvas class="px" id="fThem" width="40" height="40"></canvas><div class="info"><div class="row1"><span class="n" id="nThem">11</span><span class="lbl" id="lThem">FW</span></div><div class="meter"><i id="mThem"></i></div><div class="say" id="sayThem"></div></div></div>
 <div id="minibox" class="hud"><div class="mh"><span style="color:var(--g)">PIX</span><i>MAPA</i><span style="color:var(--p)">FIO</span></div><canvas id="mini" class="px" width="210" height="126"></canvas></div>
@@ -928,7 +928,14 @@
     if (Math.hypot(p.vx, p.vz) > 7) return 'run'; return ''; };
   window.UI = {
     score(G) { $('sc').textContent = `${G.score[0]} - ${G.score[1]}`; $('clock').textContent = fmt(Math.ceil(G.clock)); $('half').textContent = G.half > 1 ? 'XX' : 'X';
-      const en = window.LANG === 'en'; if (this._hl !== en) { this._hl = en; $('hbar').src = `hudbar_${en ? 'en' : 'pl'}.webp?v=1`; $('hname').textContent = en ? 'VIOLET' : 'FIOLETOWI'; } },
+      const en = window.LANG === 'en'; if (this._hl !== en) { this._hl = en; $('hbar').src = `hudbar_${en ? 'en' : 'pl'}.webp?v=1`; }
+      this.bolts('hpw', G.inv); this.bolts('hpw2', G.inv2); },
+    // the cards each team holds, as chunky pixel bolts in its cream strip (dim slots when it has none); redrawn only when the count changes
+    bolts(id, inv) { let n = 0; for (const k in inv || {}) n += Math.max(0, inv[k]); this._bn = this._bn || {}; const was = this._bn[id]; if (was === n) return; this._bn[id] = n;
+      const R = [[3, 6], [2, 5], [2, 4], [1, 4], [0, 6], [2, 5], [2, 4], [1, 3], [1, 2], [0, 1]], rr = (f, d, c) => R.map(([a, b], y) => `<rect x="${a - d + 1}" y="${y - d + 1}" width="${b - a + 1 + 2 * d}" height="${1 + 2 * d}" fill="${c}"/>`).join('');
+      const B = (c) => `<svg class="${c}" viewBox="0 0 9 12" shape-rendering="crispEdges">${rr(0, 1, '#1a1030')}${rr(0, 0, '#ffd21a')}<rect x="4" y="1" width="2" height="1" fill="#fff6a0"/><rect x="3" y="2" width="1" height="2" fill="#fff6a0"/><rect x="5" y="5" width="2" height="1" fill="#c8900a"/><rect x="2" y="8" width="2" height="1" fill="#c8900a"/></svg>`;
+      const show = Math.min(n, 5); let h = ''; for (let i = 0; i < Math.max(3, show); i++) h += B(i < show ? (was != null && i >= was ? 'new' : '') : 'off');
+      $(id).innerHTML = h + (n > 5 ? `<b>×${n}</b>` : ''); },
     hud(G) {
       const P = window.GAME.players, b = window.GAME.ball, d = (p) => Math.hypot(p.x - b.x, p.z - b.z), me = window.GAME.captain;
       const them = b.owner && b.owner.team === 1 ? b.owner : P.filter((p) => p.team === 1).sort((a, c) => d(a) - d(c))[0];
@@ -944,11 +951,6 @@
     inv(inv) { const el = $('bag'), G = window.GAME; if (!G || !G.icons) return; const prev = this._inv || {};
       el.innerHTML = Object.keys(G.powers).map((k) => `<div class="it${inv[k] ? '' : ' zero'}${inv[k] > (prev[k] || 0) ? ' new' : ''}" title="${G.powers[k].name}"><img src="${G.icons[k]}" alt="">×${inv[k]}</div>`).join('');
       { let n = 0, got = false; for (const k in inv) { n += inv[k]; if (inv[k] > (prev[k] || 0)) got = true; } const cn = document.querySelector('#nbStar .cnt'); if (cn) { if (got) cn.animate([{ transform: 'scale(1.8)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'steps(4)' }); } }
-      { // the powers in the bag as pixel bolts in the green strip: lit ones for each card held, dim slots up to three
-        let n = 0, p = 0; for (const k in inv) { n += inv[k]; p += prev[k] || 0; }
-        const B = (c, x) => `<svg class="${c}" viewBox="0 0 7 10" shape-rendering="crispEdges"><path d="M3 0h4L5 4h2L1 10l2-5H0z" fill="#1a1030"/><path d="M3.6 1h2L4 4.6h1.6L2.4 8.4 3.6 5H1.4z" fill="#ffd21a"/><path d="M3.6 1h2L5.3 1.6H3.4z" fill="#fff6a0"/></svg>`;
-        const show = Math.min(n, 6); let h = ''; for (let i = 0; i < Math.max(3, show); i++) h += B(i < show ? (i >= p && i < n ? 'new' : '') : 'off');
-        $('hpw').innerHTML = h + (n > 6 ? `<b>×${n}</b>` : ''); }
       this._inv = { ...inv }; },
     picker(P) { const el = $('picker'); if (!P) { el.hidden = true; this._pk = null; return; } const G = window.GAME;
       if (this._pk !== P.opts) { this._pk = P.opts; el.hidden = false; const bar = el.querySelector('.pbar i'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
