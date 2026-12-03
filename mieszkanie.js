@@ -17,17 +17,19 @@
   css.textContent = `
   #flat { position: fixed; inset: 0; z-index: 30; background: #111522; color: #fff; font: 700 14px "Pixelify Sans", monospace; display: flex; flex-direction: column; align-items: center; overflow: hidden; user-select: none; }
   #flat[hidden], #flat [hidden] { display: none !important; }
-  #flat .fh { width: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 3px 10px 3px 110px; min-height: 40px; background: #1a1f33; flex-wrap: wrap; }
+  #flat .fh { width: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 4px 10px 4px 8px; min-height: 40px; background: #2a1858; box-shadow: inset 0 -3px 0 #1a0f3a; flex-wrap: wrap; }
   #flat .fhud { position: relative; width: 460px; aspect-ratio: 2172 / 275; max-width: calc(100vw - 130px); height: auto; background: url(mieszkanie/hud_empty.webp?v=1) 0 0 / 100% 100%; image-rendering: pixelated; }
   #flat .fhud i { position: absolute; inset: 0; background: url(mieszkanie/hud_full.webp?v=1) 0 0 / 100% 100%; image-rendering: pixelated; transition: clip-path .4s steps(3); }
   @media (max-height: 420px) { #flat .fhud { width: 400px; } }
   #flat .fh .bar { width: 70px; height: 10px; background: #0b0e18; border: 2px solid #000; position: relative; }
   #flat .fh .bar i { position: absolute; inset: 0; right: auto; background: #4ad860; }
   #flat .fh .bar.low i { background: #ff4a3a; }
-  #flat .fback { position: absolute; left: 8px; top: 5px; }
+  #flat .fh > .fback { position: static; flex: none; display: flex; align-items: center; height: 30px; padding: 0 9px; border: 0; color: #fff; background: #2d4a33; box-shadow: inset 0 0 0 3px #b5c77a;
+    font: clamp(7px, .9vw, 10px) "Press Start 2P", monospace; white-space: nowrap; }
+  #flat .fh > .fback:active { transform: translateY(2px); }
   /* the info strip between LEAVE and Dominik's stats: clock, task of the day, coins, mail, ready-for-a-match */
   #flat .finfo { display: flex; align-items: center; gap: 6px; margin-right: auto; min-width: 0; flex-wrap: nowrap; }
-  #flat .finfo > button { position: relative; display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px; border: 0; color: #fff; background: #1f1a40; box-shadow: inset 0 0 0 3px var(--b, #7a6ad8);
+  #flat .finfo > button { position: relative; display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px; border: 0; color: #fff; background: #1a1040; box-shadow: inset 0 0 0 3px var(--b, #7a6ad8);
     font: clamp(7px, .9vw, 10px) "Press Start 2P", monospace; white-space: nowrap; cursor: pointer; transform: none; }
   #flat .finfo > button:active { transform: translateY(2px); }
   #flat .fclock { --b: #ffb21a; } #flat .fclock.moon { --b: #a46ef0; } #flat .fcoins { --b: #ffd21a; color: #ffe14a !important; } #flat .fmail { --b: #ff5aa0; } #flat .fready { --b: #5be36e; color: #6ee05a !important; }
