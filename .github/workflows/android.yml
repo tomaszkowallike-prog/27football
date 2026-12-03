@@ -35,6 +35,7 @@ jobs:
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+          "$SDKM" "platforms;android-37" > /dev/null || "$SDKM" "platforms;android-37.0" > /dev/null || true
           echo "sdk.dir=$ANDROID_HOME" > "$RUNNER_TEMP/local.properties"
 
       - name: Install

@@ -5,7 +5,7 @@ const A = path.join(__dirname, '..', 'android');
 const edit = (f, fn) => { const p = path.join(A, f); const s = fs.readFileSync(p, 'utf8'); const t = fn(s); if (t === s) console.warn('unchanged: ' + f); fs.writeFileSync(p, t); };
 const code = parseInt(process.env.VERSION_CODE || '1', 10), name = process.env.VERSION_NAME || '1.0.' + code;
 
-edit('variables.gradle', (s) => s.replace(/compileSdkVersion\s*=\s*\d+/, 'compileSdkVersion = 36').replace(/targetSdkVersion\s*=\s*\d+/, 'targetSdkVersion = 36'));
+edit('variables.gradle', (s) => s.replace(/compileSdkVersion\s*=\s*\d+/, 'compileSdkVersion = 37').replace(/targetSdkVersion\s*=\s*\d+/, 'targetSdkVersion = 36'));
 
 edit('app/build.gradle', (s) => {
   s = s.replace(/versionCode\s+\d+/, 'versionCode ' + code).replace(/versionName\s+"[^"]*"/, `versionName "${name}"`);
