@@ -894,9 +894,12 @@ const PU = (() => {
         G.inv[st.kind] = Math.min(3, G.inv[st.kind] + 1); st.on = false; st.cool = 7;
         SFX.pickup(); ui.banner?.(POWERS[st.kind].name + ' +1', TEAMS[0], 'small'); ui.inv?.(G.inv); shout(o, 'Mam to!');
         FX.emit('curve', st.x, 1, st.z, 20, 4, 0.3, 6); G.ca = Math.max(G.ca, 0.9);
-      } else if (G.state === 'play' && o && o.team === 1 && Math.hypot(o.x - st.x, o.z - st.z) < 1.6) {   // the rivals can grab one too
-        G.inv2[st.kind] = (G.inv2[st.kind] || 0) + 1; st.on = false; st.cool = 7; o.powerT = 0.6 + Math.random() * DIFF([3, 2, 1]);
-        SFX.pickup(); ui.banner?.('RYWAL MA: ' + POWERS[st.kind].name + '!', TEAMS[1], 'small'); shout(o, 'Ha! Moje!'); FX.emit('curve', st.x, 1, st.z, 20, 4, 0.3, 6);
+      } else if (G.state === 'play') {   // the rivals grab them too: the one with the ball, or any rival who runs over the box
+        const r = o && o.team === 1 && Math.hypot(o.x - st.x, o.z - st.z) < 1.6 ? o : players.find((q) => q.team === 1 && !q.keeper && free(q) && Math.hypot(q.x - st.x, q.z - st.z) < 1.3);
+        if (r && (G.inv2[st.kind] || 0) < 3) {
+          G.inv2[st.kind] = (G.inv2[st.kind] || 0) + 1; st.on = false; st.cool = 7; r.powerT = 0.6 + Math.random() * DIFF([3, 2, 1]);
+          SFX.pickup(); ui.banner?.('RYWAL MA: ' + POWERS[st.kind].name + '!', TEAMS[1], 'small'); shout(r, 'Ha! Moje!'); FX.emit('curve', st.x, 1, st.z, 20, 4, 0.3, 6);
+        }
       }
     } };
 })();
@@ -1606,6 +1609,12 @@ function ai(p, dt) {
     const o = ball.owner;
     if (o && o.team !== p.team && !o.keeper && dist(o, p) < 1.7 && G.safe <= 0 && o.hold > 0.5 && Math.random() < dt * (o === captain ? 1.0 : 1.4) * (p.team === 1 ? DIFF([0.55, 1, 1.5]) : 1)) { const r = Math.random(); if (r < 0.2) dropkick(p); else tackle(p, r < 0.6 ? 'slide' : 'shoulder'); }
     return;
+  }
+  // one rival (the nearest one not chasing the ball) runs for a power box on the pitch
+  const pu = G.pu;
+  if (p.team === 1 && G.state === 'play' && pu && pu.on) {
+    const runner = players.filter((q) => q.team === 1 && !q.keeper && free(q) && q !== chasers[0] && ball.owner !== q).sort((a, b) => Math.hypot(a.x - pu.x, a.z - pu.z) - Math.hypot(b.x - pu.x, b.z - pu.z))[0];
+    if (runner === p && Math.hypot(p.x - pu.x, p.z - pu.z) < DIFF([12, 20, 30])) { steer(p, pu.x, pu.z, dt, AI_RUN); return; }
   }
   const shift = ball.x * 0.55, base = own + dir * p.home[0];
   let tx = base + shift + (ours ? dir * 6 : 0), tz = p.home[1] + ball.z * 0.3;
