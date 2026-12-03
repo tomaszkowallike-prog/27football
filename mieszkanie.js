@@ -54,6 +54,14 @@
   #pcnew b { display: inline-block; animation: pcj .9s steps(2) infinite; text-shadow: 2px 2px 0 #000; }
   #pcnew .pn { display: inline-block; margin-top: 6px; padding: 4px 10px; background: #ffe14a; color: #1a1030; border: 3px solid #000; box-shadow: 3px 3px 0 #000; font-size: 11px; }
   @keyframes pcj { 50% { transform: translateY(-4px); } }
+  #pcwin .up { position: relative; background: #17182c; border: 6px solid #000; outline: 4px solid #ffe14a; box-shadow: 10px 10px 0 #000; padding: 18px 22px; text-align: center; max-width: 92vw; animation: upin .4s steps(4); }
+  @keyframes upin { from { transform: scale(.3); } }
+  #pcwin .upstar { display: grid; grid-template-columns: repeat(9, 9px); gap: 0; width: 81px; margin: 0 auto 10px; animation: upspin 1.2s steps(6) infinite; }
+  #pcwin .upstar i { width: 9px; height: 9px; } #pcwin .upstar i.on { background: #ffe14a; box-shadow: inset -2px -2px 0 #e08a00, inset 2px 2px 0 #fff6b0; }
+  @keyframes upspin { 50% { transform: scale(1.18) rotate(8deg); filter: drop-shadow(0 0 6px #ffe14a); } }
+  #pcwin .upt { font: clamp(14px, 3.6vmin, 24px) "Press Start 2P", monospace; line-height: 1.5; } #pcwin .upt b { display: inline-block; text-shadow: 3px 3px 0 #000; animation: pcj .8s steps(2) infinite; }
+  #pcwin .upn { margin: 12px 0; font: 12px "Press Start 2P", monospace; color: #fff; line-height: 1.8; } #pcwin .upn small { font-size: 9px; color: #9fb4ff; }
+  #pcwin #pcok { font: 14px "Press Start 2P", monospace; background: #2fbf4a; color: #fff; border: 4px solid #000; box-shadow: 0 5px 0 #000; padding: 10px 26px; cursor: pointer; }
   #pcwin { position: fixed; inset: 0; z-index: 60; background: #000c; display: grid; place-items: center; }
   #pcwin .pw { position: relative; width: min(100vw, 177.7vh); aspect-ratio: 1670 / 941; background: url(mieszkanie/pc_unlock.webp?v=1) center / 100% 100%; animation: pcin .35s ease-out; }
   @keyframes pcin { from { transform: scale(.85); opacity: 0; } }
@@ -151,7 +159,7 @@
   // ---- the console: PIXEL CUP in a frame on top ----
   const BOARDS = 48;   // levels with art in pixelcup/; each real win unlocks the next one
   const pcWins = () => { try { return +localStorage.getItem('pc_wins') || 0; } catch (e) { return 0; } };
-  const openRetro = () => { if ($('retroFrame')) return; const f = document.createElement('iframe'); f.id = 'retroFrame'; f.src = 'pixelcup/index.html?v=22'; document.body.appendChild(f); f.focus(); window.MV?.duck?.(true); };
+  const openRetro = () => { if ($('retroFrame')) return; const f = document.createElement('iframe'); f.id = 'retroFrame'; f.src = 'pixelcup/index.html?v=23'; document.body.appendChild(f); f.focus(); window.MV?.duck?.(true); };
   addEventListener('message', (e) => { const f = $('retroFrame'); if (f && e.source === f.contentWindow && e.data === 'retro-exit') { f.remove(); window.MV?.duck?.(false); } });
 
   // ---- input (only while the flat is open) ----
@@ -226,13 +234,17 @@
     pick.hidden = false; $('fpflat').onclick = open; $('fphome').onclick = () => { pick.hidden = true; window.POKOJ?.open(); }; $('fpx2').onclick = () => { pick.hidden = true; }; };
 
   // after every real match: tired, sweaty, hungry; a win unlocks the next PIXEL CUP level
-  const afterMatch = (won) => { document.getElementById('pcnew')?.remove(); S.en = clamp(S.en - 30); S.hy = clamp(S.hy - 45); S.hu = clamp(S.hu - 20); save();
+  // the 1111 test code used to write pc_wins: move that into its own flag once, so real wins count again
+  try { if (!localStorage.getItem('pc_mig') ) { if ((+localStorage.getItem('pc_wins') || 0) >= BOARDS) { localStorage.setItem('pc_all', '1'); localStorage.setItem('pc_wins', '0'); } localStorage.setItem('pc_mig', '1'); } } catch (e) {}
+  const afterMatch = (won) => { S.en = clamp(S.en - 30); S.hy = clamp(S.hy - 45); S.hu = clamp(S.hu - 20); save();
     if (!won) return; const w = pcWins() + 1; try { localStorage.setItem('pc_wins', w); } catch (e) {}
-    if (w > BOARDS) return; const p = document.querySelector('#end .panel'), old = document.getElementById('pcnew'); if (old) old.remove(); if (!p) return;
-    const cols = ['#ff4a4a', '#ffb21a', '#ffe14a', '#5be36e', '#3ce6c8', '#4aa8ff', '#c070ff', '#ff5aa0'], txt = T('ODKRYTA PLANSZA', 'NEW LEVEL UNLOCKED');
-    const d = document.createElement('div'); d.id = 'pcnew';
-    d.innerHTML = [...txt].map((ch, i) => ch === ' ' ? ' ' : `<b style="color:${cols[i % cols.length]};animation-delay:${i * 0.06}s">${ch}</b>`).join('') + `<br><span class="pn">🎮 ${T('W GRZE W MIESZKANIU KLUBOWYM', 'IN THE CONSOLE GAME AT THE CLUB FLAT')}</span>`;
-    const r = p.querySelector('.row'); p.insertBefore(d, r); tone(880, 0.15); };
+    if (w > BOARDS) return; setTimeout(() => unlockPop(w), 700); };
+  const unlockPop = (w) => { const cols = ['#ff4a4a', '#ffb21a', '#ffe14a', '#5be36e', '#3ce6c8', '#4aa8ff', '#c070ff', '#ff5aa0'], txt = T('ODBLOKOWANA NOWA PLANSZA!', 'NEW LEVEL UNLOCKED!');
+    const star = ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..##.##..', '.##...##.', '##.....##'];
+    win.innerHTML = `<div class="up"><div class="upstar">${star.map((r) => [...r].map((c) => `<i class="${c === '#' ? 'on' : ''}"></i>`).join('')).join('')}</div>
+      <div class="upt">${[...txt].map((ch, i) => ch === ' ' ? '<span> </span>' : `<b style="color:${cols[i % cols.length]};animation-delay:${i * 0.05}s">${ch}</b>`).join('')}</div>
+      <div class="upn">🎮 ${T('PIXEL CUP · PLANSZA', 'PIXEL CUP · LEVEL')} ${w}<br><small>${T('Zagraj na konsoli w mieszkaniu klubowym', 'Play it on the console at the club flat')}</small></div><button id="pcok">OK</button></div>`;
+    win.hidden = false; [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => tone(f, 0.12, 0.05), i * 90)); $('pcok').onclick = () => { win.hidden = true; }; win.onclick = (e) => { if (e.target === win) win.hidden = true; }; };
   const showWin = () => { win.innerHTML = `<div class="pw">${EN() ? '<div class="en1">MATCH WON!</div><div class="en2">You unlocked a new level<br>in the video game!</div>' : ''}<button class="ok" id="pcok" aria-label="OK"></button></div>`;
     win.hidden = false; tone(880, 0.15); $('pcok').onclick = () => { win.hidden = true; }; win.onclick = (e) => { if (e.target === win) win.hidden = true; }; };
   const isTired = () => S.en < TIRED;
