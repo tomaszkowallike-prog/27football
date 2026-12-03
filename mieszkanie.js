@@ -70,6 +70,10 @@
   #flat .fscene { position: relative; display: grid; place-items: center; background: #fff; min-height: 90px; font-size: 40px; margin: 0 0 8px; box-shadow: inset 0 0 0 3px #3a1270, 0 4px 0 rgba(58,18,112,.25); }
   #flat .fscene img { max-width: 100%; max-height: 42vh; image-rendering: pixelated; display: block; }
   #flat .fstat { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; align-items: center; text-align: left; margin: 6px 0; padding: 10px 12px; background: #fff8; box-shadow: inset 0 0 0 2px #ff9ac8; }
+  #flat .fcoinbig { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 0 0 8px; font: 400 22px "Press Start 2P", monospace; color: #b07800; text-shadow: 2px 2px 0 #fff; } #flat .fcoinbig .fcoin { width: 18px; height: 18px; }
+  #flat .fchart { display: flex; gap: 6px; justify-content: center; align-items: flex-end; height: 90px; margin: 10px 0 4px; padding: 8px 10px 4px; background: #fff8; box-shadow: inset 0 0 0 2px #ff9ac8; }
+  #flat .fcd { display: flex; flex-direction: column; align-items: center; gap: 3px; height: 100%; } #flat .fcd b { font: 400 7px "Press Start 2P", monospace; color: #8a2ad8; }
+  #flat .fcb { flex: 1; display: flex; align-items: flex-end; gap: 2px; } #flat .fcb i { width: 9px; min-height: 2px; background: #2fbf4a; box-shadow: inset 0 0 0 2px #1a6a2a; } #flat .fcb i.sp { background: #ff5a8a; box-shadow: inset 0 0 0 2px #a01a4a; }
   #flat .fstat span:nth-child(3n) { font: 400 11px "Press Start 2P", monospace; color: #8a2ad8; }
   #flatpick, #flattired { position: fixed; inset: 0; z-index: 45; background: #090d19e0; display: grid; place-items: center; font: 700 16px "Pixelify Sans", monospace; color: #fff; }
   #flatpick[hidden], #flattired[hidden], #pcwin[hidden] { display: none; }
@@ -141,12 +145,12 @@
   let infoBuilt = false;
   const info = () => { const box = document.getElementById('finfo'); if (!box) return;
     if (!infoBuilt) { infoBuilt = true;
-      box.innerHTML = '<button class="fclock" id="fiClock"></button><button class="ftask" id="fiTask"></button><button class="fcoins" id="fiCoins"><i class="fcoin"></i><span></span></button><button class="fmail" id="fiMail"></button><button class="fready" id="fiReady"></button>';
+      box.innerHTML = '<button class="fclock" id="fiClock"></button><button class="ftask" id="fiTask"></button><button class="fcoins" id="fiCoins"><i class="fcoin"></i><span id="coinM"></span></button><button class="fmail" id="fiMail"></button><button class="fready" id="fiReady"></button>';
       document.getElementById('fiClock').onclick = () => tone(isNight() ? 330 : 660, 0.08);
       document.getElementById('fiTask').onclick = () => { tone(520, 0.06); const D = daily(), p = plan();
         panel(T('ZADANIE DNIA', 'TASK OF THE DAY'), `<div class="fstat">${p.map((k) => `<span>${D.done.includes(k) ? '✅' : '⬜'}</span><span>${TASKS[k][EN() ? 1 : 0]}</span><span></span>`).join('')}</div>
           <p>${D.paid ? T('Zrobione! Monety już są twoje. Jutro nowe zadanie.', 'Done! The coins are yours. A new task tomorrow.') : T('Za całe zadanie: +10 monet. Każdego dnia inne.', 'For the whole task: +10 coins. A new one every day.')}</p>`); };
-      document.getElementById('fiCoins').onclick = () => { tone(990, 0.06); window.SFRONT?.open(); away(document.getElementById('sfront')); };
+      document.getElementById('fiCoins').onclick = () => { tone(990, 0.06); setTimeout(() => tone(1320, 0.1), 60); coinPanel(); };
       document.getElementById('fiMail').onclick = () => { tone(880, 0.06); window.PMAIL?.open(); };
       document.getElementById('fiReady').onclick = () => { tone(520, 0.06); if (S.en < TIRED) tiredMsg(); else statsPanel(); }; }
     const n = new Date(), night = isNight(), D = daily(), p = plan(), dn = p.filter((k) => D.done.includes(k)).length;
@@ -156,6 +160,18 @@
     document.getElementById('fiCoins').querySelector('span').textContent = window.PROG?.get?.().coins ?? 0;
     const un = window.PMAIL?.unread?.() || 0; document.getElementById('fiMail').innerHTML = ENV + (un ? `<span class="fbadge">${un}</span>` : '');
     const rd = document.getElementById('fiReady'), tiredNow = S.en < TIRED; rd.className = 'fready' + (tiredNow ? ' no' : ''); rd.textContent = tiredNow ? T('ODPOCZNIJ!', 'REST!') : T('MECZ ✓', 'MATCH ✓'); };
+
+  // the coin chip only shows the balance; a tap opens what was earned and spent (the shop itself is on the computer)
+  const coinPanel = () => { const P = window.PROG?.get?.() || { coins: 0 }, L = P.led || { e: 0, s: 0, d: {} }, today = dayNo(), r = L.d[today] || [0, 0];
+    const days = Array.from({ length: 7 }, (_, i) => { const k = today - 6 + i; return [k, L.d[k] || [0, 0]]; }), mx = Math.max(10, ...days.map(([, v]) => Math.max(v[0], v[1])));
+    const WD = [['ND', 'SU'], ['PN', 'MO'], ['WT', 'TU'], ['ŚR', 'WE'], ['CZ', 'TH'], ['PT', 'FR'], ['SB', 'SA']];
+    const bars = days.map(([k, v]) => { const wd = WD[new Date(k * 864e5).getUTCDay()][EN() ? 1 : 0];
+      return `<div class="fcd"><div class="fcb"><i style="height:${Math.round(v[0] / mx * 100)}%"></i><i class="sp" style="height:${Math.round(v[1] / mx * 100)}%"></i></div><b>${wd}</b></div>`; }).join('');
+    const row = (n, v, c) => `<span></span><span>${n}</span><span style="color:${c}">${v}</span>`;
+    panel(T('MONETY', 'COINS'), `<div class="fcoinbig"><i class="fcoin"></i>${P.coins}</div>
+      <div class="fstat">${row(T('Zarobione dziś', 'Earned today'), '+' + r[0], '#1a8a3a')}${row(T('Wydane dziś', 'Spent today'), '-' + r[1], '#d82a5a')}${row(T('Zarobione razem', 'Earned in total'), '+' + L.e, '#1a8a3a')}${row(T('Wydane razem', 'Spent in total'), '-' + L.s, '#d82a5a')}</div>
+      <div class="fchart">${bars}</div><small><span style="color:#1a8a3a">■</span> ${T('zarobione', 'earned')} · <span style="color:#d82a5a">■</span> ${T('wydane', 'spent')} · ${T('ostatnie 7 dni', 'last 7 days')}</small>
+      <p>${T('Monety zdobywasz w meczach, treningach i zadaniach dnia. Sklep jest w komputerze.', 'You earn coins in matches, trainings and tasks of the day. The shop is on the computer.')}</p>`); };
   setInterval(() => { if (!document.getElementById('flat')?.hidden) info(); }, 15000);
 
   // ---- sound: soft square-wave blips ----

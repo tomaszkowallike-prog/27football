@@ -1202,7 +1202,11 @@
   // ---- progress: coins, the shop, the tournament ladder (saved on the device) ----
   const PROG = (() => { const d = { coins: 0, owned: [], boots: null, ball: null, ladder: 0, champ: 0, lv: {}, xp: {}, pen_best: 0 };
     let P = d; try { P = { ...d, ...JSON.parse(localStorage.getItem('cs_prog') || '{}') }; } catch (e) {}
-    const save = () => { try { localStorage.setItem('cs_prog', JSON.stringify(P)); } catch (e) {} for (const id of ['coinA', 'coinS', 'coinL']) { const e = $(id); if (e) e.textContent = P.coins; } };
+    // a small coin ledger: every change of the balance is booked as earned or spent, in total and per day (the last 14 days)
+    let lastCoins = P.coins; const book = () => { const d = P.coins - lastCoins; lastCoins = P.coins; if (!d) return; const L = P.led = P.led || { e: 0, s: 0, d: {} };
+      const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5), r = L.d[day] = L.d[day] || [0, 0]; if (d > 0) { L.e += d; r[0] += d; } else { L.s -= d; r[1] -= d; }
+      for (const k in L.d) if (+k < day - 13) delete L.d[k]; };
+    const save = () => { book(); try { localStorage.setItem('cs_prog', JSON.stringify(P)); } catch (e) {} for (const id of ['coinA', 'coinS', 'coinL', 'coinM']) { const e = $(id); if (e) e.textContent = P.coins; } };
     return { get: () => P, save, add(n) { P.coins += n; save(); } }; })();
   setTimeout(() => PROG.save(), 0); window.PROG = PROG;
   const ITEMS = [
@@ -1717,7 +1721,7 @@
   document.getElementById('mvol').addEventListener('click', (e) => { e.stopPropagation(); MV.next(); }); MV.lbl();
 </script>
 <script src="./warsztat.js?v=10"></script>
-<script src="./room.js?v=12"></script><script src="./mail.js?v=2"></script><script src="./mieszkanie.js?v=31"></script>
+<script src="./room.js?v=12"></script><script src="./mail.js?v=2"></script><script src="./mieszkanie.js?v=32"></script>
 <script src="./rank.js?v=2"></script>
 <script src="./pen.js?v=16"></script>
 <script src="./lace.js"></script>
