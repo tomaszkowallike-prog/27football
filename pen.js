@@ -18,7 +18,7 @@
   const img = (src) => { const i = new Image(); i.src = src; return i; };
   const GFIRE = img('fx_goalfire.png?v=2');   // the burning-goal GIF, cut: 30 frames of 240x145, posts at 24.5/215, bar 56, ground 142.5
   const ATL = img('pen.webp?v=6'), BG = img('kapki_bg.jpg'); let M = null;
-  fetch('pen.json?v=6').then((r) => r.json()).then((j) => { for (const k in j) if (j[k].src) j[k].img = img(j[k].src + '?v=1'); M = j; });
+  fetch('pen.json?v=7').then((r) => r.json()).then((j) => { for (const k in j) if (j[k].src) j[k].img = img(j[k].src + '?v=1'); M = j; });
 
   // ---- sound ----
   // the music: a random match track, and when it ends another one (never the same twice in a row)
@@ -233,6 +233,8 @@
     trex: { name: 'T-REX', col: '#ff9a1a', fx: 'fire', snd: 'roar', n: 15, rel: 11 },
     ninja: { name: 'NINJA', col: '#4aa8ff', fx: 'zap', snd: 'kiai', n: 15, rel: 11 },
     zeus: { name: 'ZEUS', col: '#7ac8ff', fx: 'zap', snd: 'zap', n: 15, rel: 10 },
+    samurai: { name: 'SAMURAJ', col: '#ff3a2a', fx: 'fire', snd: 'kiai', n: 15, rel: 8 },
+    monk: { name: 'MNICH', col: '#ff9a1a', fx: 'chi', snd: 'kiai', n: 15, rel: 8 },
     firedemon: { name: 'OGNISTY DEMON', col: '#ff5a1a', fx: 'fire', snd: 'roar', n: 15, rel: 10 },
   };
   for (const k in POWERS) { const p = POWERS[k]; if (p.n && !p.big) { p.big = k; p.sheet = 'p_' + k; } if (!p.big) continue;   // the characters: stand still while the portrait rises, then run up and kick
