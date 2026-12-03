@@ -236,9 +236,15 @@
   #kmsg b { display: block; font-size: clamp(26px, 6vw, 44px); color: #ffe14a; animation: blink .9s steps(2, jump-none) infinite; } #kmsg span { font-size: 15px; }
   #kend { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.5); }
   #kend[hidden] { display: none; }
-  #kend .tbox { background: #000; border: 3px solid #8a8a8a; padding: 14px 22px; text-align: center; }
-  #kend small { letter-spacing: .2em; color: #ff8a1f; } .kres { font-size: 22px; margin: 6px 0; } .kres b { font-size: 54px; color: #ffe14a; }
-  #kend p { margin: 0 0 10px; color: #8fd99a; min-height: 1em; } #kend .krank { margin-top: 8px; } #kend .krank .btn { font-size: .8em; } #kend [hidden] { display: none; }
+  /* the keepy-ups end window: light celadon stripes drifting left, a coloured pixel frame, colourful buttons */
+  #kend .tbox { position: relative; padding: 18px 26px 18px; text-align: center; color: #1a3a2a; background: repeating-linear-gradient(135deg, #d8f5e4 0 14px, #bfeed4 14px 28px) 0 0 / 39.6px 39.6px;
+    animation: kstr 3s linear infinite; box-shadow: inset 0 0 0 4px #2fbf7a, inset 0 0 0 8px #1a1030, inset 0 0 0 11px #ffd21a, 8px 8px 0 0 #1a1030; }
+  @keyframes kstr { to { background-position: -39.6px 0; } }
+  #kend small { display: block; letter-spacing: .2em; color: #8a2ad8; font: 400 clamp(10px, 1.6vw, 14px) "Press Start 2P", monospace; text-shadow: 2px 2px 0 #fff; margin-top: 4px; }
+  .kres { font-size: 22px; margin: 6px 0; color: #1a3a2a; } .kres b { font-size: 54px; color: #ff8a1f; text-shadow: 3px 3px 0 #1a1030; }
+  #kend p { margin: 0 0 10px; color: #1a7a3a; min-height: 1em; font-weight: 700; } #kend .krank { margin-top: 8px; } #kend .krank .btn { font-size: .8em; } #kend [hidden] { display: none; }
+  #kend .btn { color: #1a1030; background: var(--b, #5be36e); border: 0; box-shadow: inset 0 0 0 3px #1a1030, inset 0 -5px 0 3px rgba(0,0,0,.22), inset 0 3px 0 3px rgba(255,255,255,.4); text-shadow: none; }
+  #kend #kmenu { --b: #4aa8ff; } #kend #ksave { --b: #ffd21a; } #kend #krank { --b: #ff8ab8; } #kend .btn:active { transform: translateY(3px); }
   .btn.ghost { background: transparent; border-color: #8a8a8a; color: #fff; }
   #kback { right: max(10px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); }
   /* the locker room: the user's picture, contained, with hot spots on the four boys */
