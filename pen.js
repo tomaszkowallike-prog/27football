@@ -281,7 +281,8 @@
   const arrive = () => { const B = S.ball; B.gone = true; S.phase = 'after'; S.t = 0;
     const inside = B.tx > L.gx0 + 3 && B.tx < L.gx1 - 3 && B.ty > L.gtop + 3 && B.ty < L.gbot;
     if (!inside) { S.result = 'miss'; SND.groan(); banner(B.ty <= L.gtop + 3 ? 'NAD POPRZECZKĄ!' : 'OBOK!', '#ff8a6a'); return; }
-    S.result = 'goal'; S.gfT = 0; SND.net(); SND.crowd(); banner('GOOOL!', '#3fe060'); S.shake = 0.35; B.inNet = [B.tx, B.ty];
+    S.result = 'goal'; S.gfT = B.kind ? 0 : null;   // the goal burns only after a special shot
+    SND.net(); SND.crowd(); banner('GOOOL!', '#3fe060'); S.shake = 0.35; B.inNet = [B.tx, B.ty];
     emit(B.tx, B.ty, 26, B.kind ? POWERS[B.kind].fx : 'grass'); for (let i = 0; i < 40; i++) P.push({ x: Math.random() * W, y: -10, vx: (Math.random() - 0.5) * 60, vy: 40 + Math.random() * 80, life: 2.2, kind: 'confetti' });
     if (B.kind === 'smok') { S.netFire = 3.2; SND.boom(); S.flash = 1; }
     if (B.kind === 'zap') { for (let i = 0; i < 7; i++) bolts.push({ x: L.gx0 + 10 + Math.random() * (L.gx1 - L.gx0 - 20), life: 1.4 }); S.flash = 1; }
@@ -412,7 +413,10 @@
     drawKeeper(); drawGoalFront();
     if (S.gfT != null && GFIRE.complete) { S.gfT += 1 / 60; const T = S.gfT, f = T < 0.8 ? 4 + (T / 0.8 * 8 | 0) : 12 + ((T - 0.8) * 10 | 0) % 18;
       const sx = (L.gx1 - L.gx0) / 190.5, sy = (L.gbot - L.gtop) / 86.5; g.imageSmoothingEnabled = false;
-      g.drawImage(GFIRE, f * 240, 0, 240, 145, L.gx0 - 24.5 * sx, L.gtop - 56 * sy, 240 * sx, 145 * sy); }
+      // fire only on the posts and the bar: the inside of the goal (net) is cut out
+      const W = L.gx1 - L.gx0, H = L.gbot - L.gtop, m = W * 0.07;
+      g.save(); g.beginPath(); g.rect(L.gx0 - 24.5 * sx, L.gtop - 56 * sy, 240 * sx, 145 * sy); g.rect(L.gx0 + m, L.gtop + H * 0.09, W - 2 * m, H * 2); g.clip('evenodd');
+      g.drawImage(GFIRE, f * 240, 0, 240, 145, L.gx0 - 24.5 * sx, L.gtop - 56 * sy, 240 * sx, 145 * sy); g.restore(); }
     drawBolts();
     for (const r of S.rings) if (r.t > 0) { g.strokeStyle = r.col || `rgba(200,110,255,1)`; g.globalAlpha = 1 - r.t; g.lineWidth = 4; g.beginPath(); g.ellipse(r.x, r.y, 20 + r.t * 160, 8 + r.t * 60, 0, 0, 7); g.stroke(); g.globalAlpha = 1; }
     drawShooter();
