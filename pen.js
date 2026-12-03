@@ -346,6 +346,7 @@
 
   // ---- pixel cards (like the GOOOL letters in a match), power icons, team crests ----
   const GC = ['#ff4a4a', '#ffb21a', '#ffe14a', '#5be36e', '#4aa8ff', '#c070ff', '#ff5aa0'];
+  const LL = (t) => (window.L ? window.L(t) : t);   // English text before it is split into cards or lines
   const PS = (px) => `400 ${px}px "Press Start 2P", monospace`;
   // a row of flipping letter cards; age = seconds since it appeared; style: 'goal' (rainbow) or a power {col, ink}
   const cards = (str, cx, cy, age, style) => { const ch = [...str], n = ch.length, gap = 4;
@@ -387,7 +388,7 @@
       g.fillStyle = '#000'; g.fillRect(x0 + 4, y0 + 4, bw, bh); g.fillRect(x0 - 3, y0 - 3, bw + 6, bh + 6); g.fillStyle = '#ffe14a'; g.fillRect(x0 - 1, y0 - 1, bw + 2, bh + 2);
       g.fillStyle = '#2a1458'; g.fillRect(x0 + 2, y0 + 2, bw - 4, bh - 4); g.fillStyle = '#331a6a'; for (let i = 0; i < bw - 4; i += 12) g.fillRect(x0 + 2 + i, y0 + 2, 6, bh - 4);
       g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x0 + 2, y0 + 2, bw - 4, 3);
-      const row = (name, col, arr, y) => { crest(x0 + 8, y - 9, col, name[0]); g.font = PS(9); g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(name, x0 + 30, y + 1); g.fillStyle = col; g.fillText(name, x0 + 29, y);
+      const row = (name, col, arr, y) => { crest(x0 + 8, y - 9, col, LL(name)[0]); g.font = PS(9); g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(name, x0 + 30, y + 1); g.fillStyle = col; g.fillText(name, x0 + 29, y);
         for (let i = 0; i < n; i++) { const x = x0 + 66 + i * 18, s2 = i >= arr.length ? '#4a3a7a' : arr[i] ? '#3fe060' : '#e8361f';
           g.fillStyle = '#000'; g.fillRect(x - 7, y - 7, 14, 14); g.fillStyle = s2; g.fillRect(x - 5, y - 5, 10, 10); if (i < arr.length) { g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x - 5, y - 5, 10, 2); } } };
       row('PIX', '#5be36e', S.us, y0 + 19); row('FIO', '#c9a2ff', S.them, y0 + 41);
@@ -430,12 +431,12 @@
         icon(Pw.fx, Math.round(x + cw / 2 - 20), yy + 16, 4);
         g.fillStyle = '#000'; g.fillRect(x + 3, yy + chh - 34, cw - 6, 31);
         // the name: one line if it fits, else two; the font shrinks until every line fits inside the card
-        const words = Pw.name.split(' '), lines = words.length > 1 && Pw.name.length > 10 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : [Pw.name];
+        const nm = LL(Pw.name), words = nm.split(' '), lines = words.length > 1 && nm.length > 10 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : [nm];
         let fs = 9; g.font = PS(fs); while (fs > 5 && Math.max(...lines.map((l) => g.measureText(l).width)) > cw - 14) { fs--; g.font = PS(fs); }
         g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = sel ? '#ffe14a' : Pw.col; const yc = yy + chh - 18;
         lines.forEach((l, j) => g.fillText(l, x + cw / 2, lines.length === 1 ? yc : yc - 6 + j * 12)); }); }
     // after the draw only the big face is shown, no name
-    if (S.bannerT > 0) { if (S.banner === 'GOOOL!') cards('GOOOL!', W / 2, 80, 1.8 - S.bannerT, 'goal'); else { const k = Math.min(1, (1.8 - S.bannerT) * 6); txt(S.banner, W / 2, 72, Math.round(40 * (0.6 + 0.4 * k)), S.bannerCol); } }
+    if (S.bannerT > 0) { if (S.banner === 'GOOOL!') cards(LL('GOOOL!'), W / 2, 80, 1.8 - S.bannerT, 'goal'); else { const k = Math.min(1, (1.8 - S.bannerT) * 6); txt(S.banner, W / 2, 72, Math.round(40 * (0.6 + 0.4 * k)), S.bannerCol); } }
     if (S.phase === 'cpu') { g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(0, 0, W, H); txt('FIOLETOWI STRZELAJĄ…', W / 2, 140, 22, '#c9a2ff');
       if (S.t > 0.8) txt(S.cpuGoal ? 'GOL' : 'PUDŁO!', W / 2, 186, 40, S.cpuGoal ? '#c9a2ff' : '#3fe060'); if (S.t > 1.7) { S.phase = 'intro'; S.t = 0; SND.whistle(); } }
     if (S.phase === 'end') { g.fillStyle = 'rgba(0,0,0,.75)'; g.fillRect(0, 0, W, H); const a = S.us.filter(Boolean).length, b = S.them.filter(Boolean).length;

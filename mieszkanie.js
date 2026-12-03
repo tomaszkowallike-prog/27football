@@ -343,8 +343,8 @@
 
   // leaving the changing room: the parents' house (the old room) or the club flat
   const choose = (from = 'szatnia') => { const home = from === 'home';
-    pick.innerHTML = `<div class="fp"><h2>${T('DOKĄD IDZIESZ?', 'WHERE TO?')}</h2><button id="fpflat">${T('MIESZKANIE KLUBOWE', 'CLUB FLAT')}</button>
-      <button id="fphome" class="alt">${home ? T('SZATNIA', 'LOCKER ROOM') : T('DOM RODZICÓW', "PARENTS' HOUSE")}</button><button id="fpx2" class="stay">${home ? T('ZOSTAŃ W POKOJU', 'STAY HERE') : T('ZOSTAŃ W SZATNI', 'STAY')}</button></div>`;
+    pick.innerHTML = `<div class="fp"><h2>${T('DOKĄD IDZIESZ?', 'WHERE TO?')}</h2><button id="fpflat">${T('DOM WUJKA', "UNCLE'S HOUSE")}</button>
+      <button id="fphome" class="alt">${home ? T('SZATNIA', 'LOCKER ROOM') : T('MÓJ POKÓJ', 'MY ROOM')}</button><button id="fpx2" class="stay">${home ? T('ZOSTAŃ W POKOJU', 'STAY HERE') : T('ZOSTAŃ W SZATNI', 'STAY')}</button></div>`;
     pick.hidden = false; $('fpflat').onclick = () => { if (home) window.POKOJ?.close(); open(); };
     $('fphome').onclick = () => { pick.hidden = true; if (home) window.POKOJ?.close(); else window.POKOJ?.open(); }; $('fpx2').onclick = () => { pick.hidden = true; }; };
 
@@ -358,14 +358,14 @@
     const star = ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..##.##..', '.##...##.', '##.....##'];
     win.innerHTML = `<div class="up"><div class="upstar">${star.map((r) => [...r].map((c) => `<i class="${c === '#' ? 'on' : ''}"></i>`).join('')).join('')}</div>
       <div class="upt">${[...txt].map((ch, i) => ch === ' ' ? '<span> </span>' : `<b style="color:${cols[i % cols.length]};animation-delay:${i * 0.05}s">${ch}</b>`).join('')}</div>
-      <div class="upn">🎮 ${T('PIXEL CUP · PLANSZA', 'PIXEL CUP · LEVEL')} ${w}<br><small>${T('Zagraj na konsoli w mieszkaniu klubowym', 'Play it on the console at the club flat')}</small></div><button id="pcok">OK</button></div>`;
+      <div class="upn">🎮 ${T('PIXEL CUP · PLANSZA', 'PIXEL CUP · LEVEL')} ${w}<br><small>${T('Zagraj na konsoli w domu wujka', "Play it on the console at your uncle's house")}</small></div><button id="pcok">OK</button></div>`;
     win.hidden = false; [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => tone(f, 0.12, 0.05), i * 90)); $('pcok').onclick = () => { win.hidden = true; }; win.onclick = (e) => { if (e.target === win) win.hidden = true; }; };
   const showWin = () => { win.innerHTML = `<div class="pw">${EN() ? '<div class="en1">MATCH WON!</div><div class="en2">You unlocked a new level<br>in the video game!</div>' : ''}<button class="ok" id="pcok" aria-label="OK"></button></div>`;
     win.hidden = false; tone(880, 0.15); $('pcok').onclick = () => { win.hidden = true; }; win.onclick = (e) => { if (e.target === win) win.hidden = true; }; };
   const isTired = () => S.en < TIRED;
   const tiredMsg = () => { tired.innerHTML = `<div class="fp"><h2>${T('DOMINIK JEST ZMĘCZONY', 'DOMINIK IS TIRED')}</h2>
-      <p>${T(`Energia: ${S.en}/100. Przed kolejnym meczem musi odpocząć. Idź do mieszkania klubowego i się wyśpij.`, `Energy: ${S.en}/100. He needs a rest before the next match. Go to the club flat and get some sleep.`)}</p>
-      <button id="ftgo">${T('DO MIESZKANIA', 'TO THE FLAT')}</button><button id="ftx" class="alt">OK</button></div>`;
+      <p>${T(`Energia: ${S.en}/100. Przed kolejnym meczem musi odpocząć. Idź do domu wujka i się wyśpij.`, `Energy: ${S.en}/100. He needs a rest before the next match. Go to your uncle's house and get some sleep.`)}</p>
+      <button id="ftgo">${T('DO WUJKA', "TO UNCLE'S")}</button><button id="ftx" class="alt">OK</button></div>`;
     tired.hidden = false; $('ftgo').onclick = open; $('ftx').onclick = () => { tired.hidden = true; }; };
 
   hud();

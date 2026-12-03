@@ -43,7 +43,7 @@
   let view = 0;
   const show = (v) => { view = v; root.querySelectorAll('.pv').forEach((e) => (e.hidden = +e.dataset.v !== v)); const open = v === 2;
     $('pleft').hidden = $('pright').hidden = $('pback').hidden = $('ptitle').hidden = open;
-    $('phint').textContent = v === 1 ? T('Dotknij szafy, żeby ją otworzyć. Drzwi: do szatni albo do mieszkania klubowego.', 'Tap the wardrobe to open it. The door: to the locker room or the club flat.') : v === 0 ? T('Rozejrzyj się: strzałki obracają pokój. Kliknij komputer, żeby sprawdzić pocztę.', 'Look around: the arrows turn the room. Click the computer to check your mail.') : '';
+    $('phint').textContent = v === 1 ? T('Dotknij szafy, żeby ją otworzyć. Drzwi: do szatni albo do domu wujka.', "Tap the wardrobe to open it. The door: to the locker room or your uncle's house.") : v === 0 ? T('Rozejrzyj się: strzałki obracają pokój. Kliknij komputer, żeby sprawdzić pocztę.', 'Look around: the arrows turn the room. Click the computer to check your mail.') : '';
     if (open) fill(); };
 
   // the open wardrobe fills up with what was bought in the shop: empty, a few, more, full, overflowing (30+)
