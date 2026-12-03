@@ -1084,7 +1084,7 @@
   // the four boys' names: defaults, or whatever the player called them (tap the name in the locker room)
   const PDEF = { 14: 'ADAM', 10: 'ROBERT', 7: 'SZYMON', 27: 'DOMINIK' };
   const pnames = () => { try { return JSON.parse(localStorage.getItem('cs_names') || '{}'); } catch (e) { return {}; } };
-  window.PNAME = (n) => pnames()[n] || PDEF[n] || '';
+  window.PNAME = (n) => (pnames()[n] || PDEF[n] || '').slice(0, 9).trim();   // names are at most 9 letters (older saves are cut)
   window.PNAME_SET = (n, v) => { const o = pnames(); if (v && v !== PDEF[n]) o[n] = v; else delete o[n]; try { localStorage.setItem('cs_names', JSON.stringify(o)); } catch (e) {} };
   window.PNAME_DEF = (n) => PDEF[n];
   const NAMES = new Proxy({}, { get: (_, k) => window.PNAME(+k) });
@@ -1103,7 +1103,7 @@
       $('pkeys').querySelectorAll('.fkey').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); b.classList.add('dn'); setTimeout(() => b.classList.remove('dn'), 110); press(b.dataset.k); })); };
     const kbd = (on) => { $('pkbd').hidden = !on; $('ppname').classList.toggle('on', on); $('pkhide').textContent = L('▼ GOTOWE', '▼ DONE'); };
     const press = (k) => { window.KCLICK?.(['SP', 'RET', 'BS', 'STOP'].includes(k));
-      if (k === 'BS') name = name.slice(0, -1); else if (k === 'SP') { if (name && name.length < 10 && !name.endsWith(' ')) name += ' '; } else if (k === 'RET') kbd(false); else if (k === 'STOP') name = ''; else if (name.length < 10) name += k; draw(); };
+      if (k === 'BS') name = name.slice(0, -1); else if (k === 'SP') { if (name && name.length < 9 && !name.endsWith(' ')) name += ' '; } else if (k === 'RET') kbd(false); else if (k === 'STOP') name = ''; else if (name.length < 9) name += k; draw(); };
     // nickname: question 1, then question 2, then it sticks; a new one only after a week
     const WEEK = 7 * 864e5; let mode = 'show', pop = false;
     const chips = (list, pick) => `<div class="ppchips">${list.map((t, i) => `<button data-i="${i}">${t[EN() ? 1 : 0]}</button>`).join('')}</div>`;
