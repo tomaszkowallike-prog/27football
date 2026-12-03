@@ -78,6 +78,10 @@
   #flat .fchart { display: flex; gap: 6px; justify-content: center; align-items: flex-end; height: 90px; margin: 10px 0 4px; padding: 8px 10px 4px; background: #fff8; box-shadow: inset 0 0 0 2px #ff9ac8; }
   #flat .fcd { display: flex; flex-direction: column; align-items: center; gap: 3px; height: 100%; } #flat .fcd b { font: 400 7px "Press Start 2P", monospace; color: #8a2ad8; }
   #flat .fcb { flex: 1; display: flex; align-items: flex-end; gap: 2px; } #flat .fcb i { width: 9px; min-height: 2px; background: #2fbf4a; box-shadow: inset 0 0 0 2px #1a6a2a; } #flat .fcb i.sp { background: #ff5a8a; box-shadow: inset 0 0 0 2px #a01a4a; }
+  /* on a low landscape screen the coin window lays out in two columns, so nothing has to be scrolled */
+  #flat .fcgrid.wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 14px; align-items: center; } #flat .fcgrid.wide > div { min-width: 0; }
+  #flat .fpanel:has(.fcgrid.wide) { width: min(96%, 860px); padding-top: 14px; } #flat .fpanel:has(.fcgrid.wide) h2 { margin-bottom: 6px; }
+  #flat .fcgrid.wide .fchart { height: 110px; margin-top: 0; } #flat .fcgrid.wide p { margin: 6px 0 0; font-size: 13px; }
   #flat .fstat span:nth-child(3n) { font: 400 11px "Press Start 2P", monospace; color: #8a2ad8; }
   #flatpick, #flattired { position: fixed; inset: 0; z-index: 45; background: #090d19e0; display: grid; place-items: center; font: 700 16px "Pixelify Sans", monospace; color: #fff; }
   #flatpick[hidden], #flattired[hidden], #pcwin[hidden] { display: none; }
@@ -114,7 +118,7 @@
   #retroFrame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 70; background: #111; }`;
   document.head.appendChild(css);
   // the coin window also opens from the locker room: the same pink panel, outside the flat (#coinov)
-  { const want = /\.(fpanel|fcoin|fcoinbig|fstat|fchart|fcd|fcb)\b/, out = [];
+  { const want = /\.(fpanel|fcoin|fcoinbig|fstat|fchart|fcd|fcb|fcgrid)\b/, out = [];
     css.textContent.replace(/#flat [^{}@]*\{[^}]*\}/g, (r) => { const sel = r.slice(0, r.indexOf('{')); if (want.test(sel) && !/\.side|fscene/.test(sel)) out.push(r.replaceAll('#flat ', '#coinov ')); return r; });
     const c2 = document.createElement('style'); c2.textContent = out.join('\n') + `
     #coinov { position: fixed; inset: 0; z-index: 60; background: #090d19d9; display: grid; place-items: center; padding: 10px; font: 700 14px "Pixelify Sans", monospace; } #coinov[hidden] { display: none; }`; document.head.appendChild(c2); }
@@ -180,10 +184,11 @@
     const bars = days.map(([k, v]) => { const wd = WD[new Date(k * 864e5).getUTCDay()][EN() ? 1 : 0];
       return `<div class="fcd"><div class="fcb"><i style="height:${Math.round(v[0] / mx * 100)}%"></i><i class="sp" style="height:${Math.round(v[1] / mx * 100)}%"></i></div><b>${wd}</b></div>`; }).join('');
     const row = (n, v, c) => `<span></span><span>${n}</span><span style="color:${c}">${v}</span>`;
-    (where === 'szatnia' ? coinOv : panel)(T('MONETY', 'COINS'), `<div class="fcoinbig"><i class="fcoin"></i>${P.coins}</div>
+    const wide = innerWidth > innerHeight * 1.3 && innerHeight < 620;
+    (where === 'szatnia' ? coinOv : panel)(T('MONETY', 'COINS'), `<div class="fcgrid${wide ? ' wide' : ''}"><div><div class="fcoinbig"><i class="fcoin"></i>${P.coins}</div>
       <div class="fstat">${row(T('Zarobione dziś', 'Earned today'), '+' + r[0], '#1a8a3a')}${row(T('Wydane dziś', 'Spent today'), '-' + r[1], '#d82a5a')}${row(T('Zarobione razem', 'Earned in total'), '+' + L.e, '#1a8a3a')}${row(T('Wydane razem', 'Spent in total'), '-' + L.s, '#d82a5a')}</div>
-      <div class="fchart">${bars}</div><small><span style="color:#1a8a3a">■</span> ${T('zarobione', 'earned')} · <span style="color:#d82a5a">■</span> ${T('wydane', 'spent')} · ${T('ostatnie 7 dni', 'last 7 days')}</small>
-      <p>${T('Monety zdobywasz w meczach, treningach i zadaniach dnia. ' + (where === 'szatnia' ? 'Wydasz je w SKLEPIE obok.' : 'Sklep jest w komputerze.'), 'You earn coins in matches, trainings and tasks of the day. ' + (where === 'szatnia' ? 'Spend them in the SHOP next door.' : 'The shop is on the computer.'))}</p>`); };
+      </div><div><div class="fchart">${bars}</div><small><span style="color:#1a8a3a">■</span> ${T('zarobione', 'earned')} · <span style="color:#d82a5a">■</span> ${T('wydane', 'spent')} · ${T('ostatnie 7 dni', 'last 7 days')}</small>
+      <p>${T('Monety zdobywasz w meczach, treningach i zadaniach dnia. ' + (where === 'szatnia' ? 'Wydasz je w SKLEPIE obok.' : 'Sklep jest w komputerze.'), 'You earn coins in matches, trainings and tasks of the day. ' + (where === 'szatnia' ? 'Spend them in the SHOP next door.' : 'The shop is on the computer.'))}</p></div></div>`); };
   setInterval(() => { if (!document.getElementById('flat')?.hidden) info(); }, 15000);
 
   // ---- sound: soft square-wave blips ----
