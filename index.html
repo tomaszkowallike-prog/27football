@@ -67,6 +67,12 @@
   #banner.goal { top: 40%; transform: translate(-50%, -50%) scale(.3); background: rgba(0,0,0,.75); border: 0; padding: 4px 40px;
                  font-size: clamp(40px, 9vw, 64px); font-style: italic; color: var(--o) !important; text-shadow: 3px 3px 0 #7a3a00; letter-spacing: .03em; }
   #banner.goal.on { transform: translate(-50%, -50%) scale(1); }
+  #banner.goal { background: none !important; padding: 0; font-style: normal; text-shadow: none; transition: none; transform: translate(-50%, -50%); }
+  #banner .gc { display: inline-block; width: clamp(40px, 9vw, 66px); height: clamp(52px, 12vw, 86px); line-height: clamp(52px, 12vw, 86px); margin: 0 3px; background: var(--c); border: 4px solid #fff; outline: 4px solid #000;
+    box-shadow: 6px 6px 0 #000, inset 0 6px 0 rgba(255,255,255,.35); font: clamp(22px, 5vw, 38px) "Press Start 2P", monospace; text-align: center; padding-top: .14em; box-sizing: border-box; color: #fff; text-shadow: 3px 3px 0 #000; image-rendering: pixelated;
+    animation: gcflip .32s steps(4) both, gcbob .5s steps(2) .6s infinite; }
+  @keyframes gcflip { 0% { transform: scaleX(0); background: #1c3c8a; color: transparent; text-shadow: none; } 49% { transform: scaleX(.5); background: #1c3c8a; color: transparent; text-shadow: none; } 50% { transform: scaleX(.5); } 100% { transform: scaleX(1); } }
+  @keyframes gcbob { 50% { transform: translateY(-4px); } }
   #banner.big { top: 30%; font-size: clamp(30px, 7vw, 54px); font-style: italic; color: var(--o) !important; text-shadow: 3px 3px 0 #7a3a00; background: none; border: 0; }
   /* menu, end */
   .ov { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; padding: 12px; background: rgba(0,0,0,.6); }
@@ -928,7 +934,8 @@
     banner(text, T, kind, p) {
       if (kind === 'goal') lastGoal = { t: performance.now() / 1000, us: T === window.GAME.teams[0] };
       const el = $('banner'); el.className = kind === 'goal' ? 'goal' : kind === 'big' ? 'big' : ''; el.style.color = T.color;
-      el.innerHTML = kind === 'super' ? `<small>SUPER STRZAŁ · ${p.num}</small>${text}` : text;
+      const GC = ['#ff4a4a', '#ffb21a', '#ffe14a', '#5be36e', '#4aa8ff', '#c070ff', '#ff5aa0'];
+      el.innerHTML = kind === 'super' ? `<small>SUPER STRZAŁ · ${p.num}</small>${text}` : kind === 'goal' ? [...text].map((c, i) => `<b class="gc" style="--c:${GC[i % GC.length]};animation-delay:${i * 0.09}s">${c}</b>`).join('') : text;
       void el.offsetWidth; el.classList.add('on'); clearTimeout(bannerT); bannerT = setTimeout(() => el.classList.remove('on'), kind === 'goal' ? 2600 : kind === 'big' ? 1600 : 1300);
     },
     end(G) { document.body.classList.remove('playing'); const [a, b] = G.score; $('final').textContent = `${a} : ${b}`; $('endT').textContent = a > b ? 'PIXELS WYGRYWA!' : a < b ? 'WYGRALI FIOLETOWI' : 'REMIS'; try { window.REWARD?.(G); } catch (e) { console.error(e); } try { window.MIESZK?.afterMatch(a > b); } catch (e) { console.error(e); } $('end').hidden = false; },
@@ -1607,7 +1614,7 @@
   document.getElementById('mvol').addEventListener('click', (e) => { e.stopPropagation(); MV.next(); }); MV.lbl();
 </script>
 <script src="./warsztat.js?v=9"></script>
-<script src="./room.js?v=9"></script><script src="./mieszkanie.js?v=18"></script>
+<script src="./room.js?v=9"></script><script src="./mieszkanie.js?v=19"></script>
 <script src="./rank.js?v=2"></script>
 <script src="./pen.js?v=14"></script>
 <script src="./lace.js"></script>
