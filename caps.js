@@ -24,6 +24,7 @@
   const TRACK = [[450, 1200], [800, 1210], [1000, 1080], [1050, 880], [1200, 710], [1450, 690], [1600, 850], [1650, 1050], [1850, 1185],
     [2050, 1110], [2110, 960], [2160, 885]];
   const HALF = 62, CAP = 26, FIN = TRACK[TRACK.length - 1];
+  const OUT = HALF + CAP * 0.5;   // a cap may slide onto the line and stop on it; only when its middle is well past the line is it out
   const cum = [0]; for (let i = 1; i < TRACK.length; i++) cum.push(cum[i - 1] + Math.hypot(TRACK[i][0] - TRACK[i - 1][0], TRACK[i][1] - TRACK[i - 1][1]));
   const TOTAL = cum[cum.length - 1];
   const nearestOn = (x, y) => { let bd = 1e9, bs = 0, bp = null;
@@ -88,7 +89,7 @@
       // so does a jump along the lane bigger than the distance travelled (hopping across the grass to a later bend)
       if (sp > 0 && !c.left) { const ox = c.x - c.vx * dt, oy = c.y - c.vy * dt, dist = sp * dt, n = Math.max(1, Math.ceil(dist / 8));
         for (let k = 1; k <= n && !c.left; k++) { const q = nearestOn(ox + (c.x - ox) * k / n, oy + (c.y - oy) * k / n);
-          if (q.d > HALF || (c.ls != null && Math.abs(q.s - c.ls) > dist / n + 30)) c.left = true; else c.ls = q.s; } }
+          if (q.d > OUT || (c.ls != null && Math.abs(q.s - c.ls) > dist / n + 40)) c.left = true; else c.ls = q.s; } }
       for (const [bx, by, br] of BLOCK) { const dx = c.x - bx, dy = c.y - by, d = Math.hypot(dx, dy), m = CAP + br;
         if (d < m && d > 0) { const nx = dx / d, ny = dy / d; c.x = bx + nx * m; c.y = by + ny * m; const vn = c.vx * nx + c.vy * ny; if (vn < 0) { c.vx -= 1.75 * vn * nx; c.vy -= 1.75 * vn * ny; click(0.3); } } } }
     const [a, b] = S.caps; if (!a.done && !b.done) { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
@@ -99,7 +100,7 @@
     for (const c of S.caps) { if (c.done) continue;
       if (Math.hypot(c.x - FIN[0], c.y - FIN[1]) < 70) { c.done = true; c.x = FIN[0]; c.y = FIN[1] + (c.team ? 20 : -20); [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.14, 'square', 0.05, i * 0.08));
         S.msg = S.mode === 'duo' ? NAME(c.team) + ' W BRAMCE!' : c.team ? 'FIOLETOWI W BRAMCE' : 'GOOOL! JESTEŚ W BRAMCE'; S.msgT = 2; continue; }
-      if (c.left || nearestOn(c.x, c.y).d > HALF) { c.left = false; c.x = c.px; c.y = c.py; c.shots++; tone(300, 140, 0.3, 'sawtooth', 0.05);
+      if (c.left || nearestOn(c.x, c.y).d > OUT) { c.left = false; c.x = c.px; c.y = c.py; c.shots++; tone(300, 140, 0.3, 'sawtooth', 0.05);
         if (c === cur()) { S.msg = S.mode === 'duo' ? NAME(c.team) + ': POZA TOREM! +1' : c.team ? 'FIOLETOWI POZA TOREM! +1' : 'POZA TOREM! +1 STRZAŁ'; S.msgT = 1.6; } } }
     const [me, cpu] = S.caps;
     // the end: both in, or one in and the other already past its count
