@@ -145,6 +145,8 @@
     S.keeper = { st: 'idle', side: 0, high: false, t: 0, save: false, x: 0, y: 0 }; bolts.length = 0; SND.whistle(); };
   // the dots ride the cross at a steady speed, back and forth
   const CROSS_V = 58, CROSS_H = 140, PERFECT = 7;
+  // every next kick of a shootout the dots run faster, so a power gets harder to draw
+  const crossSp = () => S.mode === 'single' ? 1 : Math.min(2.2, 1 + 0.22 * S.us.length);
   const tri = (t, amp, sp) => { const p = (t * sp / (amp * 2)) % 2; return (p < 1 ? -1 + 2 * p : 3 - 2 * p) * amp; };
 
   // the keeper's choice and whether he gets there
@@ -253,8 +255,8 @@
     const K = S.keeper; if (K) K.t += dt;
     switch (S.phase) {
       case 'intro': if (S.t > 0.9) { S.phase = 'cross1'; S.t = 0; } break;
-      case 'cross1': S.dotV = tri(S.t, CROSS_V, 150); break;
-      case 'cross2': S.dotH = tri(S.t, CROSS_H, 205); break;
+      case 'cross1': S.dotV = tri(S.t, CROSS_V, 150 * crossSp()); break;
+      case 'cross2': S.dotH = tri(S.t, CROSS_H, 205 * crossSp()); break;
       case 'judge': if (S.t > 0.8) { const ok = Math.abs(S.stopV) <= PERFECT && Math.abs(S.stopH) <= PERFECT;
         if (ok) { S.phase = 'roll'; S.t = 0; S.rollK = Math.floor(Math.random() * 3); S.roll = 0; S.rollT = 0; S.rollN = 15 + S.rollK; S.roll = 0; S.cands = pick3(); }
         else { S.phase = 'aim'; S.t = 0; } } break;
